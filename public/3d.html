@@ -214,7 +214,7 @@
   Object.keys(G).forEach(k => {
     const flat = FLAT[k].map(([p, c, dashed]) => L.polyline(p, { color: c, weight: 3, opacity: 0.75, dashArray: dashed ? '8 8' : null, interactive: false }));
     // Buildings and beam pieces go in batches of 100, so one awkward outline can't stop the rest from drawing.
-    const parts = []; const step = k === 'bld' ? 100 : 1500; for (let i = 0; i < G[k].length; i += step) parts.push(layer3d(G[k].slice(i, i + step), k));
+    const parts = []; const step = k === 'bld' ? 100 : 1e9; for (let i = 0; i < G[k].length; i += step) parts.push(layer3d(G[k].slice(i, i + step), k));
     layers[k] = L.layerGroup([...parts, ...flat]);
   });
   document.querySelectorAll('[data-g]').forEach(box => {
