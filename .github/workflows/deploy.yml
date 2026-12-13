@@ -1,0 +1,42 @@
+name: Deploy to Neocities
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-to-neocities
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the key belongs to the londonmonorail site
+        env:
+          KEY: ${{ secrets.NEOCITIES_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Add the NEOCITIES_API_KEY repository secret, then run this workflow again."
+            exit 1
+          fi
+          reply=$(curl -s -H "Authorization: Bearer $KEY" https://neocities.org/api/info)
+          site=$(echo "$reply" | python3 -c "import sys,json; print(json.load(sys.stdin).get('info',{}).get('sitename',''))" 2>/dev/null || true)
+          if [ "$site" != "londonmonorail" ]; then
+            echo "::error::This key is for '${site:-unknown}', not 'londonmonorail'. Nothing was uploaded. Neocities said: $(echo "$reply" | head -c 200)"
+            exit 1
+          fi
+          echo "Key belongs to londonmonorail, carrying on."
+
+      - name: Deploy the site
+        uses: bcomnes/deploy-to-neocities@v3
+        with:
+          api_key: ${{ secrets.NEOCITIES_API_KEY }}
+          dist_dir: public
+          cleanup: true
+
+      - name: Show the site address
+        run: echo "Live at https://londonmonorail.neocities.org" | tee -a "$GITHUB_STEP_SUMMARY"
