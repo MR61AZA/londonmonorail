@@ -88,7 +88,8 @@
   if (!L.Map.prototype.setPitch) return;
 
   const D = { ...window.LM, lines: window.LM.lines.filter(l => !l.abandoned) }; // Withdrawn lines were never built, so the 3D view leaves them out.
-  const map = L.map('map', { pitch: 60, bearing: 70, touchPitch: true, touchRotate: true, zoomSnap: 0.25 });
+  // Kept to roughly Zones 1 and 2, so there is less to load and nowhere to get lost.
+  const map = L.map('map', { pitch: 60, bearing: 70, touchPitch: true, touchRotate: true, zoomSnap: 0.25, minZoom: 13, maxBounds: [[51.455, -0.245], [51.565, 0.025]], maxBoundsViscosity: 1.0 });
   window._map3d = map;
   map.setView([51.5232, -0.1500], 16.2);   // open over Marylebone Road by Baker Street
 
