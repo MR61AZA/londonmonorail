@@ -358,9 +358,9 @@ def draw_cover(d):
     def hline(y): c.setStrokeColor(RULE); c.setLineWidth(0.8); c.line(x0, y, x1, y)
     # top bar
     top = y1 - 18
-    c.drawImage(f'{ASSETS}/logo.png', L, top - 46, 44, 44, mask='auto')
-    t = c.beginText(L + 54, top - 21); t.setFont('JostB', 16); t.setCharSpace(3.2); t.setFillColor(HexColor('#162447')); t.textLine('LONDON'); c.drawText(t)
-    t = c.beginText(L + 54, top - 39); t.setFont('Jost', 13.4); t.setCharSpace(3.4); t.setFillColor(HexColor('#c8372d')); t.textLine('MONORAIL'); c.drawText(t)
+    c.drawImage(f'{ASSETS}/logo.png', L, top - 44, 66, 40.7, mask='auto')
+    t = c.beginText(L + 78, top - 21); t.setFont('JostB', 16); t.setCharSpace(3.2); t.setFillColor(HexColor('#162447')); t.textLine('LONDON'); c.drawText(t)
+    t = c.beginText(L + 78, top - 39); t.setFont('Jost', 13.4); t.setCharSpace(3.4); t.setFillColor(HexColor('#c8372d')); t.textLine('MONORAIL'); c.drawText(t)
     bw, bh = 150, 26; bx, by = R - bw, top - 38
     c.setFillColor(INKC); c.roundRect(bx + 2, by - 2, bw, bh, 6, stroke=0, fill=1)
     c.setFillColor(CARD); c.setStrokeColor(INKC); c.setLineWidth(1.6); c.roundRect(bx, by, bw, bh, 6, stroke=1, fill=1)
