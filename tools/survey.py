@@ -304,12 +304,20 @@ def main(ids):
             if not s.get('_shared'):
                 print(f"  {s['name']}: street point {dm(s['ll'], k):.0f} m away", flush=True)
                 s['ll'] = [round(k[0], 6), round(k[1], 6)]
-        # Optional 'via' points per leg force the beam along a chosen street,
+        # Optional 'via' points per leg force the beam along a chosen street, and optional 'direct' points
+        # run a leg straight across open ground;
         # e.g. {"blf3>stp": [[51.5139, -0.1018]]} sends Line 3 up Ludgate Hill.
         via = line.get('via', {})
         route = []
         for i, (a, b) in enumerate(zip(snaps, snaps[1:])):
             key = line['stations'][i]['id'] + '>' + line['stations'][i + 1]['id']
+            # 'direct' legs run straight through the given points, for a beam over a park
+            # where there is no road to follow (Line 6 along Constitution Hill).
+            if key in line.get('direct', {}):
+                leg = [a] + [tuple(v) for v in line['direct'][key]] + [b]
+                route += leg if not route else leg[1:]
+                print(f'  {key}: direct, over open ground', flush=True)
+                continue
             stops = [a] + [snap(nodes, v) for v in via.get(key, [])] + [b]
             if len(stops) > 2:
                 print(f'  {key}: via {len(stops) - 2} point(s)', flush=True)
