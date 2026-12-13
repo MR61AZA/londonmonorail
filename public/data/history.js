@@ -50,5 +50,33 @@ window.LM_HISTORY = {
       text: "On the night of 5 July 1870 the District, in a dispute with the Met, secretly laid the Cromwell Curve between Gloucester Road and High Street Kensington." },
     { year: "1884", title: "The circle closes",
       text: "The Met reached Aldgate in 1876 and the Tower in 1882, but the rival companies took years to join their ends. A full Inner Circle service finally began on 6 October 1884. It was renamed the Circle line in 1949." }
+  ],
+  l6: [
+    { year: "1906", title: "The Piccadilly tube opens",
+      text: "The Great Northern, Piccadilly and Brompton Railway opened on 15 December 1906, from Finsbury Park to Hammersmith, deep under Piccadilly. Londoners soon called it the Piccadilly tube." },
+    { year: "1928", title: "A booking hall under the Circus",
+      text: "Piccadilly Circus station was rebuilt by Charles Holden with a round booking hall right under the road and escalators down to the trains. It opened in December 1928." },
+    { year: "1932", title: "The ghost station of Down Street",
+      text: "Down Street, between Hyde Park Corner and Green Park, was so little used that it closed in 1932. In the Second World War its tunnels sheltered the Railway Executive Committee, and Winston Churchill slept there more than once." }
+  ],
+  l7: [
+    { year: "1900", title: "The Twopenny Tube",
+      text: "The Central London Railway was opened by the Prince of Wales on 27 June 1900 and to the public on 30 July, from Shepherd's Bush to Bank. Every journey cost twopence, so it became the Twopenny Tube." },
+    { year: "1933", title: "British Museum station closes",
+      text: "A station called British Museum stood between Tottenham Court Road and Holborn. It closed in 1933, when new Central line platforms at Holborn were opened just along the line." }
+  ],
+  l8: [
+    { year: "1890", title: "The first deep electric tube",
+      text: "The City and South London Railway opened on 18 December 1890, from King William Street in the City under the Thames to Stockwell, by way of Borough. It was the world's first deep-level electric railway." },
+    { year: "1890", title: "The padded cells",
+      text: "Its first carriages had only thin slit windows high in the sides, since there was nothing to see in a tunnel. Passengers soon nicknamed them padded cells." },
+    { year: "1951", title: "The Festival of Britain",
+      text: "In 1951 the bomb-damaged riverside by Waterloo became the Festival of Britain, with the Skylon and the Dome of Discovery. The Royal Festival Hall, built for it, is still there." }
+  ],
+  l9: [
+    { year: "1907", title: "The Hampstead tube",
+      text: "The Charing Cross, Euston and Hampstead Railway was opened on 22 June 1907 by David Lloyd George, then President of the Board of Trade. It ran from Charing Cross under Tottenham Court Road to Golders Green and Highgate." },
+    { year: "1942", title: "Eisenhower's shelter",
+      text: "A deep shelter was dug beneath Goodge Street station during the Second World War. General Eisenhower used it as a headquarters, and it is said that parts of the D-Day landings were planned there." }
   ]
 };

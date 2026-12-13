@@ -29172,6 +29172,316 @@
     "amber": 47,
     "red": 3
    }
+  },
+  {
+   "id": "l6",
+   "survey": false,
+   "name": "The 1906 Line",
+   "short": "Line 6",
+   "color": "#14285a",
+   "blurb": "From Victoria past the front of Buckingham Palace, up Constitution Hill to Hyde Park Corner, then along Piccadilly to the West End, following the Piccadilly tube of 1906. The Palace raised objections, so the Board promised a royal waiting room at Buckingham Palace station and a beam no higher than the plane trees.",
+   "stations": [
+    {
+     "id": "vic6",
+     "name": "Victoria",
+     "ll": [
+      51.4965,
+      -0.1447
+     ],
+     "note": "Change for Line 5. Victoria station and the coach station."
+    },
+    {
+     "id": "bpl",
+     "name": "Buckingham Palace",
+     "ll": [
+      51.5014,
+      -0.1404
+     ],
+     "note": "By the Victoria Memorial, in front of the Palace. Royal waiting room on the platform."
+    },
+    {
+     "id": "hpc",
+     "name": "Hyde Park Corner",
+     "ll": [
+      51.5027,
+      -0.1527
+     ],
+     "note": "Wellington Arch and Apsley House."
+    },
+    {
+     "id": "grp",
+     "name": "Green Park",
+     "ll": [
+      51.5067,
+      -0.1428
+     ],
+     "note": "The Ritz, and the park beside the Palace."
+    },
+    {
+     "id": "pcc",
+     "name": "Piccadilly Circus",
+     "ll": [
+      51.5098,
+      -0.1342
+     ],
+     "note": "Eros and the lights."
+    },
+    {
+     "id": "lsq",
+     "name": "Leicester Square",
+     "ll": [
+      51.5113,
+      -0.1281
+     ],
+     "note": "The cinemas, and Chinatown."
+    },
+    {
+     "id": "chx",
+     "name": "Charing Cross",
+     "ll": [
+      51.508,
+      -0.1247
+     ],
+     "note": "Trafalgar Square and the National Gallery."
+    }
+   ],
+   "route": [],
+   "via": {
+    "vic6>bpl": [
+     [
+      51.499,
+      -0.1426
+     ]
+    ],
+    "bpl>hpc": [
+     [
+      51.5022,
+      -0.146
+     ]
+    ]
+   }
+  },
+  {
+   "id": "l7",
+   "survey": false,
+   "name": "The 1900 Line",
+   "short": "Line 7",
+   "color": "#8b5a2b",
+   "blurb": "Along Oxford Street, High Holborn and Cheapside, above the Central London Railway, the 'Twopenny Tube' of 1900, which charged the same fare for any journey. It joins the shops of the West End to the City, and meets Line 3 at St Paul's.",
+   "stations": [
+    {
+     "id": "mba",
+     "name": "Marble Arch",
+     "ll": [
+      51.5136,
+      -0.1586
+     ],
+     "note": "The arch that once stood outside Buckingham Palace."
+    },
+    {
+     "id": "bst",
+     "name": "Bond Street",
+     "ll": [
+      51.5142,
+      -0.1494
+     ],
+     "note": "Selfridges is a short walk west."
+    },
+    {
+     "id": "oxc",
+     "name": "Oxford Circus",
+     "ll": [
+      51.5152,
+      -0.1419
+     ],
+     "note": "Where Oxford Street crosses Regent Street."
+    },
+    {
+     "id": "tcr",
+     "name": "Tottenham Court Road",
+     "ll": [
+      51.5163,
+      -0.131
+     ],
+     "note": "Centre Point and the top of Charing Cross Road."
+    },
+    {
+     "id": "hol",
+     "name": "Holborn",
+     "ll": [
+      51.5174,
+      -0.1199
+     ],
+     "note": "For the British Museum."
+    },
+    {
+     "id": "chl",
+     "name": "Chancery Lane",
+     "ll": [
+      51.5185,
+      -0.1111
+     ],
+     "note": "The Inns of Court and the London Silver Vaults."
+    },
+    {
+     "id": "stp7",
+     "name": "St Paul's",
+     "ll": [
+      51.5146,
+      -0.0973
+     ],
+     "note": "Change for Line 3. St Paul's Cathedral."
+    },
+    {
+     "id": "bnk",
+     "name": "Bank",
+     "ll": [
+      51.5133,
+      -0.0889
+     ],
+     "note": "The Bank of England and the Royal Exchange."
+    }
+   ],
+   "route": []
+  },
+  {
+   "id": "l8",
+   "survey": false,
+   "name": "The 1890 Line",
+   "short": "Line 8",
+   "color": "#7f8c1f",
+   "blurb": "The first line south of the river: from Westminster across the bridge to Waterloo and along the South Bank to Borough and London Bridge, then back over the Thames to Monument. It follows the City and South London Railway of 1890, the world's first deep-level electric tube, and passes the site of the 1951 Festival of Britain.",
+   "stations": [
+    {
+     "id": "wst8",
+     "name": "Westminster",
+     "ll": [
+      51.501,
+      -0.1254
+     ],
+     "note": "Change for Lines 2 and 5. Big Ben and the Houses of Parliament."
+    },
+    {
+     "id": "wlo",
+     "name": "Waterloo",
+     "ll": [
+      51.5031,
+      -0.1132
+     ],
+     "note": "The main-line terminus, and the South Bank arts centre."
+    },
+    {
+     "id": "swk",
+     "name": "Southwark",
+     "ll": [
+      51.5039,
+      -0.1052
+     ],
+     "note": "For the Thames-side warehouses of Bankside."
+    },
+    {
+     "id": "bor",
+     "name": "Borough",
+     "ll": [
+      51.5011,
+      -0.0943
+     ],
+     "note": "One of the first stations of the 1890 railway."
+    },
+    {
+     "id": "lbg",
+     "name": "London Bridge",
+     "ll": [
+      51.5052,
+      -0.0864
+     ],
+     "note": "The oldest railway terminus in London, opened in 1836."
+    },
+    {
+     "id": "mon8",
+     "name": "Monument",
+     "ll": [
+      51.5108,
+      -0.0863
+     ],
+     "note": "Change for Line 2. Back over the river into the City."
+    }
+   ],
+   "route": []
+  },
+  {
+   "id": "l9",
+   "survey": false,
+   "name": "The 1907 Line",
+   "short": "Line 9",
+   "color": "#3d3d3d",
+   "blurb": "North to south through the West End, from Euston down Tottenham Court Road and Charing Cross Road to the river at Embankment, above the Charing Cross, Euston and Hampstead Railway of 1907. It ties the top of the ring to Lines 6, 7 and 2.",
+   "stations": [
+    {
+     "id": "eus",
+     "name": "Euston",
+     "ll": [
+      51.5282,
+      -0.1337
+     ],
+     "note": "The main-line terminus for the north-west."
+    },
+    {
+     "id": "wrs",
+     "name": "Warren Street",
+     "ll": [
+      51.5247,
+      -0.1384
+     ],
+     "note": "Where Tottenham Court Road meets the Euston Road."
+    },
+    {
+     "id": "gst",
+     "name": "Goodge Street",
+     "ll": [
+      51.5205,
+      -0.1347
+     ],
+     "note": "Its deep shelter was a wartime headquarters."
+    },
+    {
+     "id": "tcr9",
+     "name": "Tottenham Court Road",
+     "ll": [
+      51.5163,
+      -0.131
+     ],
+     "note": "Change for Line 7. Centre Point."
+    },
+    {
+     "id": "lsq9",
+     "name": "Leicester Square",
+     "ll": [
+      51.5113,
+      -0.1281
+     ],
+     "note": "Change for Line 6. The cinemas."
+    },
+    {
+     "id": "chx9",
+     "name": "Charing Cross",
+     "ll": [
+      51.508,
+      -0.1247
+     ],
+     "note": "Change for Line 6. Trafalgar Square."
+    },
+    {
+     "id": "emb9",
+     "name": "Embankment",
+     "ll": [
+      51.5072,
+      -0.1223
+     ],
+     "note": "Change for Line 2. Back to the river."
+    }
+   ],
+   "route": []
   }
  ]
 }
