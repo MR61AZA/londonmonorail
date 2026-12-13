@@ -18,17 +18,17 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
-  :root { --ink:#1d2b44; --purple:#1d2b44; --bg:#d6e4ee; }
+  :root { --ink:#1f2427; --purple:#1f2427; --bg:#efe9dc; --rule:#cbc2ae; --red:#b0362a; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 "Archivo Var", Archivo, Arial, sans-serif; }
   body { display: flex; flex-direction: column; }
-  header { padding: 10px 14px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+  header { padding: 12px 14px 10px; border-bottom: 1px solid var(--rule); margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
   header h1 { font: 800 16px/1.2 Archivo, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; margin: 0; display: flex; align-items: center; gap: 9px; }
-  header h1 img { border-radius: 7px; }
+  header h1 img { border-radius: 0; }
   header h1 span { font-size: 12px; font-weight: 700; color: #fff; background: var(--purple); border-radius: 999px; padding: 2px 8px; vertical-align: 2px; margin-left: 4px; }
   header a { color: var(--purple); font-weight: 700; text-decoration: none; margin-left: auto; }
   .bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 8px; }
-  .bar button, .bar label { font: 700 13px system-ui, sans-serif; border: 2px solid var(--purple); background: #fff; color: var(--ink); border-radius: 999px; padding: 5px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+  .bar button, .bar label { font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .03em; border: 1.5px solid var(--purple); background: #f6f2e8; color: var(--ink); border-radius: 6px; padding: 5px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
   .bar label input { margin: 0; accent-color: var(--purple); }
   .bar .sep { flex-basis: 100%; height: 0; }
   .bar button[aria-pressed="true"] { background: var(--purple); color: #fff; }
@@ -37,29 +37,34 @@
   .tod { position: absolute; inset: 0; z-index: 450; pointer-events: none; mix-blend-mode: multiply; transition: background-color .8s ease, opacity .8s ease; }
   .tod.stars { mix-blend-mode: screen; background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 33% 8%, #fff, transparent), radial-gradient(1.5px 1.5px at 58% 14%, #fff, transparent), radial-gradient(1px 1px at 78% 6%, #fff, transparent), radial-gradient(1px 1px at 90% 22%, #fff, transparent), radial-gradient(1px 1px at 24% 30%, #fff, transparent); opacity: 0; }
   #map { flex: 1; min-height: 60vh; }
-  .note { padding: 8px 14px 12px; font-size: 12.5px; color: #5d5470; }
+  .note { padding: 8px 14px 12px; font-size: 12.5px; color: #4f5559; }
   .unsupported { margin: 18px 14px; padding: 16px; border: 2px solid var(--purple); border-radius: 14px; background: #fff; }
   .unsupported h2 { margin: 0 0 6px; font-size: 17px; }
   .leaflet-tooltip.s71 { font-weight: 700; border-radius: 999px; padding: 2px 9px; }
+  .embed header, .embed .note { display: none; }
+  .embed .bar { padding: 8px; background: rgba(239,233,220,.92); }
+  .embed .bar .sep { display: none; }
 </style>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');</script>
 </head>
 <body>
 <header>
   <h1><img src="brand/logo.svg" width="46" height="30" alt="">London Monorail in 3D <span>Draft</span></h1>
-  <a href="./">← Back to the map</a>
+  <a href="./">Back to the map</a>
 </header>
 <div class="bar" id="bar" hidden>
-  <label><input type="checkbox" data-g="lines" checked> 🚝 Monorail</label>
-  <label><input type="checkbox" data-g="bld" checked> 🏢 Buildings</label>
+  <label><input type="checkbox" data-g="lines" checked> Monorail</label>
+  <label><input type="checkbox" data-g="bld" checked> Buildings</label>
   <span class="sep"></span>
   <button type="button" data-go="all">Whole network</button>
-  <button type="button" id="spin">↻ Turn</button>
+  <button type="button" id="spin">Turn</button>
   <button type="button" id="tilt">Flat / tilted</button>
   <span class="sep"></span>
-  <button type="button" data-t="9">🌅 Morning</button>
-  <button type="button" data-t="13" aria-pressed="true">☀️ Midday</button>
-  <button type="button" data-t="16">🌇 Sunset</button>
-  <button type="button" data-t="21">🌙 Night</button>
+  <button type="button" data-t="9">Morning</button>
+  <button type="button" data-t="13" aria-pressed="true">Midday</button>
+  <button type="button" data-t="16">Sunset</button>
+  <button type="button" data-t="21">Night</button>
 </div>
 <div id="map"></div>
 <p class="note" id="note">Drag to move. Pinch to zoom. On a phone, twist two fingers to turn and drag two fingers up or down to tilt. On a computer, hold Shift and drag. <span id="draftnote"></span> The beam turns amber where it passes within 10 m of a building and red within 4 m or through one. Building heights come from OpenStreetMap; where a building has no height or floor count it is estimated. 3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> (GPL-3.0). Map data &copy; OpenStreetMap contributors.</p>

@@ -285,7 +285,7 @@
 <script>
 document.getElementById('load3d').addEventListener('click', () => {
   const f = document.createElement('iframe');
-  f.src = '3d.html'; f.title = 'London Monorail in 3D'; f.allow = 'fullscreen';
+  f.src = '3d.html?embed'; f.title = 'London Monorail in 3D'; f.allow = 'fullscreen';
   document.getElementById('three').replaceChildren(f);
 });
 </script>
