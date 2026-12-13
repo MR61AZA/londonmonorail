@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to the London Monorail Home Page!</title>
+<meta name="description" content="The London Monorail Board's home page as it might have looked in 1996.">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<style>
+  /* Deliberately plain: grey page, Times, blue links, tables with borders, just as browsers drew them in 1996. */
+  body { background: #c0c0c0; color: #000; font-family: "Times New Roman", Times, serif; font-size: 16px; margin: 8px 8px 70px; }
+  a { color: #0000ee; } a:visited { color: #551a8b; }
+  h1 { font-size: 32px; margin: 16px 0; }
+  table.box { border: 2px outset #fff; border-collapse: separate; margin: 0 auto; background: #c0c0c0; }
+  table.box td { border: 1px inset #808080; padding: 10px 14px; vertical-align: top; }
+  .uc { display: inline-block; font: bold 14px Arial, sans-serif; padding: 4px 10px; color: #000;
+    background: repeating-linear-gradient(-45deg, #ffd800 0 10px, #000 10px 20px); }
+  .uc span { background: #ffd800; padding: 1px 6px; }
+  .counter { font: bold 15px "Courier New", monospace; background: #000; color: #0f0; padding: 1px 4px; letter-spacing: 2px; }
+  .blink { animation: blink 1s steps(1) infinite; color: #f00; font-weight: bold; }
+  @keyframes blink { 50% { visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { .blink { animation: none; } marquee { display: none; } }
+  marquee { background: #000080; color: #ff0; font: bold 14px Arial, sans-serif; padding: 3px 0; }
+  hr { border: 0; border-top: 2px groove #fff; }
+  img { max-width: 100%; height: auto; }
+  .small { font-size: 13px; }
+  .ages { position: fixed; left: 0; right: 0; bottom: 0; background: #111; color: #ccc; font: 13px/1.3 Arial, sans-serif; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; }
+  .ages a { color: #fff; } .ages b { color: #f6d55c; }
+</style>
+</head>
+<body>
+<marquee scrollamount="4">*** NEW! Photos of the 1977 Jubilee train now online *** Line 1 now runs all the way to Tower Hill *** Sign our guestbook! ***</marquee>
+<center>
+<h1>Welcome to the London Monorail Home Page!</h1>
+<img src="barbican.gif" width="336" height="196" alt="The monorail passing the Barbican towers" border="2"><br>
+<i>The monorail at the Barbican</i>
+<p>The <b>official</b> home page of the <b>London Monorail Board</b> on the World Wide Web.</p>
+<table class="box" cellpadding="6">
+  <tr>
+    <td align="center" width="220">
+      <div class="uc"><span>UNDER CONSTRUCTION</span></div>
+      <p class="small">This page is always being improved.<br>Please call back soon!</p>
+      <p>Visitor No: <span class="counter" id="count">0004128</span></p>
+    </td>
+    <td>
+      <ul>
+        <li><a href="/#map-sec">The Proposed Central London Lines</a> <span class="blink">NEW!</span></li>
+        <li><a href="/#lines-h">Route Maps &amp; Timetables</a> (GIF format)</li>
+        <li><a href="/report-1964.pdf">Report No. 1</a> (PDF, 2 MB, needs Acrobat Reader)</li>
+        <li><a href="/news.html">News &amp; Photos</a></li>
+        <li><a href="mailto:info@londonmonorail.co.uk">Email the Webmaster</a></li>
+      </ul>
+    </td>
+  </tr>
+</table>
+<hr width="80%">
+<p class="small">Best viewed in Netscape Navigator 3.0 at 800 x 600.<br>
+This page was last updated on 14 March 1996.<br>
+&copy; 1996 London Monorail Board. All rights reserved.</p>
+<p><a href="mailto:info@londonmonorail.co.uk">info@londonmonorail.co.uk</a></p>
+</center>
+<nav class="ages" aria-label="Through the ages"><span>Our website through the ages:</span><a href="1979.html">1979</a><b>1996</b><a href="2004.html">2004</a><a href="/">Today</a></nav>
+<script>
+  // The counter goes up by one each time you visit, as they always did.
+  try { const n = (+localStorage.getItem('lm96') || 4128) + 1; localStorage.setItem('lm96', n); document.getElementById('count').textContent = String(n).padStart(7, '0'); } catch (e) {}
+</script>
+</body>
+</html>

@@ -173,6 +173,10 @@
   .story p { margin: 0 0 12px; }
   .story .source { font: 12px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--soft); margin-top: 16px; }
   @media (max-width: 860px) { .story { grid-template-columns: 1fr; gap: 16px; } .story:nth-child(even) .story-fig { order: 0; } }
+  .ages-promo { padding: 34px 0 10px; }
+  .ages-promo h2 { font: 800 clamp(28px, 3.6vw, 40px)/1 var(--sans); font-stretch: 68%; font-variation-settings: 'wdth' 68; text-transform: uppercase; margin: 0 0 10px; }
+  .ages-promo > p { max-width: 40em; margin: 0 0 20px; }
+  .ages-promo .tile img { aspect-ratio: 56 / 38; object-position: top; }
 </style>
 </head>
 <body>
@@ -237,6 +241,16 @@
       <p class="source">From the London Monorail Board photographic archive</p>
     </div>
   </article>
+  <section class="ages-promo" aria-labelledby="ages-h">
+    <p class="eyebrow">From the archive &bull; Our website through the ages</p>
+    <h2 id="ages-h">Before the web, and after it</h2>
+    <p>The Board has been online longer than most. Step back to our Prestel pages of 1979, the home page of 1996 and the website of 2004.</p>
+    <div class="tiles">
+      <a class="tile" href="/ages/1979.html"><img src="/ages/thumb-1979.jpg" alt="The 1979 Prestel page: a blocky picture of the monorail and a numbered menu" loading="lazy"><span class="num">1979 / <b>Prestel viewdata</b></span><span class="cap">Press 1 to 4 to change page</span></a>
+      <a class="tile" href="/ages/1996.html"><img src="/ages/thumb-1996.jpg" alt="The 1996 home page: grey background, an under construction sign and a visitor counter" loading="lazy"><span class="num">1996 / <b>Our first home page</b></span><span class="cap">Best viewed at 800 x 600</span></a>
+      <a class="tile" href="/ages/2004.html"><img src="/ages/thumb-2004.jpg" alt="The 2004 website: blue tabs, a left-hand menu and glossy buttons" loading="lazy"><span class="num">2004 / <b>The broadband years</b></span><span class="cap">Tabs, gradients and an RSS feed</span></a>
+    </div>
+  </section>
 </main>
 
 <footer class="footbar">

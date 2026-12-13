@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>London Monorail on Prestel, 1979</title>
+<meta name="description" content="The London Monorail Board's pages on the Prestel viewdata service, as they might have looked in 1979.">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<style>
+  @font-face { font-family: "VT323"; src: url("../fonts/vt323-latin-400-normal.woff2") format("woff2"); font-display: block; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #2a2622; color: #ddd; font: 15px/1.4 "Archivo Var", Arial, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; padding: 24px 12px 90px; }
+  .tv { width: min(100%, 820px); background: linear-gradient(#4b4640, #2f2b27); border-radius: 34px; padding: 34px 38px 26px; box-shadow: 0 30px 60px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.12); }
+  .screen { position: relative; border-radius: 26px / 22px; overflow: hidden; background: #000; box-shadow: inset 0 0 60px rgba(0,0,0,.9), 0 0 0 6px #191714; }
+  canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; filter: blur(.35px) saturate(1.15); }
+  .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(rgba(0,0,0,.28) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55)); }
+  .keypad { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
+  .keypad button { font: 22px/1 "VT323", monospace; width: 52px; height: 44px; border-radius: 8px; border: 0; background: linear-gradient(#e9e3d6, #bdb5a5); color: #222; box-shadow: 0 3px 0 #6d665b; cursor: pointer; }
+  .keypad button:active { transform: translateY(2px); box-shadow: 0 1px 0 #6d665b; }
+  .keypad button.wide { width: auto; padding: 0 14px; font-size: 18px; }
+  .hint { color: #a59d90; font-size: 13px; margin-top: 12px; text-align: center; }
+  .brandplate { text-align: center; margin-top: 14px; font: 12px/1 "IBM Plex Mono", monospace; letter-spacing: .3em; color: #8d867b; text-transform: uppercase; }
+  .ages { position: fixed; left: 0; right: 0; bottom: 0; background: #111; color: #ccc; font: 13px/1.3 Arial, sans-serif; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; z-index: 9; }
+  .ages a { color: #fff; } .ages b { color: #f6d55c; }
+</style>
+</head>
+<body>
+<div class="tv">
+  <div class="screen"><canvas id="tt" width="640" height="500" role="img" aria-label="A Prestel viewdata screen"></canvas></div>
+  <div class="keypad" id="keys">
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button>
+    <button type="button" data-k="0">0</button><button type="button" class="wide" data-k="#">#&nbsp;Index</button>
+  </div>
+  <p class="hint">Tap a key, or type the number on your keyboard.</p>
+  <p class="brandplate">Viewdata receiver</p>
+</div>
+<div id="text" class="visually-hidden" style="position:absolute;left:-9999px" aria-live="polite"></div>
+<nav class="ages" aria-label="Through the ages"><span>Our website through the ages:</span><b>1979</b><a href="1996.html">1996</a><a href="2004.html">2004</a><a href="/">Today</a></nav>
+<script>
+(function () {
+  const COLS = 40, ROWS = 25, CW = 16, CH = 20;
+  const C = { k: '#000', r: '#ff2020', g: '#20ff20', y: '#ffff20', b: '#2828ff', m: '#ff20ff', c: '#20ffff', w: '#ffffff' };
+  const cv = document.getElementById('tt'), x = cv.getContext('2d');
+  let grid;
+  const blank = () => { grid = []; for (let r = 0; r < ROWS; r++) { grid.push([]); for (let c = 0; c < COLS; c++) grid[r].push({ ch: ' ', fg: 'w', bg: 'k', dh: 0, six: 0 }); } };
+  const put = (r, c, s, fg = 'w', bg = null, dh = 0) => { for (let i = 0; i < s.length && c + i < COLS; i++) { const cell = grid[r][c + i]; cell.ch = s[i]; cell.fg = fg; if (bg) cell.bg = bg; cell.dh = dh; cell.six = 0; } };
+  const band = (r, bg, c0 = 0, c1 = COLS) => { for (let c = c0; c < c1; c++) grid[r][c].bg = bg; };
+  const centre = (r, s, fg, bg, dh) => put(r, Math.floor((COLS - s.length) / 2), s, fg, bg, dh);
+  const wrap = (s, n) => { const out = []; let line = ''; s.split(' ').forEach(w => { if ((line + ' ' + w).trim().length > n) { out.push(line); line = w; } else line = (line + ' ' + w).trim(); }); if (line) out.push(line); return out; };
+  const header = (page) => { put(0, 0, 'LONDON MONORAIL BOARD', 'w'); put(0, 29, 'P' + page + 'a', 'y'); put(0, 35, '  0p', 'c'); };
+  const footer = (s) => { band(23, 'b'); put(23, 1, s, 'y', 'b'); };
+
+  // A mosaic picture: an 80 x 30 grid of blocks (2 x 3 per character cell), one colour per cell, as on a real set.
+  function picture(top) {
+    const W = 80, H = 30, px = Array.from({ length: H }, () => Array(W).fill(null));
+    const fill = (x0, y0, x1, y1, col, gap) => { for (let y = y0; y <= y1; y++) for (let xx = x0; xx <= x1; xx++) if (!(gap && y % gap === 0)) px[y][xx] = col; };
+    fill(5, 1, 14, 29, 'w', 3); fill(6, 0, 7, 0, 'w'); fill(10, 0, 11, 0, 'w');           // tower, with its balconies
+    fill(60, 5, 66, 29, 'w', 3); fill(61, 4, 62, 4, 'w');                                  // second tower
+    fill(16, 20, 42, 29, 'w', 3);                                                          // terrace block
+    fill(14, 17, 79, 18, 'w');                                                             // the beam
+    fill(31, 19, 33, 29, 'w'); fill(57, 19, 59, 29, 'w'); fill(75, 19, 77, 29, 'w');       // columns
+    fill(30, 10, 72, 16, 'c'); fill(73, 12, 75, 16, 'c'); fill(76, 14, 77, 16, 'c');       // the train
+    for (let xx = 33; xx < 70; xx += 4) { px[12][xx] = null; px[12][xx + 1] = null; }      // windows
+    fill(44, 24, 52, 29, 'r'); fill(18, 25, 25, 29, 'r');                                 // buses
+    fill(0, 29, 79, 29, 'g');                                                              // the road edge
+    for (let r = 0; r < 10; r++) for (let c = 0; c < COLS; c++) {
+      const bits = [], cols = {};
+      for (let k = 0; k < 6; k++) { const v = px[r * 3 + (k >> 1)][c * 2 + (k & 1)]; bits.push(v); if (v) cols[v] = (cols[v] || 0) + 1; }
+      const fg = Object.keys(cols).sort((a, b) => cols[b] - cols[a])[0];
+      const cell = grid[top + r][c]; cell.bg = 'b';
+      if (fg) { cell.fg = fg; cell.six = bits.reduce((m, v, k) => m | ((v === fg ? 1 : 0) << k), 0); cell.ch = ''; }
+    }
+  }
+
+  const PAGES = {
+    '240': () => {
+      header(240); picture(2);
+      centre(13, 'LONDON MONORAIL', 'y', null, 1);
+      centre(15, 'AN ELEVATED RAILWAY FOR CENTRAL LONDON', 'c');
+      put(17, 4, '1', 'y'); put(17, 6, 'THE PLAN', 'w'); put(17, 22, '3', 'y'); put(17, 24, 'NEWS', 'w');
+      put(18, 4, '2', 'y'); put(18, 6, 'ROUTES', 'w');   put(18, 22, '4', 'y'); put(18, 24, 'THE REPORT', 'w');
+      put(20, 4, 'NOW OPEN: FARRINGDON TO MOORGATE', 'g');
+      footer('KEY A NUMBER   OR # FOR THIS INDEX');
+    },
+    '241': () => {
+      header(241); band(2, 'r'); put(2, 1, 'THE PLAN', 'w', 'r'); put(2, 30, '1 OF 1', 'y', 'r');
+      let r = 4;
+      ['The Board proposes four elevated lines above the main roads of Central London, with a branch out east to the docks.',
+       'Lines 1, 2 and 5 together make a ring round the centre. The trains run on a single concrete beam, high above the traffic.',
+       'The first section, Farringdon to Moorgate by way of the Barbican, opened in 1973.'].forEach(p => { wrap(p.toUpperCase(), 38).forEach(l => put(r++, 1, l, 'w')); r++; });
+      footer('0 OR # FOR THE INDEX');
+    },
+    '242': () => {
+      header(242); band(2, 'm'); put(2, 1, 'ROUTES', 'w', 'm');
+      const L = [['1', 'THE 1863 LINE', 'PADDINGTON-TOWER HILL', 'c'], ['2', 'THE 1868 LINE', 'WESTMINSTER-TOWER HILL', 'g'], ['3', 'THE HIGHWALK LINE', 'BLACKFRIARS-OLD ST', 'm'], ['4', 'THE 1840 LINE', 'TOWER HILL-WEST INDIA DK', 'g'], ['5', 'THE 1884 LINE', 'PADDINGTON-WESTMINSTER', 'r']];
+      L.forEach((l, i) => { const r = 4 + i * 3; put(r, 1, 'LINE ' + l[0], 'y'); put(r, 9, l[1], l[3]); put(r + 1, 9, l[2], 'w'); });
+      put(20, 1, 'LINE 1 OPEN IN PART. OTHERS PROPOSED.', 'c');
+      footer('0 OR # FOR THE INDEX');
+    },
+    '243': () => {
+      header(243); band(2, 'g'); put(2, 1, 'NEWS', 'k', 'g');
+      let r = 4;
+      [['1977', 'JUBILEE TRAIN RUNS ALL SUMMER IN A SPECIAL LIVERY. EXTRA TRAINS ON THE DAY.'],
+       ['1976', 'LAST OF THE THREE BARBICAN TOWERS IS FINISHED BESIDE THE LINE.'],
+       ['1973', 'CROWDS FILL THE HIGHWALKS AS THE FIRST TRAIN RUNS THROUGH THE BARBICAN.']].forEach(([y, t]) => { put(r, 1, y, 'y'); wrap(t, 32).forEach(l => put(r++, 7, l, 'w')); r++; });
+      footer('0 OR # FOR THE INDEX');
+    },
+    '244': () => {
+      header(244); band(2, 'c'); put(2, 1, 'THE REPORT', 'k', 'c');
+      let r = 4;
+      wrap('REPORT NO. 1 OF THE LONDON MONORAIL BOARD, PROPOSALS FOR THE PERIOD 1964 TO 1990, IS STILL AVAILABLE BY POST.', 38).forEach(l => put(r++, 1, l, 'w'));
+      r++; put(r++, 1, 'PRICE 2s 6d. WRITE TO:', 'y');
+      put(r++, 3, 'THE SECRETARY', 'w'); put(r++, 3, 'LONDON MONORAIL BOARD', 'w'); put(r++, 3, 'ALDERSGATE STREET', 'w'); put(r++, 3, 'LONDON EC1', 'w');
+      r++; put(r, 1, 'OR KEY 9 TO READ IT ON TODAY\'S WEBSITE', 'g');
+      footer('0 OR # FOR THE INDEX');
+    },
+  };
+  const KEYMAP = { '1': '241', '2': '242', '3': '243', '4': '244', '0': '240', '#': '240' };
+
+  function draw() {
+    x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height);
+    x.textBaseline = 'top';
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { x.fillStyle = C[grid[r][c].bg]; x.fillRect(c * CW, r * CH, CW, CH); }
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const cell = grid[r][c], X = c * CW, Y = r * CH;
+      if (cell.six) {
+        x.fillStyle = C[cell.fg];
+        const hs = [7, 7, 6];
+        for (let k = 0; k < 6; k++) if (cell.six & (1 << k)) {
+          const yy = Y + (k >> 1 === 0 ? 0 : k >> 1 === 1 ? 7 : 14);
+          x.fillRect(X + (k & 1) * 8, yy, 8, hs[k >> 1]);
+        }
+      } else if (cell.ch.trim()) {
+        x.fillStyle = C[cell.fg];
+        if (cell.dh) { x.save(); x.translate(X + 1, Y - 2); x.scale(.5, 1); x.font = '44px VT323'; x.fillText(cell.ch, 0, 0); x.restore(); }
+        else { x.font = '22px VT323'; x.fillText(cell.ch, X + 1, Y - 1); }
+      }
+    }
+  }
+  function show(page) {
+    blank(); PAGES[page](); draw();
+    document.getElementById('text').textContent = grid.map(r => r.map(c => c.ch || ' ').join('').trimEnd()).filter(Boolean).join('\n');
+  }
+  function key(k) {
+    if (k === '9' && current === '244') { location.href = '/report-1964.pdf'; return; }
+    const p = KEYMAP[k]; if (!p) return;
+    blank(); header(p); put(0, 0, 'SEARCHING...         ', 'g'); draw();
+    current = p; setTimeout(() => show(p), 450);
+  }
+  let current = '240';
+  document.getElementById('keys').addEventListener('click', e => { const b = e.target.closest('button'); if (b) key(b.dataset.k); });
+  addEventListener('keydown', e => { if (/^[0-9#]$/.test(e.key)) key(e.key); });
+  (document.fonts ? document.fonts.load('22px VT323') : Promise.resolve()).then(() => show('240'));
+})();
+</script>
+</body>
+</html>
