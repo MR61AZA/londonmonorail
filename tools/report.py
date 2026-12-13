@@ -359,7 +359,6 @@ def draw_cover(d):
     c.drawImage(f'{ASSETS}/logo.png', L, top - 44, 56, 36, mask='auto')
     c.setFillColor(INKC); c.setFont('Cond', 21)
     c.drawString(L + 64, top - 22, 'LONDON'); c.drawString(L + 64, top - 41, 'MONORAIL')
-    c.drawImage(f'{ASSETS}/seal.png', L + 162, top - 58, 62, 62, mask='auto')
     bw, bh = 150, 26; bx, by = R - bw, top - 38
     c.setFillColor(INKC); c.roundRect(bx + 2, by - 2, bw, bh, 6, stroke=0, fill=1)
     c.setFillColor(CARD); c.setStrokeColor(INKC); c.setLineWidth(1.6); c.roundRect(bx, by, bw, bh, 6, stroke=1, fill=1)
