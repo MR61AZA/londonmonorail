@@ -41,6 +41,9 @@
   .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
   .brand img { width: 46px; height: 46px; }
   .brand span { font: 800 25px/.95 var(--sans); font-stretch: 70%; font-variation-settings: 'wdth' 70; text-transform: uppercase; letter-spacing: .01em; }
+  .brand-group { display: flex; align-items: center; gap: 14px; }
+  .seal { width: 92px; height: 92px; margin: -10px 0; transform: rotate(-6deg); opacity: .92; }
+  @media (max-width: 560px) { .seal { width: 58px; height: 58px; margin: -4px 0; } }
   .domain { font: 700 15px/1 var(--sans); font-stretch: 90%; font-variation-settings: 'wdth' 90; letter-spacing: .02em; text-transform: uppercase; text-decoration: none; border: 2px solid var(--ink); border-radius: 9px; padding: 10px 16px; box-shadow: 2px 2px 0 var(--ink); background: var(--card); }
   .navbar { display: flex; align-items: center; gap: 18px; padding: 10px 28px; background: var(--band); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
   .navbar .est { font: 400 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--soft); white-space: nowrap; }
@@ -163,7 +166,7 @@
 <div class="sheet">
 <header>
   <div class="topbar">
-    <a class="brand" href="./" aria-label="London Monorail, home"><img src="brand/mark.svg" alt=""><span>London<br>Monorail</span></a>
+    <div class="brand-group"><a class="brand" href="./" aria-label="London Monorail, home"><img src="brand/mark.svg" alt=""><span>London<br>Monorail</span></a><img class="seal" src="brand/seal.svg" width="92" height="92" alt="Seal of the London Monorail Board: a shield with three towers, a monorail on its beam and the river, under a mural crown, with the motto Supra Vias"></div>
     <a class="domain" href="https://londonmonorail.co.uk">londonmonorail.co.uk</a>
   </div>
   <div class="navbar">
