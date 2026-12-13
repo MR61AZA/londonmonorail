@@ -379,7 +379,7 @@ def draw_cover(d):
         c.drawString(L, y - 126 - i * 17, t)
     # red label, like the site's button
     ly = y - 182
-    lw = pdfmetrics.stringWidth('PRESENTED TO THE MINISTER OF TRANSPORT', 'BodyB', 9.5) + 26
+    lw = pdfmetrics.stringWidth('PRESENTED TO THE MINISTER OF TRANSPORT', 'BodyB', 9.5) + 34
     c.setFillColor(REDC); c.roundRect(L, ly, lw, 24, 3, stroke=0, fill=1)
     c.setFillColor(HexColor('#ffffff')); c.setFont('BodyB', 9.5); c.drawString(L + 13, ly + 8.5, 'PRESENTED TO THE MINISTER OF TRANSPORT')
     mono(L + lw + 16, ly + 8.5, 'MARCH 1964', size=9, col=INKC, font='MonoM')
@@ -401,7 +401,7 @@ def draw_cover(d):
     d.stamp(R - 58, iy1 - 34, ['RECEIVED', '14 MAR 1964'], angle=8, size=9.5)
     # three points
     py = cap_y - 34
-    for i, (n, t) in enumerate([('01 /', 'FOUR ELEVATED LINES'), ('02 /', 'BARBICAN INTERCHANGE'), ('03 /', 'STREETS OVERHEAD')]):
+    for i, (n, t) in enumerate([('01 /', 'NINE ELEVATED LINES'), ('02 /', 'BARBICAN INTERCHANGE'), ('03 /', 'STREETS OVERHEAD')]):
         px = L + i * (R - L) / 3
         if i:
             c.setStrokeColor(RULE); c.line(px - 12, py - 16, px - 12, py + 10)
