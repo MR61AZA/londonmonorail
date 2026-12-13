@@ -13,13 +13,13 @@ Live at https://londonmonorail.neocities.org
 
 ## Brand
 
-Victorian engineering meets the 1960s city of tomorrow: brass, rivets and steam over the Barbican.
+The site is styled as the report London never published: "Report No. 1" of the London Monorail Board (a made-up body), setting out proposals for 1964 to 1990, in the spirit of the Barbican highwalks and the City's pedway scheme.
 
-- **Mark:** a brass monorail with a copper funnel and portholes on a riveted iron beam, passing a Barbican tower against a striped sunset (`public/brand/mark.svg`, with `mark-small.svg` for tiny sizes). Original artwork, nothing like the TfL roundel.
-- **Hero:** `public/brand/scene.svg`, the Barbican towers and arched terraces at dusk, with an iron lattice girder, a steaming brass train and an airship drifting past. Everything stays still for people who turn off motion.
-- **Type:** Cinzel (engraved capitals) for headings and the wordmark, EB Garamond for everything else. Both are under the SIL Open Font Licence and served from `public/fonts/`.
-- **Colours:** night `#171a2b`, soot `#1f1b1a`, parchment `#e9dcbf`, ink `#2a2118`, brass `#c9a24a`, copper `#9a4f22`. Lines keep their own colours.
-- **Details:** paper grain, riveted brass rails, a brass bezel round the map, pressure gauges for the clearance figures, and history boxes styled like old tickets.
+- **Look:** a pale blue government report cover, numbered sections, Plate 1 for the map, a clearance table on each route, typewritten appendix notes from the Underground's history, and red "received" stamps.
+- **Mark:** a white 1960s monorail on its beam passing a Barbican tower, printed in navy and pale blue (`public/brand/mark.svg`, with `mark-small.svg` for tiny sizes). Original artwork, nothing like the TfL roundel or any real crest.
+- **Hero:** `public/brand/scene.svg`, a two-colour drawing of the Barbican towers and terraces with the monorail gliding past (it stays still for people who turn off motion).
+- **Type:** Archivo for headings, EB Garamond for text, Courier Prime for typewritten notes. All under the SIL Open Font Licence and served from `public/fonts/`.
+- **Colours:** cover blue `#d6e4ee`, paper `#f7f5ee`, ink `#1d2b44`, stamp red `#b3261e`. Lines keep their own colours.
 - **Icons:** `apple-touch-icon.png` for the iPhone home screen, `favicon.ico` and `favicon-32.png` for browsers, `og-image.png` for link previews.
 - **Contact:** allaboard@londonmonorail.co.uk
 
