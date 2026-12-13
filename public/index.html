@@ -214,6 +214,19 @@
   .pow em { font-style: normal; font-size: 23px; color: #1f2427; }
   .pow:hover { transform: rotate(4deg) scale(1.08); }
   @media (max-width: 600px) { .pow { width: 96px; height: 96px; margin: -10px 0 -26px auto; } .pow span { font-size: 12px; } .pow em { font-size: 17px; } }
+
+  .navbar { position: sticky; top: 0; z-index: 1100; }
+  .pow-mini { display: none; flex: none; position: relative; width: 58px; height: 58px; margin: -14px 0 -14px 8px; place-items: center; text-decoration: none; transform: rotate(10deg); filter: drop-shadow(2px 2px 0 #1f2427); }
+  .pow-mini.show { display: grid; animation: powpop .25s ease-out; }
+  .pow-mini::before, .pow-mini::after { content: ""; position: absolute; clip-path: polygon(50.0% 0.0%, 57.4% 12.7%, 69.1% 3.8%, 71.1% 18.4%, 85.4% 14.6%, 81.6% 28.9%, 96.2% 30.9%, 87.3% 42.6%, 100.0% 50.0%, 87.3% 57.4%, 96.2% 69.1%, 81.6% 71.1%, 85.4% 85.4%, 71.1% 81.6%, 69.1% 96.2%, 57.4% 87.3%, 50.0% 100.0%, 42.6% 87.3%, 30.9% 96.2%, 28.9% 81.6%, 14.6% 85.4%, 18.4% 71.1%, 3.8% 69.1%, 12.7% 57.4%, 0.0% 50.0%, 12.7% 42.6%, 3.8% 30.9%, 18.4% 28.9%, 14.6% 14.6%, 28.9% 18.4%, 30.9% 3.8%, 42.6% 12.7%); }
+  .pow-mini::before { inset: 0; background: #1f2427; }
+  .pow-mini::after { inset: 3px; background: #ffd400; }
+  .pow-mini span { position: relative; z-index: 1; font: 800 15px/1 var(--sans); font-stretch: 70%; font-variation-settings: 'wdth' 70; text-transform: uppercase; color: #c8372d; }
+  .pow-mini:hover { transform: rotate(4deg) scale(1.1); }
+  @media (max-width: 900px) { .pow-mini { margin-left: auto; } }
+  @media (max-width: 600px) { .navbar { flex-wrap: nowrap; padding: 8px 14px; gap: 8px; } .navbar .est { display: none; } .navbar nav { order: 0; flex-basis: auto; flex-wrap: nowrap; gap: 12px; } .navbar nav a { font-size: 12px; white-space: nowrap; } .pow-mini { width: 46px; height: 46px; margin: -10px 0 -10px auto; } .pow-mini span { font-size: 12px; } }
+  html { scroll-padding-top: 90px; }
+  @keyframes powpop { from { transform: rotate(10deg) scale(.2); } to { transform: rotate(10deg) scale(1); } }
 </style>
 </head>
 <body>
@@ -223,11 +236,13 @@
     <div class="brand-group"><a class="brand" href="./" aria-label="London Monorail, home"><img src="/brand/logo.svg" width="78" height="50" alt=""><span>London<br><em>Monorail</em></span></a>
     <a class="pow" href="#plate-3d"><span>Explore<br>London<br><em>in 3D!</em></span></a></div>
   </div>
+</header>
   <div class="navbar">
     <span class="est">Est. 1964 &middot; London Monorail Board</span>
     <nav aria-label="Main">
       <a href="/#plan">The plan</a><a href="/#the-lines">The lines</a><a href="/gallery.html">Gallery</a><a href="/3d.html">3D</a><a href="/report.html">Report</a>
     </nav>
+    <a class="pow-mini" href="#plate-3d" aria-label="Explore London in 3D"><span>3D!</span></a>
   </div>
   <div class="hero">
     <div class="hero-text">
@@ -241,7 +256,6 @@
       <figcaption class="plate-label"><a href="/report.html">Plate 042. Aldersgate Street, as drawn for the 1964 report</a></figcaption>
     </figure>
   </div>
-</header>
 
 <main class="wrap">
 
@@ -457,6 +471,10 @@ document.getElementById('load3d').addEventListener('click', () => {
     map.flyTo(m.getLatLng(), 16, { duration: 0.8 });
   }));
 })();
+</script>
+<script>
+(() => { const big = document.querySelector('.pow'), mini = document.querySelector('.pow-mini');
+  if (big && mini && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => mini.classList.toggle('show', !e.isIntersecting)).observe(big); })();
 </script>
 </body>
 </html>
