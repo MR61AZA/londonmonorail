@@ -50,7 +50,7 @@
 </head>
 <body>
 <header>
-  <h1><img src="brand/logo.svg" width="47" height="30" alt="">London Monorail in 3D <span>Draft</span></h1>
+  <h1><img src="brand/logo.svg" width="47" height="30" alt="">London Monorail in 3D</h1>
   <a href="/">Back to the home page</a>
 </header>
 <div class="bar" id="bar" hidden>
@@ -60,6 +60,10 @@
   <button type="button" data-go="all">Whole network</button>
   <button type="button" id="spin">Turn</button>
   <button type="button" id="tilt">Flat / tilted</button>
+  <span class="sep"></span>
+  <button type="button" data-bg="street" aria-pressed="true">Street map</button>
+  <button type="button" data-bg="satellite">Satellite</button>
+  <button type="button" data-bg="plain">Plain</button>
 </div>
 <div id="map"></div>
 <p class="note" id="note">Drag to move. Pinch to zoom. On a phone, twist two fingers to turn and drag two fingers up or down to tilt. On a computer, hold Shift and drag. <span id="draftnote"></span> The beam turns amber where it passes within 10 m of a building and red within 4 m or through one. Building heights come from OpenStreetMap; where a building has no height or floor count it is estimated. 3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> by Raruto (GPL-3.0). Map data &copy; OpenStreetMap contributors.</p>
@@ -93,9 +97,22 @@
     ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }],
     ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' }],
   ];
-  (function add(i) { if (i >= TILES.length) return; const t = L.tileLayer(...TILES[i]); let ok = 0, bad = 0;
+  let base = null;
+  (function add(i) { if (i >= TILES.length) return; const t = L.tileLayer(...TILES[i]); let ok = 0, bad = 0; base = t;
     t.on('tileload', () => ok++).on('tileerror', () => bad++).addTo(map);
-    setTimeout(() => { if (!ok && bad) { map.removeLayer(t); add(i + 1); } }, 4000); })(0);
+    setTimeout(() => { if (!ok && bad && base === t) { map.removeLayer(t); add(i + 1); } }, 4000); })(0);
+  // Background choice: the street map, aerial photographs, or a pale plain map that lets the lines stand out.
+  const BG = {
+    satellite: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' }],
+    plain: ['https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' }],
+  };
+  const street = base;
+  document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => {
+    if (base) map.removeLayer(base);
+    base = b.dataset.bg === 'street' ? street : L.tileLayer(...BG[b.dataset.bg]);
+    base.addTo(map); if (base.bringToBack) base.bringToBack();
+    document.querySelectorAll('[data-bg]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
 
   // ---- simple flat-earth maths, fine at city-centre scale ----
   const LAT0 = 51.52, LNG0 = -0.13, K = Math.cos(LAT0 * Math.PI / 180);
@@ -146,7 +163,6 @@
   function station(ll, w, d, h, color, name) { const [x, y] = toM(ll); return box(x, y, w, d, { b: 0, t: h, c: color, n: name }); }
 
   const draftLines = D.lines.filter(l => !l.survey);
-  document.querySelector('h1 span').textContent = D.lines.length + ' lines';
   if (draftLines.length) document.getElementById('draftnote').textContent = draftLines.map(l => l.short).join(' and ') + (draftLines.length > 1 ? ' are drafts' : ' is a draft') + ': the beam runs station to station until the street survey is done, so for now it may pass through buildings.';
 
   // Buildings from data/buildings.js: [height, source, name, [lat offset, lng, ...]].
