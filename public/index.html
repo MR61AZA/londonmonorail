@@ -175,7 +175,8 @@
   details.more > summary::before { content: "+ "; }
   details.more[open] > summary::before { content: "\2212 "; }
   details.more[open] > summary { margin-bottom: 14px; }
-  #lines { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); align-items: start; }
+  #lines { grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); align-items: start; }
+  @media (max-width: 600px) { .linecard { padding: 16px 14px 6px; } .linehead h3 { font-size: 24px; } .wrap { padding: 0 16px; } }
   .chapter { padding: 56px 0 10px; border-top: 1px solid var(--rule); }
   .chapter:first-child { border-top: 0; }
   .chapter .year { font: 800 clamp(44px, 7vw, 84px)/.9 var(--sans); font-stretch: 64%; font-variation-settings: 'wdth' 64; color: var(--red); text-transform: uppercase; margin: 0 0 6px; }
@@ -212,7 +213,7 @@
   .pow span { position: relative; z-index: 1; font: 800 21px/.95 var(--sans); font-stretch: 70%; font-variation-settings: 'wdth' 70; text-transform: uppercase; text-align: center; color: #c8372d; }
   .pow em { font-style: normal; font-size: 30px; color: #1f2427; }
   .pow:hover { transform: rotate(4deg) scale(1.08); }
-  @media (max-width: 860px) { .pow { right: 6px; top: -40px; width: 130px; height: 130px; } .pow span { font-size: 16px; } .pow em { font-size: 23px; } }
+  @media (max-width: 860px) { .pow { right: 14px; top: -40px; width: 130px; height: 130px; } .pow span { font-size: 16px; } .pow em { font-size: 23px; } }
 </style>
 </head>
 <body>
