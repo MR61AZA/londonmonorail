@@ -174,7 +174,9 @@
   const layers = {}; window._layers3d = layers; window._G3d = G;
   Object.keys(G).forEach(k => {
     const flat = FLAT[k].map(([p, c, dashed]) => L.polyline(p, { color: c, weight: 3, opacity: 0.75, dashArray: dashed ? '8 8' : null, interactive: false }));
-    layers[k] = L.layerGroup([layer3d(G[k], k), ...flat]);
+    // Buildings go in batches of 100, so one awkward outline can't stop the rest from drawing.
+    const parts = []; for (let i = 0; i < G[k].length; i += (k === 'bld' ? 100 : 1e9)) parts.push(layer3d(G[k].slice(i, i + (k === 'bld' ? 100 : 1e9)), k));
+    layers[k] = L.layerGroup([...parts, ...flat]);
   });
   document.querySelectorAll('[data-g]').forEach(box => {
     const k = box.dataset.g; if (box.checked) layers[k].addTo(map);
@@ -213,6 +215,7 @@
   function paint(h) { wash.style.backgroundColor = WASH[h] || '#fff'; stars.style.opacity = h === 21 ? '0.9' : '0'; }
   document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { setLocalHour(+b.dataset.t); paint(+b.dataset.t); }));
   setLocalHour(13); paint(13);
+  [2500, 6000, 12000].forEach(ms => setTimeout(() => { map.panBy([1, 0], { animate: false }); map.panBy([-1, 0], { animate: false }); }, ms));
 
   Object.entries(layers).forEach(([k, l]) => l.on && l.on('error', e => console.warn('3D layer', k, e && e.error)));
 })();
