@@ -8,8 +8,7 @@
 <style>
   html, body { margin: 0; height: 100%; }
   body { display: grid; place-items: center; background: #0f1b3d; color: #fff; font: 18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
-  .roundel { width: 120px; height: 120px; border-radius: 50%; border: 22px solid #dc241f; box-sizing: border-box; position: relative; margin: 0 auto 22px; }
-  .roundel::after { content: ""; position: absolute; left: -38px; right: -38px; top: 50%; height: 24px; margin-top: -12px; background: #0019a8; }
+  .logo { display: block; margin: 0 auto 18px; }
   h1 { margin: 0 0 8px; font-size: clamp(30px, 7vw, 48px); letter-spacing: -0.02em; }
   p { margin: 0 auto; max-width: 30em; opacity: .85; }
   .line { margin-top: 22px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #9fb4ff; }
@@ -17,7 +16,12 @@
 </head>
 <body>
   <main>
-    <div class="roundel" aria-hidden="true"></div>
+    <svg class="logo" width="180" height="110" viewBox="0 0 180 110" aria-hidden="true">
+      <path d="M22 48h126c10 0 18 6 22 14H30c-8 0-12-6-8-14z" fill="#ffd23f"/>
+      <rect x="40" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="62" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="84" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="106" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="128" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/>
+      <rect x="8" y="66" width="164" height="9" rx="3" fill="#e8ecf8"/>
+      <rect x="40" y="75" width="10" height="30" fill="#e8ecf8"/><rect x="130" y="75" width="10" height="30" fill="#e8ecf8"/>
+    </svg>
     <h1>London Monorail</h1>
     <p>A monorail over the streets of London, starting where the Underground began in 1863: Paddington to Liverpool Street.</p>
     <p class="line">Line 1 under construction</p>
