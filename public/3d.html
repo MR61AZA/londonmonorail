@@ -208,7 +208,7 @@
 
   // flyToBounds assumes a flat map; with the tilt, centre on the lines and zoom in a little more.
   const fit = k => { const b = L.latLngBounds(B[k]); map.flyTo(b.getCenter(), Math.min(17, map.getBoundsZoom(b, false, [20, 20]) + 0.75)); };
-  const layers = {}; window._layers3d = layers; window._G3d = G;
+  const layers = {}; window._layers3d = layers; window._G3d = G; window._map3d = map;
   Object.keys(G).forEach(k => {
     const flat = FLAT[k].map(([p, c, dashed]) => L.polyline(p, { color: c, weight: 3, opacity: 0.75, dashArray: dashed ? '8 8' : null, interactive: false }));
     // Buildings go in batches of 100, so one awkward outline can't stop the rest from drawing.
