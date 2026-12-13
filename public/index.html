@@ -228,9 +228,12 @@
   @media (max-width: 600px) { .navbar { flex-wrap: nowrap; padding: 8px 14px; gap: 8px; } .navbar .est { display: none; } .navbar nav { order: 0; flex-basis: auto; flex-wrap: nowrap; gap: 12px; } .navbar nav a { font-size: 12px; white-space: nowrap; } .pow-mini { width: 46px; height: 46px; margin: -10px 0 -10px auto; } .pow-mini span { font-size: 12px; } }
   html { scroll-padding-top: 90px; }
   @keyframes powpop { from { transform: rotate(10deg) scale(.2); } to { transform: rotate(10deg) scale(1); } }
+  #map .leaflet-tile-pane { filter: grayscale(1) sepia(.45) contrast(.78) brightness(1.07); }
+  #map .leaflet-overlay-pane svg { filter: url(#pencil); }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>
 <div class="sheet">
 <header>
   <div class="topbar">
@@ -277,7 +280,7 @@
     <p class="year">The plan</p>
     <h2 id="plan-h">Nine lines over the city</h2>
     <p class="lede">A ring round the Circle, and lines across the West End, the City and the South Bank, one of them past the front of Buckingham Palace. Tap a station to see where it is.</p>
-    <div class="plate" id="map-sec"><div id="map" role="img" aria-label="Map of the London Monorail lines over central London"></div><div class="plate-cap"><span>Plate 1. The network</span><span>Not to scale</span></div></div>
+    <div class="plate" id="map-sec"><div id="map" role="img" aria-label="Map of the London Monorail lines over central London"></div><div class="plate-cap"><span>Plate 1. The network</span><span>Drawn by the Board, 1964</span></div></div>
     <p class="map-key" id="key"></p>
         <div class="plate plate-3d" id="plate-3d" style="margin-top:30px">
       <div class="three-frame" id="three">
