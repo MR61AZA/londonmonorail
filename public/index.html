@@ -198,7 +198,14 @@
   @media (max-width: 860px) { .cols, .trio { grid-template-columns: 1fr; } }
   .sub3d { margin: 34px 0 12px; font-size: 26px; font-stretch: 70%; font-variation-settings: 'wdth' 70; text-transform: uppercase; }
   .plate-label a { text-decoration: none; } .plate-label a:hover { text-decoration: underline; }
-  #three .three-cta { max-width: 520px; }
+  #three { height: auto; min-height: 0; background: none; border: 0; }
+  #three.live { height: min(70vh, 560px); border: 1px solid var(--ink); }
+  #three .three-bg { display: none; }
+  #three .three-cta { max-width: none; margin: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; box-shadow: none; border: 0; background: var(--card); background-image: linear-gradient(rgba(60,95,140,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(60,95,140,.12) 1px, transparent 1px); background-size: 24px 24px; }
+  #three .three-cta ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; align-content: start; }
+  #three .three-cta li { font-size: 15px; color: var(--soft); border-top: 1px solid var(--rule); padding-top: 8px; }
+  #three .three-cta li b { color: var(--ink); }
+  @media (max-width: 760px) { #three .three-cta { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -248,15 +255,21 @@
     <p class="lede">A ring round the Circle, and lines across the West End, the City and the South Bank, one of them past the front of Buckingham Palace. Tap a station to see where it is.</p>
     <div class="plate" id="map-sec"><div id="map" role="img" aria-label="Map of the London Monorail lines over central London"></div><div class="plate-cap"><span>Plate 1. The network</span><span>Not to scale</span></div></div>
     <p class="map-key" id="key"></p>
-    <h3 class="sub3d">Now see it in 3D</h3>
-    <div class="plate plate-3d" id="plate-3d">
+        <div class="plate plate-3d" id="plate-3d" style="margin-top:30px">
       <div class="three-frame" id="three">
         <div class="three-bg"></div>
         <div class="three-cta">
-          <h3>Fly over London</h3>
-          <p>Every line drawn over the real buildings of central London. Drag to turn, scroll or pinch to zoom.</p>
-          <button type="button" class="btn-red" id="load3d">Open the 3D model &rarr;</button>
-          <a class="link-caps" href="3d.html">Full screen</a>
+          <div>
+            <h3>Fly over London</h3>
+            <p>A model of central London you can fly around, with every monorail line on its beam and pylons, built over the real buildings at their true heights from OpenStreetMap.</p>
+            <button type="button" class="btn-red" id="load3d">Open the 3D model &rarr;</button>
+            <a class="link-caps" href="3d.html">Full screen</a>
+          </div>
+          <ul>
+            <li><b>Look for</b> the beam turning amber where it squeezes within 10 m of a building, and red where it would hit one.</li>
+            <li><b>To move</b>, drag. Scroll or pinch to zoom. "Turn" spins the view and "Flat / tilted" changes the angle.</li>
+            <li><b>Best on</b> a laptop or a recent phone. On a phone, open it full screen.</li>
+          </ul>
         </div>
       </div>
       <div class="plate-cap"><span>Plate 2. The network in three dimensions</span><span>Needs a recent browser</span></div>
@@ -324,7 +337,7 @@
 document.getElementById('load3d').addEventListener('click', () => {
   const f = document.createElement('iframe');
   f.src = '3d.html?embed'; f.title = 'London Monorail in 3D'; f.allow = 'fullscreen';
-  document.getElementById('three').replaceChildren(f);
+  const t = document.getElementById('three'); t.classList.add('live'); t.replaceChildren(f);
 });
 </script>
 <script src="data/lines.js"></script>
