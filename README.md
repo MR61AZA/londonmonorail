@@ -10,6 +10,7 @@ Live at https://londonmonorail.neocities.org
 - `public/3d.html`: the 3D view (WebGPU, via leaflet-city-mapper)
 - `public/data/lines.js`: stations, routes and, once surveyed, building heights
 - `public/data/history.js`: the "From the Underground's history" boxes on each line card (written by hand)
+- `public/report-1964.pdf`: the printable Report No. 1, typewritten. Rebuild with `tools/report.py` (needs reportlab and the site fonts as TTF)
 
 ## Brand
 
