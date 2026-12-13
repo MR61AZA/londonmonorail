@@ -10,8 +10,18 @@
 <meta property="og:description" content="A monorail over the streets of London, starting where the Underground began in 1863.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://londonmonorail.neocities.org/">
+<meta property="og:image" content="https://londonmonorail.neocities.org/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The London Monorail logo beside a map of its three lines across central London">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-title" content="LDN Monorail">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/fraunces-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
   :root { --navy: #0f1b3d; --ink: #18213a; --soft: #55607a; --paper: #f6f4ef; --card: #fff; --yellow: #ffd23f; --line: #e2ddd2; }
@@ -22,9 +32,12 @@
   .wrap { max-width: 980px; margin: 0 auto; padding: 0 18px; }
 
   header.hero { background: var(--navy); color: #fff; padding: 26px 0 30px; }
-  .brand { display: flex; align-items: center; gap: 14px; }
-  .brand svg { flex-shrink: 0; }
-  .hero h1 { margin: 0; font-size: clamp(30px, 6.5vw, 46px); line-height: 1.05; letter-spacing: -0.02em; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
+  .brand img { flex-shrink: 0; border-radius: 12px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.18); }
+  .brand span { font: 800 26px/1 Fraunces, Georgia, serif; letter-spacing: -0.02em; }
+  .brand b { color: var(--yellow); font-weight: 800; }
+  .hero h1 { margin: 28px 0 0; font: 800 clamp(34px, 7vw, 54px)/1.04 Fraunces, Georgia, serif; letter-spacing: -0.025em; max-width: 14em; }
+  h2, h3, .chip { font-family: Fraunces, Georgia, serif; }
   .hero .tag { margin: 14px 0 0; font-size: clamp(17px, 2.6vw, 20px); color: #d8def0; max-width: 40em; }
   .hero .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
   .btn { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; text-decoration: none; border-radius: 999px; padding: 9px 16px; border: 2px solid var(--yellow); }
@@ -72,22 +85,22 @@
 
   footer { margin-top: 34px; padding: 22px 0 40px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; }
   footer p { margin: 0 0 6px; }
+  .foot-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--navy); font: 800 19px/1 Fraunces, Georgia, serif; letter-spacing: -0.01em; }
+  .foot-brand img { border-radius: 8px; }
+  .contact { margin-bottom: 14px !important; }
+  .contact a { font-weight: 700; color: var(--navy); text-decoration-color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 3px; }
 </style>
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
-    <div class="brand">
-      <svg width="76" height="46" viewBox="0 0 180 110" aria-hidden="true">
-        <path d="M22 48h126c10 0 18 6 22 14H30c-8 0-12-6-8-14z" fill="#ffd23f"/>
-        <rect x="40" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="62" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="84" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="106" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="128" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/>
-        <rect x="8" y="66" width="164" height="9" rx="3" fill="#e8ecf8"/>
-        <rect x="40" y="75" width="10" height="30" fill="#e8ecf8"/><rect x="130" y="75" width="10" height="30" fill="#e8ecf8"/>
-      </svg>
-      <h1>London Monorail</h1>
-    </div>
-    <p class="tag">What if London had built a monorail over its streets? A fan-made network for Zone 1, starting where the Underground began in 1863.</p>
+    <a class="brand" href="./" aria-label="London Monorail, home">
+      <img src="brand/mark.svg" width="52" height="52" alt="">
+      <span>London <b>Monorail</b></span>
+    </a>
+    <h1>A monorail over the streets of London</h1>
+    <p class="tag">What if London had built one? A fan-made network for Zone 1, starting where the Underground began in 1863.</p>
     <div class="cta">
       <a class="btn primary" href="#map-sec">See the map</a>
       <a class="btn ghost" href="3d.html">🧊 Ride it in 3D</a>
@@ -123,6 +136,8 @@
 
 <footer>
   <div class="wrap">
+    <div class="foot-brand"><img src="brand/mark.svg" width="34" height="34" alt="">London Monorail</div>
+    <p class="contact">Ideas for a new line, or spotted a mistake? Email <a href="mailto:allaboard@londonmonorail.co.uk">allaboard@londonmonorail.co.uk</a></p>
     <p>A fan-made "what if". London Monorail is not connected to, or endorsed by, Transport for London.</p>
     <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
   </div>
