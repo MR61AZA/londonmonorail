@@ -38,5 +38,17 @@ window.LM_HISTORY = {
       text: "Canary Wharf stands on the West India Docks, opened in 1802 for goods from the Caribbean, including sugar grown by enslaved people. The docks closed in 1980. The name Canary Wharf comes from a 1930s warehouse built for fruit from the Canary Islands." },
     { year: "1987", title: "The old viaduct comes back",
       text: "When the Docklands Light Railway opened in 1987, it ran on the London and Blackwall's old viaduct from Minories to Poplar, nearly 150 years after the first cable-hauled trains." }
+  ],
+  l5: [
+    { year: "1868", title: "Out west, under the fields",
+      text: "On 1 October 1868 the Met opened a new line from Praed Street at Paddington through Bayswater, Notting Hill Gate and Kensington to Brompton, today's Gloucester Road. That December the District opened from South Kensington to Westminster." },
+    { year: "Fake", title: "The houses that aren't there",
+      text: "Building the line through Bayswater meant knocking down 23 and 24 Leinster Gardens. They were replaced with a five-foot-thick false front, with painted windows and doors without letterboxes, hiding an open stretch where steam trains could let off smoke. It is still there." },
+    { year: "River", title: "A river over the platform",
+      text: "At Sloane Square, the River Westbourne crosses the station in a huge iron pipe hung from girders above the tracks. You can still see it from the platforms today." },
+    { year: "1870", title: "The curve built overnight",
+      text: "On the night of 5 July 1870 the District, in a dispute with the Met, secretly laid the Cromwell Curve between Gloucester Road and High Street Kensington." },
+    { year: "1884", title: "The circle closes",
+      text: "The Met reached Aldgate in 1876 and the Tower in 1882, but the rival companies took years to join their ends. A full Inner Circle service finally began on 6 October 1884. It was renamed the Circle line in 1949." }
   ]
 };

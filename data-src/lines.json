@@ -6,7 +6,7 @@
    "name": "The 1863 Line",
    "short": "Line 1",
    "color": "#2b59c3",
-   "blurb": "Above the route of the world's first underground railway, the Metropolitan, which opened between Paddington and Farringdon on 10 January 1863 and later reached Liverpool Street. The Met was dug under the old New Road, today's Marylebone Road and Euston Road, so the beam runs above those same streets, then down King's Cross Road and Farringdon Road and on into the City. Where the Met itself dives under buildings, the monorail takes the nearest main road instead: the dotted grey line on the map shows the 1863 tunnels below.",
+   "blurb": "Above the route of the world's first underground railway, the Metropolitan, which opened between Paddington and Farringdon on 10 January 1863 and later reached Liverpool Street. The Met was dug under the old New Road, today's Marylebone Road and Euston Road, so the beam runs above those same streets, then down King's Cross Road and Farringdon Road and on into the City. Where the Met itself dives under buildings, the monorail takes the nearest main road instead: the dotted grey line on the map shows the 1863 tunnels below. Just as the Met itself pushed on to Aldgate in 1876 and towards the Tower in 1882, Line 1 carries on to Aldgate and Tower Hill, closing the circle.",
    "stations": [
     {
      "id": "pad",
@@ -97,6 +97,24 @@
       -0.083023
      ],
      "note": "End of the line, for now."
+    },
+    {
+     "id": "ald1",
+     "name": "Aldgate",
+     "ll": [
+      51.514246,
+      -0.075689
+     ],
+     "note": "The Met's terminus from 1876, at the old eastern gate of the City."
+    },
+    {
+     "id": "twr1",
+     "name": "Tower Hill",
+     "ll": [
+      51.509841,
+      -0.076728
+     ],
+     "note": "Change for Lines 2 and 4. Where the circle was finally joined up in 1884."
     }
    ],
    "route": [
@@ -19671,6 +19689,106 @@
     "amber": 35,
     "red": 1
    }
+  },
+  {
+   "id": "l5",
+   "survey": false,
+   "name": "The 1884 Line",
+   "short": "Line 5",
+   "color": "#b5477a",
+   "blurb": "The line that closes the circle. It runs above the Met and District extensions of 1868 around the west of Zone 1: from Paddington through Bayswater, Notting Hill Gate and Kensington, then east through South Kensington, Sloane Square and Victoria to Westminster. With Line 1 running on to Tower Hill and Line 2 along the river, the monorail now loops right round the middle of London, just as the Underground's Inner Circle finally did in 1884.",
+   "stations": [
+    {
+     "id": "pad5",
+     "name": "Paddington",
+     "ll": [
+      51.5154,
+      -0.1755
+     ],
+     "note": "Change for Line 1. On the site of the Met's 1868 Praed Street station."
+    },
+    {
+     "id": "bays",
+     "name": "Bayswater",
+     "ll": [
+      51.5121,
+      -0.1879
+     ],
+     "note": "Round the corner from the fake houses of Leinster Gardens."
+    },
+    {
+     "id": "nhg",
+     "name": "Notting Hill Gate",
+     "ll": [
+      51.5091,
+      -0.1966
+     ],
+     "note": "Portobello Road market is a short walk north."
+    },
+    {
+     "id": "hsk",
+     "name": "High Street Kensington",
+     "ll": [
+      51.5009,
+      -0.1925
+     ],
+     "note": "Kensington Palace and Kensington Gardens."
+    },
+    {
+     "id": "glr",
+     "name": "Gloucester Road",
+     "ll": [
+      51.4945,
+      -0.1829
+     ],
+     "note": "Opened in 1868 as Brompton (Gloucester Road)."
+    },
+    {
+     "id": "sken",
+     "name": "South Kensington",
+     "ll": [
+      51.4941,
+      -0.1738
+     ],
+     "note": "For the Natural History, Science and V&A museums."
+    },
+    {
+     "id": "slsq",
+     "name": "Sloane Square",
+     "ll": [
+      51.4924,
+      -0.1565
+     ],
+     "note": "Where a lost river crosses the station in an iron pipe."
+    },
+    {
+     "id": "vic",
+     "name": "Victoria",
+     "ll": [
+      51.4965,
+      -0.1447
+     ],
+     "note": "Victoria station and the coach station."
+    },
+    {
+     "id": "sjp",
+     "name": "St James's Park",
+     "ll": [
+      51.4994,
+      -0.1335
+     ],
+     "note": "For St James's Park and Buckingham Palace."
+    },
+    {
+     "id": "wes5",
+     "name": "Westminster",
+     "ll": [
+      51.500976,
+      -0.125133
+     ],
+     "note": "Change for Line 2. Big Ben and the Houses of Parliament."
+    }
+   ]
   }
  ]
 }
