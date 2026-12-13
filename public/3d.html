@@ -214,6 +214,10 @@
   document.getElementById('spin').addEventListener('click', () => map.setBearing((map.getBearing() + 45) % 360, { animate: true }));
   document.getElementById('tilt').addEventListener('click', () => map.setPitch(map.getPitch() > 5 ? 0 : 58, { animate: true }));
   document.getElementById('bar').hidden = false;
+  // The 3D engine can finish loading after the first draw and then waits for the map to move before
+  // showing the buildings and the beam. Nudge the map by a pixel a few times while it settles.
+  const nudge = () => { map.panBy([1, 0], { animate: false }); map.panBy([-1, 0], { animate: false }); };
+  [300, 900, 1800, 3500, 6000].forEach(t => setTimeout(nudge, t));
 
   // Sunlight: the engine lights the scene from the real sun position for a chosen time.
   // Its own time panel is hidden; these buttons pick a London local time for today.
