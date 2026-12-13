@@ -406,7 +406,16 @@ document.getElementById('load3d').addEventListener('click', () => {
 
   // ---- map ----
   if (!window.L) return;
-  const map = L.map('map', { scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 12, maxBounds: [[51.455, -0.245], [51.565, 0.025]], maxBoundsViscosity: 1.0 });
+  const map = L.map('map', { scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 12 });
+  // Soft fence: only the centre is kept inside Zones 1 and 2, and only once a drag has finished, so fingers are never fought mid-swipe.
+  const FENCE = L.latLngBounds([[51.47, -0.22], [51.55, 0.0]]);
+  map.on('moveend', () => {
+    const c = map.getCenter();
+    if (FENCE.contains(c)) return;
+    const lat = Math.min(Math.max(c.lat, FENCE.getSouth()), FENCE.getNorth());
+    const lng = Math.min(Math.max(c.lng, FENCE.getWest()), FENCE.getEast());
+    map.panTo([lat, lng], { animate: true, duration: 0.6 });
+  });
   const TILES = [
     ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }],
     ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' }],
