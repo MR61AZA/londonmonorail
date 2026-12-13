@@ -165,7 +165,7 @@
 
   // ---- Monorail: a raised beam on pylons ~30 m apart, coloured by clearance to the nearest building ----
   function monorail(path, color, name, near) {
-    const F = [], STEP = 6; let since = 0;
+    const F = [], STEP = 12; let since = 0;   // 12 m pieces keep the whole network under the 3D engine's limit
     walk(path, STEP, (p, u) => {
       const c = near ? near(p) : Infinity;
       const col = c < 4 ? '#d7263d' : c < 10 ? '#f2a516' : color;
