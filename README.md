@@ -17,13 +17,13 @@ Live at https://londonmonorail.co.uk
 The site is styled as the report London never published: "Report No. 1" of the London Monorail Board (a made-up body), setting out proposals for 1964 to 1990, in the spirit of the Barbican highwalks and the City's pedway scheme.
 
 - **Look:** a pale blue government report cover, numbered sections, Plate 1 for the map, a clearance table on each route, typewritten appendix notes from the Underground's history, and red "received" stamps.
-- **Mark:** a white 1960s monorail on its beam passing a Barbican tower, printed in navy and pale blue (`public/brand/mark.svg`, with `mark-small.svg` for tiny sizes). Original artwork, nothing like the TfL roundel or any real crest.
+- **Logo and seal:** `public/brand/logo.svg` (a tower and the monorail on its viaduct, in one ink) and `public/brand/seal.svg` (the Board's engraved seal, motto Supra Vias). Both drawn by `tools/brand.py`. Original artwork, nothing like the TfL roundel or any real crest.
 - **Hero:** `public/brand/scene.svg`, a two-colour drawing of the Barbican towers and terraces with the monorail gliding past (it stays still for people who turn off motion).
 - **Type:** Archivo (variable, condensed for headings) for text, IBM Plex Mono for labels, Courier Prime for typewritten notes. All under the SIL Open Font Licence and served from `public/fonts/`.
 - **Pictures:** `public/brand/plate-042.jpg` and `archive-0*.jpg`, painted with Google Gemini from a mock-up the site now follows.
 - **Colours:** cover blue `#d6e4ee`, paper `#f7f5ee`, ink `#1d2b44`, stamp red `#b3261e`. Lines keep their own colours.
 - **Icons:** `apple-touch-icon.png` for the iPhone home screen, `favicon.ico` and `favicon-32.png` for browsers, `og-image.png` for link previews.
-- **Contact:** allaboard@londonmonorail.co.uk
+- **Contact:** info@londonmonorail.co.uk
 
 <img src="docs/phone.png" width="300" alt="The site on a phone">
 

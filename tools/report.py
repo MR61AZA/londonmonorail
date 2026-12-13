@@ -332,10 +332,10 @@ def draw_cover(d):
     def hline(y): c.setStrokeColor(RULE); c.setLineWidth(0.8); c.line(x0, y, x1, y)
     # top bar
     top = y1 - 18
+    c.drawImage(f'{ASSETS}/logo.png', L, top - 44, 56, 36, mask='auto')
     c.setFillColor(INKC); c.setFont('Cond', 21)
-    c.drawString(L, top - 22, 'LONDON'); c.drawString(L, top - 41, 'MONORAIL')
-    c.saveState(); c.translate(L + 142, top - 31); c.rotate(-6)
-    c.drawImage(f'{ASSETS}/seal.png', -33, -33, 66, 66, mask='auto'); c.restoreState()
+    c.drawString(L + 64, top - 22, 'LONDON'); c.drawString(L + 64, top - 41, 'MONORAIL')
+    c.drawImage(f'{ASSETS}/seal.png', L + 162, top - 58, 62, 62, mask='auto')
     bw, bh = 150, 26; bx, by = R - bw, top - 38
     c.setFillColor(INKC); c.roundRect(bx + 2, by - 2, bw, bh, 6, stroke=0, fill=1)
     c.setFillColor(CARD); c.setStrokeColor(INKC); c.setLineWidth(1.6); c.roundRect(bx, by, bw, bh, 6, stroke=1, fill=1)
