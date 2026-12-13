@@ -111,7 +111,7 @@ def survey_stations(line, surveyed_xchg):
 
 def road_graph(points):
     els = overpass(f'[out:json][timeout:180];way["highway"~"^(trunk|primary|secondary|tertiary|unclassified|residential)(_link)?$"]({bbox(points, 0.01)});out tags geom;')
-    nodes, adj = {}, {}
+    nodes, adj, names = {}, {}, {}
     for w in els:
         g = w.get('geometry')
         if not g:
@@ -122,6 +122,7 @@ def road_graph(points):
         for p in g:
             k = (round(p['lat'], 7), round(p['lon'], 7))
             nodes[k] = k
+            names.setdefault(k, w['tags'].get('name') or w['tags'].get('ref') or w['tags']['highway'])
             adj.setdefault(k, [])
             keys.append(k)
         for a, b in zip(keys, keys[1:]):
@@ -129,7 +130,7 @@ def road_graph(points):
             adj[a].append((b, L * f))
             adj[b].append((a, L * f))
     print(f'  road graph: {len(nodes)} points from {len(els)} roads', flush=True)
-    return nodes, adj
+    return nodes, adj, names
 
 
 def snap(nodes, p):
@@ -295,7 +296,7 @@ def main(ids):
         print(f"Surveying {line['short']}: {line['name']}", flush=True)
         survey_stations(line, xchg)
         pts = [s['ll'] for s in line['stations']]
-        nodes, adj = road_graph(pts)
+        nodes, adj, names = road_graph(pts)
         snaps = []
         for s in line['stations']:
             k = snap(nodes, s['ll'])
@@ -312,9 +313,14 @@ def main(ids):
             stops = [a] + [snap(nodes, v) for v in via.get(key, [])] + [b]
             if len(stops) > 2:
                 print(f'  {key}: via {len(stops) - 2} point(s)', flush=True)
+            seq = []
             for x, y in zip(stops, stops[1:]):
                 leg = dijkstra(adj, x, y)
                 route += leg if not route else leg[1:]
+                for k in leg:
+                    if names.get(k) and (not seq or seq[-1] != names[k]):
+                        seq.append(names[k])
+            print(f'  {key}: ' + ' > '.join(seq), flush=True)
         if line['stations'][0].get('_shared'):
             route.insert(0, tuple(line['stations'][0]['ll']))
         if line['stations'][-1].get('_shared'):
