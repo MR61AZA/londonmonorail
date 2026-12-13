@@ -45,6 +45,8 @@
   #map.quiet .stn-label { display: none; }
   @media (max-width: 600px) { #map { height: 340px; min-height: 0; } }
   .map-key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--soft); margin: 8px 0 0; }
+  .clr { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14.5px; margin: 0 0 12px; }
   .map-key i { display: inline-block; width: 26px; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
 
   .linecard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 8px; }
@@ -96,7 +98,7 @@
 <main class="wrap">
   <section id="map-sec" aria-labelledby="map-h">
     <h2 id="map-h">The network</h2>
-    <p class="lede">One line so far. More will follow until Zone 1 is covered. Zoom in to see station names, or tap a station.</p>
+    <p class="lede">One line so far. More will follow until Zone 1 is covered. The beam is coloured by how close it passes to buildings. Zoom in to see station names, or tap a station.</p>
     <div id="map" role="img" aria-label="Map of the London Monorail lines over central London"></div>
     <p class="map-key" id="key"></p>
   </section>
@@ -111,7 +113,7 @@
     <div class="how">
       <div><h3>Wide, straight streets</h3><p>Monorails need gentle curves, so the beam follows London's broadest roads, like Marylebone Road and Euston Road.</p></div>
       <div><h3>High enough for a double-decker</h3><p>A London bus is about 4.4 m tall and road bridges usually allow about 5.3 m, so the beam runs comfortably above that.</p></div>
-      <div><h3>Real building heights</h3><p>Buildings along the route come from OpenStreetMap, so you can see where the beam squeezes between them in the 3D view.</p></div>
+      <div><h3>Real building heights</h3><p>Over 1,200 buildings along the route come from OpenStreetMap, with heights from their tagged height or floor count, or a typical London height where neither is known.</p></div>
       <div><h3>Pylons on the pavement</h3><p>Every column needs somewhere to stand: central reservations and wide pavements, never the middle of a junction.</p></div>
     </div>
   </section>
@@ -138,10 +140,11 @@
     card.className = 'linecard';
     card.style.setProperty('--c', l.color);
     const km = lengthKm(l.route.length ? l.route : l.stations.map(s => s.ll));
+    const st = l.stats ? `<p class="stats"><span><i class="clr" style="background:${l.color}"></i>${l.stats.clear}% has 10 m or more to spare</span><span><i class="clr" style="background:#f2a516"></i>${l.stats.amber}% squeezes within 10 m of buildings</span><span><i class="clr" style="background:#d7263d"></i>${l.stats.red}% within 4 m or through buildings</span></p>` : '';
     card.innerHTML = `
       <div class="linehead"><span class="chip">${l.short}</span><h3>${l.name}</h3>
         <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name} · ${l.stations.length} stations · about ${km.toFixed(1)} km</span></div>
-      <p>${l.blurb}</p>
+      <p>${l.blurb}</p>${st}
       <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><button type="button" data-stn="${s.id}">${s.name}</button><span class="note">${s.note}</span></li>`).join('')}</ol>`;
     linesEl.appendChild(card);
   });
@@ -170,7 +173,16 @@
   D.lines.forEach(l => {
     const path = l.route.length ? l.route : l.stations.map(s => s.ll);
     L.polyline(path, { color: '#fff', weight: 11, opacity: 0.9 }).addTo(map);
-    L.polyline(path, { color: l.color, weight: 7, dashArray: l.route.length ? null : '1 12', lineCap: 'round' }).addTo(map);
+    if (l.clearance && l.clearance.length) {
+      // Colour the beam by clearance to the nearest building: line colour, amber within 10 m, red within 4 m.
+      const col = c => c < 4 ? '#d7263d' : c < 10 ? '#f2a516' : l.color;
+      let run = [l.clearance[0]], cur = col(l.clearance[0][2]);
+      const flush = () => { if (run.length > 1) L.polyline(run.map(p => [p[0], p[1]]), { color: cur, weight: 7, lineCap: 'round' }).addTo(map); };
+      for (let i = 1; i < l.clearance.length; i++) { const p = l.clearance[i], c = col(p[2]); run.push(p); if (c !== cur) { flush(); run = [p]; cur = c; } }
+      flush();
+    } else {
+      L.polyline(path, { color: l.color, weight: 7, dashArray: l.route.length ? null : '1 12', lineCap: 'round' }).addTo(map);
+    }
     l.stations.forEach((s, i) => {
       const m = L.marker(s.ll, { icon: L.divIcon({ className: '', html: `<div class="stn-pin" style="--c:${l.color}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }), title: s.name, alt: s.name })
         .bindTooltip(s.name, { permanent: true, direction: i % 2 ? 'bottom' : 'top', offset: [0, i % 2 ? 8 : -8], className: 'stn-label' })
@@ -184,7 +196,8 @@
   // Station names crowd each other when zoomed out, so show them from zoom 15 (tap a dot to see one).
   const quiet = () => document.getElementById('map').classList.toggle('quiet', map.getZoom() < 15);
   map.on('zoomend', quiet); quiet();
-  document.getElementById('key').innerHTML = D.lines.map(l => `<span><i style="background:${l.color}"></i>${l.short}: ${l.name}</span>`).join('');
+  document.getElementById('key').innerHTML = D.lines.map(l => `<span><i style="background:${l.color}"></i>${l.short}: ${l.name}</span>`).join('') +
+    '<span><i style="background:#f2a516"></i>Within 10 m of buildings</span><span><i style="background:#d7263d"></i>Within 4 m or through buildings</span>';
 
   document.querySelectorAll('[data-stn]').forEach(b => b.addEventListener('click', () => {
     const m = markers[b.dataset.stn]; if (!m) return;

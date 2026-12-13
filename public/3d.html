@@ -54,10 +54,11 @@
   <button type="button" data-t="21">🌙 Night</button>
 </div>
 <div id="map"></div>
-<p class="note" id="note">Drag to move. Pinch to zoom. On a phone, twist two fingers to turn and drag two fingers up or down to tilt. On a computer, hold Shift and drag. <span id="draftnote"></span> Once buildings are loaded, the beam turns amber where it passes within 10 m of a building and red within 4 m. 3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> (GPL-3.0). Map data &copy; OpenStreetMap contributors.</p>
+<p class="note" id="note">Drag to move. Pinch to zoom. On a phone, twist two fingers to turn and drag two fingers up or down to tilt. On a computer, hold Shift and drag. <span id="draftnote"></span> The beam turns amber where it passes within 10 m of a building and red within 4 m or through one. Building heights come from OpenStreetMap; where a building has no height or floor count it is estimated. 3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> (GPL-3.0). Map data &copy; OpenStreetMap contributors.</p>
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="data/lines.js"></script>
+<script src="data/buildings.js"></script>
 <script>
 (async function () {
   const mapEl = document.getElementById('map');
@@ -136,19 +137,26 @@
   }
   function station(ll, w, d, h, color, name) { const [x, y] = toM(ll); return box(x, y, w, d, { b: 0, t: h, c: color, n: name }); }
 
+  if (D.survey) document.querySelector('h1 span').textContent = 'Line 1';
   if (!D.survey) document.getElementById('draftnote').textContent = 'Draft: the beam runs station to station until the street survey is done, so for now it may pass through buildings.';
 
-  // Buildings: GeoJSON features with properties.h (height in metres), filled in by the survey.
-  const bldFeatures = (D.buildings && D.buildings.features) || [];
+  // Buildings from data/buildings.js: [height, source, name, [lat offset, lng, ...]].
+  const bldFeatures = ((window.LM_BLD && LM_BLD.b) || []).map(([h, src, name, c]) => {
+    const ring = []; for (let i = 0; i < c.length; i += 2) ring.push([c[i + 1] / 1e5, (c[i] + 5150000) / 1e5]);
+    return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { h, name: (name ? name + ', ' : '') + h + ' m' + (src === 'e' ? ' (estimated)' : '') } };
+  });
   // Distance to the nearest building corner, from a 25 m grid. Good enough for colouring the beam.
   const grid = new Map(), CELL = 25;
   bldFeatures.forEach(f => (f.geometry.coordinates[0] || []).forEach(([lo, la]) => {
     const p = toM([la, lo]), key = Math.floor(p[0] / CELL) + ',' + Math.floor(p[1] / CELL);
     if (!grid.has(key)) grid.set(key, []); grid.get(key).push(p);
   }));
-  const near = bldFeatures.length ? (p => { let best = Infinity; const gx = Math.floor(p[0] / CELL), gy = Math.floor(p[1] / CELL);
+  const samples = []; D.lines.forEach(l => (l.clearance || []).forEach(s => samples.push([toM([s[0], s[1]]), s[2]])));
+  const nearSample = samples.length ? (p => { let best = null, bd = Infinity; for (const [q, c] of samples) { const dd = dist(p, q); if (dd < bd) { bd = dd; best = c; } } return bd < 20 ? best : Infinity; }) : null;
+  const nearCorner = bldFeatures.length ? (p => { let best = Infinity; const gx = Math.floor(p[0] / CELL), gy = Math.floor(p[1] / CELL);
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) (grid.get((gx + dx) + ',' + (gy + dy)) || []).forEach(q => { best = Math.min(best, dist(p, q)); });
     return best; }) : null;
+  const near = nearSample || nearCorner;
 
   const G = { lines: [], bld: [] }, B = { all: [] };
   const FLAT = { lines: [], bld: [] };
