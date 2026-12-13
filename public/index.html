@@ -20,60 +20,80 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="fonts/archivo-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
-  :root { --cover: #d6e4ee; --cover-deep: #b9cfdf; --paper: #f7f5ee; --ink: #1d2b44; --soft: #4d5a70; --rule: #1d2b44; --red: #b3261e; --line: #c4cfd9;
-    --sans: Archivo, "Helvetica Neue", Arial, sans-serif; --serif: "EB Garamond", Garamond, Georgia, serif; --type: "Courier Prime", "Courier New", monospace;
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .15 0 0 0 0 .25 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  :root { --outer: #1b231e; --paper: #efe9dc; --band: #e6dfcf; --card: #f6f2e8; --ink: #1f2427; --soft: #4f5559; --rule: #cbc2ae; --red: #b0362a; --line: #d6cfbd; --cover-deep: #d9d1bf;
+    --sans: "Archivo Var", Archivo, "Helvetica Neue", Arial, sans-serif; --serif: var(--sans); --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; --type: "Courier Prime", "Courier New", monospace;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .17 0 0 0 0 .1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--cover) var(--grain); color: var(--ink); font: 19px/1.55 var(--serif); }
+  body { margin: 0; background: var(--outer); color: var(--ink); font: 17px/1.55 var(--sans); }
   a { color: inherit; }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 0 18px; }
-  .eyebrow { font: 700 12.5px/1.2 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--red); margin: 0 0 8px; }
+  .sheet { max-width: 1280px; margin: 28px auto 0; background: var(--paper) var(--grain); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  @media (max-width: 1320px) { .sheet { margin: 0; } }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+  .mono { font-family: var(--mono); }
+  .eyebrow { font: 500 12.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin: 0 0 10px; }
 
-  header.hero { background: var(--cover) var(--grain); color: var(--ink); padding-top: 18px; border-bottom: 3px double var(--ink); }
-  .masthead { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; font: 700 12px/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
-  .masthead span:last-child { text-align: right; }
-  .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); margin-top: 22px; }
-  .brand img { flex-shrink: 0; border-radius: 10px; box-shadow: 0 0 0 2px var(--ink); }
-  .brand span { font: 800 19px/1.05 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
-  .brand small { display: block; font: 400 15px/1.2 var(--serif); font-style: italic; letter-spacing: 0; text-transform: none; margin-top: 4px; color: var(--soft); }
-  .reportno { font: 700 14px var(--type); margin: 26px 0 0; }
-  .hero h1 { margin: 6px 0 0; font: 800 clamp(30px, 6.4vw, 56px)/1.04 var(--sans); letter-spacing: -.015em; max-width: 15em; }
-  .hero h1 em { font-style: normal; color: var(--red); }
-  .hero .sub { margin: 12px 0 0; font: italic clamp(20px, 2.8vw, 24px)/1.35 var(--serif); }
-  .hero .tag { margin: 14px 0 0; max-width: 36em; color: var(--soft); }
-  .hero .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 20px; }
-  .btn { display: inline-flex; align-items: center; font: 700 13px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; padding: 13px 18px; border: 2px solid var(--ink); }
-  .btn.primary { background: var(--ink); color: var(--paper); }
-  .btn.ghost { color: var(--ink); background: var(--paper); }
-  .price { font: 14px var(--type); margin-left: auto; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+  .brand img { width: 46px; height: 46px; }
+  .brand span { font: 800 25px/.95 var(--sans); font-stretch: 70%; font-variation-settings: 'wdth' 70; text-transform: uppercase; letter-spacing: .01em; }
+  .domain { font: 700 15px/1 var(--sans); font-stretch: 90%; font-variation-settings: 'wdth' 90; letter-spacing: .02em; text-transform: uppercase; text-decoration: none; border: 2px solid var(--ink); border-radius: 9px; padding: 10px 16px; box-shadow: 2px 2px 0 var(--ink); background: var(--card); }
+  .navbar { display: flex; align-items: center; gap: 18px; padding: 10px 28px; background: var(--band); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .navbar .est { font: 400 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--soft); white-space: nowrap; }
+  .navbar nav { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 auto; }
+  .navbar nav a { font: 700 13.5px var(--sans); font-stretch: 90%; font-variation-settings: 'wdth' 90; letter-spacing: .03em; text-transform: uppercase; text-decoration: none; }
+  .navbar nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .btn-outline { font: 700 12.5px var(--sans); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; border: 1.5px solid var(--ink); border-radius: 6px; padding: 7px 12px; white-space: nowrap; }
+  @media (max-width: 560px) { .domain { font-size: 11.5px; padding: 8px 10px; } .brand span { font-size: 18px; } }
+  @media (max-width: 900px) { .navbar { flex-wrap: wrap; } .navbar nav { margin: 0; order: 3; flex-basis: 100%; } .navbar .btn-outline { margin-left: auto; } }
+
+  .hero { display: grid; grid-template-columns: 1fr 1.08fr; border-bottom: 1px solid var(--rule); }
+  .hero-text { padding: 40px 28px 26px; display: flex; flex-direction: column; }
+  .hero h1 { margin: 6px 0 18px; font: 800 clamp(38px, 5.8vw, 68px)/.96 var(--sans); font-stretch: 64%; font-variation-settings: 'wdth' 64; letter-spacing: -.005em; text-transform: uppercase; }
+  .hero .intro { margin: 0 0 24px; font-size: 18.5px; max-width: 30em; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+  .btn-red { background: var(--red); color: #fff; font: 700 14px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; padding: 14px 18px; border-radius: 4px; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .btn-red:hover { filter: brightness(1.08); }
+  .link-caps { font: 700 14px var(--sans); letter-spacing: .03em; text-transform: uppercase; text-decoration: none; }
+  .link-caps:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .points { display: grid; grid-template-columns: repeat(3, 1fr); margin: auto 0 0; padding: 22px 0 0; list-style: none; border-top: 1px solid var(--rule); margin-top: 34px; }
+  .points li { font: 400 12px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .03em; color: var(--soft); padding: 0 12px; border-left: 1px solid var(--rule); }
+  .points li:first-child { padding-left: 0; border-left: 0; }
+  .hero-fig { margin: 0; position: relative; border-left: 1px solid var(--rule); padding: 10px; background: var(--band); }
+  .hero-fig { min-height: 440px; }
+  .hero-fig img { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); object-fit: cover; border: 1px solid var(--rule); background: var(--card); }
+  .plate-label { position: absolute; left: 22px; bottom: 22px; right: 22px; width: fit-content; font: 400 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; background: var(--card); border: 1px solid var(--ink); padding: 5px 10px; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } .hero-fig { border-left: 0; border-top: 1px solid var(--rule); min-height: 0; aspect-ratio: 3 / 2; } }
+
+  .archive { display: grid; grid-template-columns: 1fr 3fr; gap: 26px; padding: 26px 28px 30px; border-bottom: 1px solid var(--rule); }
+  .archive h2 { font: 700 18px/1.25 var(--sans); text-transform: uppercase; letter-spacing: .01em; margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--rule); align-self: start; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .tile { text-decoration: none; padding: 0 16px; border-left: 1px solid var(--rule); }
+  .tile:first-child { border-left: 0; padding-left: 0; }
+  .tile img { display: block; width: 100%; aspect-ratio: 21 / 10; object-fit: cover; border: 1px solid var(--rule); background: var(--card); }
+  .tile .num { display: block; margin-top: 10px; font: 400 13px var(--mono); text-transform: uppercase; }
+  .tile .num b { font-weight: 500; }
+  .tile .cap { display: block; font-size: 14.5px; color: var(--soft); }
+  .tile:hover .num b { text-decoration: underline; }
+  @media (max-width: 860px) { .archive { grid-template-columns: 1fr; } .tiles { grid-template-columns: 1fr; gap: 22px; } .tile { border-left: 0; padding: 0; } }
   .stamp { display: inline-block; font: 700 13px/1.15 var(--type); color: var(--red); border: 2.5px solid var(--red); border-radius: 4px; padding: 5px 9px; text-transform: uppercase; letter-spacing: .06em; transform: rotate(-4deg); opacity: .85; text-align: center; }
-  .hero .stamp { position: absolute; right: 18px; top: 120px; }
-  .hero .wrap { position: relative; }
-  @media (max-width: 640px) { .hero .stamp { position: static; margin-top: 18px; } }
-  .scene { position: relative; aspect-ratio: 3 / 1; min-height: 220px; max-height: 440px; margin-top: 18px; border-top: 2px solid var(--ink); }
-  .scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .scene .train { animation: glide 32s linear infinite; }
-  @keyframes glide { from { transform: translate(-340px, 268px); } to { transform: translate(1220px, 268px); } }
-  @media (prefers-reduced-motion: reduce) { .scene .train { animation: none; transform: translate(80px, 268px); } }
-  .figcap { font: italic 16px var(--serif); color: var(--soft); padding: 8px 0 12px; }
 
-  main { background: var(--paper) var(--grain); }
+  main { padding-bottom: 40px; } main.wrap { max-width: none; }
   .draft { background: #fff7e0; border-bottom: 1px solid var(--line); font-size: 17px; }
   .draft .wrap { padding-top: 9px; padding-bottom: 9px; }
 
   section { padding: 40px 0 6px; }
-  h2 { font: 800 clamp(22px, 4vw, 30px)/1.12 var(--sans); letter-spacing: -.01em; margin: 0 0 10px; }
+  h2 { font: 800 clamp(26px, 4vw, 36px)/1.05 var(--sans); font-stretch: 68%; font-variation-settings: 'wdth' 68; text-transform: uppercase; margin: 0 0 12px; }
   h2 .n { color: var(--red); margin-right: .35em; }
   h3 { font-family: var(--sans); font-weight: 800; }
   .lede { color: var(--soft); margin: 0 0 18px; max-width: 44em; }
 
-  .plate { border: 2px solid var(--ink); padding: 6px; background: #fff; }
-  .plate-cap { display: flex; justify-content: space-between; gap: 10px; font: 700 12px var(--sans); letter-spacing: .14em; text-transform: uppercase; padding: 8px 2px 0; }
+  .plate { border: 1px solid var(--ink); padding: 8px; background: var(--card); }
+  .plate-cap { display: flex; justify-content: space-between; gap: 10px; font: 400 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 8px 2px 0; }
   #map { height: min(62vh, 520px); min-height: 340px; border: 1px solid var(--ink); background: #e9eef2; filter: saturate(.55) sepia(.08); }
   .leaflet-container { font: 16px var(--serif); }
   .stn-pin { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--c, #c8102e); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
@@ -81,24 +101,24 @@
   .leaflet-tooltip.stn-label { font: 700 12px var(--sans); letter-spacing: .04em; border-radius: 0; padding: 1px 6px; border: 1px solid var(--ink); background: #fff; box-shadow: none; }
   #map.quiet .stn-label { display: none; }
   @media (max-width: 600px) { #map { height: 340px; min-height: 0; } }
-  .map-key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 16.5px; color: var(--soft); margin: 14px 0 0; }
+  .map-key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; color: var(--soft); margin: 14px 0 0; }
   .map-key i { display: inline-block; width: 26px; height: 6px; vertical-align: middle; margin-right: 6px; }
 
   #lines { display: grid; gap: 22px; }
-  .linecard { background: #fff; border: 1px solid var(--ink); border-left: 10px solid var(--c); padding: 18px 20px 8px; box-shadow: 3px 3px 0 var(--cover-deep); }
+  .linecard { background: var(--card); border: 1px solid var(--rule); border-left: 8px solid var(--c); padding: 20px 22px 8px; }
   .linehead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-  .linehead .chip { font: 700 12px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--c); padding: 0; }
-  .linehead h3 { margin: 0; font-size: 23px; flex-basis: 100%; }
-  .linehead .meta { color: var(--soft); font: 14.5px var(--type); flex-basis: 100%; }
+  .linehead .chip { font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c); padding: 0; }
+  .linehead h3 { margin: 0; font-size: 28px; font-stretch: 68%; font-variation-settings: 'wdth' 68; text-transform: uppercase; flex-basis: 100%; }
+  .linehead .meta { color: var(--soft); font: 13px var(--mono); flex-basis: 100%; }
   .linecard > p { margin: 10px 0 14px; color: var(--soft); }
   ol.stops { list-style: none; margin: 0; padding: 0 0 6px; position: relative; }
   ol.stops::before { content: ""; position: absolute; left: 10px; top: 14px; bottom: 26px; width: 8px; background: var(--c); }
   ol.stops li { position: relative; padding: 6px 0 10px 40px; }
   ol.stops li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 5px solid var(--c); box-sizing: border-box; }
-  ol.stops button { font: 600 19px var(--serif); background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; text-align: left; }
+  ol.stops button { font: 700 17px var(--sans); background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; text-align: left; }
   ol.stops button:hover, ol.stops button:focus-visible { text-decoration: underline; }
   ol.stops .x { font: 700 10.5px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #fff; background: var(--ink); padding: 2px 7px; margin-left: 6px; vertical-align: 2px; }
-  ol.stops .note { display: block; color: var(--soft); font-size: 17px; }
+  ol.stops .note { display: block; color: var(--soft); font-size: 15.5px; }
 
   .gauges { margin: 4px 0 16px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 6px 0; display: grid; gap: 2px; }
   .gauges::before { content: "Table: Clearance of the beam from buildings"; font: 700 11.5px var(--sans); letter-spacing: .12em; text-transform: uppercase; padding: 2px 0 6px; }
@@ -119,371 +139,68 @@
   .history details summary::before { content: "[+] "; }
   .history details[open] summary::before { content: "[−] "; }
 
-  .tomorrow { background: var(--cover) var(--grain); border: 2px solid var(--ink); padding: 24px 22px; display: grid; gap: 18px; position: relative; }
+  .tomorrow { background: var(--band); border: 1px solid var(--ink); padding: 24px 22px; display: grid; gap: 18px; position: relative; }
   .tomorrow .stamp { position: absolute; right: 16px; bottom: 22px; }
   .tomorrow p { margin: 0 0 12px; max-width: 40em; }
   .tomorrow strong { font-weight: 600; }
   .facts { display: flex; flex-wrap: wrap; gap: 0; margin: 4px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
   .facts li { flex: 1 1 140px; padding: 10px 14px 6px 0; }
   .facts b { display: block; font: 800 26px/1.1 var(--sans); }
-  .facts span { font: italic 16px var(--serif); color: var(--soft); }
+  .facts span { font: 12.5px var(--mono); text-transform: uppercase; color: var(--soft); }
 
   .how { display: grid; gap: 0; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); border-top: 1px solid var(--ink); }
   .how div { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); }
-  .how h3 { margin: 0 0 4px; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; }
-  .how p { margin: 0; color: var(--soft); font-size: 17px; }
+  .how h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: .02em; text-transform: uppercase; }
+  .how p { margin: 0; color: var(--soft); font-size: 16px; }
 
-  footer { background: var(--ink); color: #d6e0ea; padding: 26px 0 44px; font-size: 17px; }
-  footer p { margin: 0 0 6px; }
-  footer a { color: #fff; }
-  .foot-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; color: #fff; font: 800 15px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
-  .foot-brand img { border-radius: 8px; box-shadow: 0 0 0 2px #fff; }
-  .contact { margin-bottom: 16px !important; }
-  .contact a { font-weight: 600; text-underline-offset: 3px; }
-  .imprint { font: 13.5px var(--type); color: #a9b8c8; margin-top: 14px !important; }
-  .fine { font: 10.5px/1.4 var(--sans); color: #8193a8; margin-top: 28px !important; }
+  .footbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding: 14px 28px; border-top: 1px solid var(--rule); background: var(--band); font: 400 12px/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--soft); }
+  .footbar a { text-decoration: none; } .footbar a:hover { text-decoration: underline; }
+  .fine { max-width: 1280px; margin: 0 auto; padding: 14px 28px 26px; font: 10.5px/1.4 var(--sans); color: #7d8a80; }
   .fine a { color: inherit; }
-  .linecard.withdrawn { background: #f1efe8; box-shadow: none; border-left-style: dashed; }
-  .linecard.withdrawn > p, .linecard.withdrawn .stops, .linecard.withdrawn h3 { opacity: .6; }
-  .linecard.withdrawn .linehead { position: relative; }
-  .linecard.withdrawn .linehead .stamp { position: absolute; right: 0; top: 0; }
-  .linecard.withdrawn > p.withdrawn-note { opacity: 1; font: 15px/1.5 var(--type); color: var(--red); border-top: 1px dashed var(--red); border-bottom: 1px dashed var(--red); padding: 8px 0; margin: 6px 0 14px; }
-  .stn-pin.ghost { background: #f7f5ee !important; border-style: dashed !important; opacity: .7; }
 </style>
 </head>
 <body>
-
-<header class="hero">
-  <div class="wrap">
-    <div class="masthead"><span>London Monorail Board</span><span>Report No. 1 &middot; 1964</span></div>
-    <a class="brand" href="./" aria-label="London Monorail, home">
-      <img src="brand/mark.svg" width="50" height="50" alt="">
-      <span>London Monorail<small>An elevated railway for Central London</small></span>
-    </a>
-    <p class="reportno">PROPOSALS FOR THE PERIOD 1964 TO 1990</p>
-    <h1>A monorail over the streets of <em>London</em></h1>
-    <p class="sub">Being a plan for elevated lines above the routes of the Underground, the river and the new Barbican highwalks.</p>
-    <p class="tag">Presented to the Minister of Transport by the London Monorail Board, March 1964.</p>
-    <div class="cta">
-      <a class="btn primary" href="#map-sec">See the plan</a>
-      <a class="btn ghost" href="3d.html">View in 3D</a>
-      <a class="btn ghost" href="report-1964.pdf">Read the 1964 report</a>
-      <span class="price">Price 2s 6d net</span>
+<div class="sheet">
+<header>
+  <div class="topbar">
+    <a class="brand" href="./" aria-label="London Monorail, home"><img src="brand/mark.svg" alt=""><span>London<br>Monorail</span></a>
+    <a class="domain" href="https://londonmonorail.co.uk">londonmonorail.co.uk</a>
+  </div>
+  <div class="navbar">
+    <span class="est">Est. 1964 &middot; London Monorail Board</span>
+    <nav aria-label="Main">
+      <a href="#map-sec">The plan</a><a href="#lines-h">Routes</a><a href="#archive">Archive</a><a href="report-1964.pdf">Technical report</a><a href="3d.html">Diagrams</a>
+    </nav>
+    <a class="btn-outline" href="report-1964.pdf">View report</a>
+  </div>
+  <div class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">London Monorail Board &bull; Feasibility study</p>
+      <h1>Proposed monorail for Central London.</h1>
+      <p class="intro">A plan for a high-speed overhead monorail through the streets of London, drawn up by the London Monorail Board in 1964, joining the Barbican, the City and the West End.</p>
+      <div class="cta">
+        <a class="btn-red" href="#map-sec">Explore the routes &rarr;</a>
+        <a class="link-caps" href="report-1964.pdf">Technical specifications</a>
+      </div>
+      <ul class="points">
+        <li>01 /<br>Four elevated lines</li>
+        <li>02 /<br>Barbican interchange</li>
+        <li>03 /<br>Streets overhead</li>
+      </ul>
     </div>
-    <div class="stamp" aria-hidden="true">Received<br>14 MAR 1964</div>
+    <figure class="hero-fig">
+      <img src="brand/plate-042.jpg" width="1002" height="586" alt="A painting of a white and red monorail on a concrete viaduct passing the Barbican towers, with red buses and 1960s cars on the street below">
+      <figcaption class="plate-label">Plate 042. Elevated route through the Barbican estate, 1964 report</figcaption>
+    </figure>
   </div>
-  <div class="scene">
-<svg class="scene-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Dusk over the Barbican: three towers and the arched terrace blocks, with a monorail gliding past on its beam">
-<defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cddfeb"/><stop offset=".42" stop-color="#d7e6ef"/><stop offset=".72" stop-color="#e3edf3"/><stop offset="1" stop-color="#eef3f5"/></linearGradient>
-<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1e8"/><stop offset="1" stop-color="#f4f1e8"/></linearGradient>
-<linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7cfe0"/><stop offset="1" stop-color="#cddfeb"/></linearGradient>
-<mask id="sunstripes"><rect width="1200" height="430" fill="#fff"/><rect x="0" y="196.0" width="1200" height="2.5" fill="#000"/><rect x="0" y="212.5" width="1200" height="4.1" fill="#000"/><rect x="0" y="230.0" width="1200" height="5.7" fill="#000"/><rect x="0" y="248.5" width="1200" height="7.3" fill="#000"/><rect x="0" y="268.0" width="1200" height="8.9" fill="#000"/><rect x="0" y="288.5" width="1200" height="10.5" fill="#000"/><rect x="0" y="310.0" width="1200" height="12.1" fill="#000"/></mask>
-<pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="#1d2b44" opacity=".07"/></pattern></defs>
-<rect width="1200" height="332" fill="url(#sky)"/>
-<circle cx="905" cy="330" r="170" fill="url(#sun)" mask="url(#sunstripes)"/>
-<path d="M0 330V300h40v-22h26v22h18v-40h30v40H140v-18q6-30 32-38v-10h4v-8h3v8h4v10q26 8 32 38v18h30v-30h22v30h36v-14h40v14h60V330z" fill="#a9c2d4"/>
-<path d="M1010 330v-34h30v-20h26v54h30v-62h34v62h40v-26h30V330z" fill="#a9c2d4"/>
-<path d="M470.0 84.0L462.0 84.0L462.0 87.0L470.0 90.0L462.0 94.0L462.0 97.0L470.0 100.0L462.0 104.0L462.0 107.0L470.0 110.0L462.0 114.0L462.0 117.0L470.0 120.0L462.0 124.0L462.0 127.0L470.0 130.0L462.0 134.0L462.0 137.0L470.0 140.0L462.0 144.0L462.0 147.0L470.0 150.0L462.0 154.0L462.0 157.0L470.0 160.0L462.0 164.0L462.0 167.0L470.0 170.0L462.0 174.0L462.0 177.0L470.0 180.0L462.0 184.0L462.0 187.0L470.0 190.0L462.0 194.0L462.0 197.0L470.0 200.0L462.0 204.0L462.0 207.0L470.0 210.0L462.0 214.0L462.0 217.0L470.0 220.0L462.0 224.0L462.0 227.0L470.0 230.0L462.0 234.0L462.0 237.0L470.0 240.0L462.0 244.0L462.0 247.0L470.0 250.0L462.0 254.0L462.0 257.0L470.0 260.0L462.0 264.0L462.0 267.0L470.0 270.0L462.0 274.0L462.0 277.0L470.0 280.0L462.0 284.0L462.0 287.0L470.0 290.0L462.0 294.0L462.0 297.0L470.0 300.0L462.0 304.0L462.0 307.0L470.0 310.0L462.0 314.0L462.0 317.0L470.0 320.0L462.0 324.0L462.0 327.0L470.0 330.0L470.0 330.0L534.0 330.0L534.0 330.0L542.0 327.0L542.0 324.0L534.0 320.0L542.0 317.0L542.0 314.0L534.0 310.0L542.0 307.0L542.0 304.0L534.0 300.0L542.0 297.0L542.0 294.0L534.0 290.0L542.0 287.0L542.0 284.0L534.0 280.0L542.0 277.0L542.0 274.0L534.0 270.0L542.0 267.0L542.0 264.0L534.0 260.0L542.0 257.0L542.0 254.0L534.0 250.0L542.0 247.0L542.0 244.0L534.0 240.0L542.0 237.0L542.0 234.0L534.0 230.0L542.0 227.0L542.0 224.0L534.0 220.0L542.0 217.0L542.0 214.0L534.0 210.0L542.0 207.0L542.0 204.0L534.0 200.0L542.0 197.0L542.0 194.0L534.0 190.0L542.0 187.0L542.0 184.0L534.0 180.0L542.0 177.0L542.0 174.0L534.0 170.0L542.0 167.0L542.0 164.0L534.0 160.0L542.0 157.0L542.0 154.0L534.0 150.0L542.0 147.0L542.0 144.0L534.0 140.0L542.0 137.0L542.0 134.0L534.0 130.0L542.0 127.0L542.0 124.0L534.0 120.0L542.0 117.0L542.0 114.0L534.0 110.0L542.0 107.0L542.0 104.0L534.0 100.0L542.0 97.0L542.0 94.0L534.0 90.0L542.0 87.0L542.0 84.0L534.0 84.0L534.0 84.0L526.0 70.0L518.0 84.0L510.0 70.0L502.0 84.0L494.0 70.0L486.0 84.0L478.0 70.0L470.0 84.0Z" fill="#33496a"/>
-<rect x="462.0" y="88.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="91.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="98.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="101.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="108.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="111.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="118.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="121.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="128.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="131.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="138.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="141.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="148.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="151.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="158.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="161.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="168.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="171.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="178.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="181.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="188.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="191.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="198.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="201.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="208.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="211.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="218.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="221.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="228.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="231.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="238.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="241.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="248.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="251.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="258.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="261.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="268.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="271.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="278.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="281.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="288.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="291.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="298.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="301.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="308.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="311.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="462.0" y="318.0" width="80.0" height="2.6" fill="#8fa9c2"/>
-<rect x="473.0" y="321.4" width="58.0" height="5.4" fill="#1d2b44"/>
-<rect x="505.2" y="101.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="499.7" y="111.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="498.4" y="131.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="494.8" y="141.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="478.4" y="151.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="484.7" y="181.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="515.2" y="241.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="479.7" y="261.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="501.9" y="291.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<path d="M640.0 54.0L632.0 54.0L632.0 57.0L640.0 60.0L632.0 64.0L632.0 67.0L640.0 70.0L632.0 74.0L632.0 77.0L640.0 80.0L632.0 84.0L632.0 87.0L640.0 90.0L632.0 94.0L632.0 97.0L640.0 100.0L632.0 104.0L632.0 107.0L640.0 110.0L632.0 114.0L632.0 117.0L640.0 120.0L632.0 124.0L632.0 127.0L640.0 130.0L632.0 134.0L632.0 137.0L640.0 140.0L632.0 144.0L632.0 147.0L640.0 150.0L632.0 154.0L632.0 157.0L640.0 160.0L632.0 164.0L632.0 167.0L640.0 170.0L632.0 174.0L632.0 177.0L640.0 180.0L632.0 184.0L632.0 187.0L640.0 190.0L632.0 194.0L632.0 197.0L640.0 200.0L632.0 204.0L632.0 207.0L640.0 210.0L632.0 214.0L632.0 217.0L640.0 220.0L632.0 224.0L632.0 227.0L640.0 230.0L632.0 234.0L632.0 237.0L640.0 240.0L632.0 244.0L632.0 247.0L640.0 250.0L632.0 254.0L632.0 257.0L640.0 260.0L632.0 264.0L632.0 267.0L640.0 270.0L632.0 274.0L632.0 277.0L640.0 280.0L632.0 284.0L632.0 287.0L640.0 290.0L632.0 294.0L632.0 297.0L640.0 300.0L632.0 304.0L632.0 307.0L640.0 310.0L632.0 314.0L632.0 317.0L640.0 320.0L632.0 324.0L632.0 327.0L640.0 330.0L640.0 330.0L710.0 330.0L710.0 330.0L718.0 327.0L718.0 324.0L710.0 320.0L718.0 317.0L718.0 314.0L710.0 310.0L718.0 307.0L718.0 304.0L710.0 300.0L718.0 297.0L718.0 294.0L710.0 290.0L718.0 287.0L718.0 284.0L710.0 280.0L718.0 277.0L718.0 274.0L710.0 270.0L718.0 267.0L718.0 264.0L710.0 260.0L718.0 257.0L718.0 254.0L710.0 250.0L718.0 247.0L718.0 244.0L710.0 240.0L718.0 237.0L718.0 234.0L710.0 230.0L718.0 227.0L718.0 224.0L710.0 220.0L718.0 217.0L718.0 214.0L710.0 210.0L718.0 207.0L718.0 204.0L710.0 200.0L718.0 197.0L718.0 194.0L710.0 190.0L718.0 187.0L718.0 184.0L710.0 180.0L718.0 177.0L718.0 174.0L710.0 170.0L718.0 167.0L718.0 164.0L710.0 160.0L718.0 157.0L718.0 154.0L710.0 150.0L718.0 147.0L718.0 144.0L710.0 140.0L718.0 137.0L718.0 134.0L710.0 130.0L718.0 127.0L718.0 124.0L710.0 120.0L718.0 117.0L718.0 114.0L710.0 110.0L718.0 107.0L718.0 104.0L710.0 100.0L718.0 97.0L718.0 94.0L710.0 90.0L718.0 87.0L718.0 84.0L710.0 80.0L718.0 77.0L718.0 74.0L710.0 70.0L718.0 67.0L718.0 64.0L710.0 60.0L718.0 57.0L718.0 54.0L710.0 54.0L710.0 54.0L701.2 40.0L692.5 54.0L683.8 40.0L675.0 54.0L666.2 40.0L657.5 54.0L648.8 40.0L640.0 54.0Z" fill="#2b3f5c"/>
-<rect x="632.0" y="58.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="61.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="68.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="71.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="78.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="81.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="88.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="91.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="98.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="101.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="108.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="111.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="118.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="121.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="128.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="131.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="138.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="141.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="148.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="151.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="158.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="161.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="168.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="171.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="178.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="181.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="188.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="191.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="198.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="201.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="208.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="211.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="218.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="221.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="228.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="231.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="238.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="241.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="248.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="251.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="258.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="261.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="268.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="271.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="278.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="281.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="288.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="291.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="298.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="301.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="308.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="311.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="632.0" y="318.0" width="86.0" height="2.6" fill="#9ab3ca"/>
-<rect x="643.0" y="321.4" width="64.0" height="5.4" fill="#1d2b44"/>
-<rect x="647.2" y="61.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="680.7" y="71.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="675.0" y="151.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="666.6" y="211.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="670.4" y="231.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="680.1" y="241.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<path d="M1080.0 109.0L1072.0 109.0L1072.0 112.0L1080.0 115.0L1072.0 119.0L1072.0 122.0L1080.0 125.0L1072.0 129.0L1072.0 132.0L1080.0 135.0L1072.0 139.0L1072.0 142.0L1080.0 145.0L1072.0 149.0L1072.0 152.0L1080.0 155.0L1072.0 159.0L1072.0 162.0L1080.0 165.0L1072.0 169.0L1072.0 172.0L1080.0 175.0L1072.0 179.0L1072.0 182.0L1080.0 185.0L1072.0 189.0L1072.0 192.0L1080.0 195.0L1072.0 199.0L1072.0 202.0L1080.0 205.0L1072.0 209.0L1072.0 212.0L1080.0 215.0L1072.0 219.0L1072.0 222.0L1080.0 225.0L1072.0 229.0L1072.0 232.0L1080.0 235.0L1072.0 239.0L1072.0 242.0L1080.0 245.0L1072.0 249.0L1072.0 252.0L1080.0 255.0L1072.0 259.0L1072.0 262.0L1080.0 265.0L1072.0 269.0L1072.0 272.0L1080.0 275.0L1072.0 279.0L1072.0 282.0L1080.0 285.0L1072.0 289.0L1072.0 292.0L1080.0 295.0L1072.0 299.0L1072.0 302.0L1080.0 305.0L1072.0 309.0L1072.0 312.0L1080.0 315.0L1072.0 319.0L1072.0 322.0L1080.0 325.0L1072.0 329.0L1072.0 332.0L1080.0 335.0L1080.0 330.0L1140.0 330.0L1140.0 335.0L1148.0 332.0L1148.0 329.0L1140.0 325.0L1148.0 322.0L1148.0 319.0L1140.0 315.0L1148.0 312.0L1148.0 309.0L1140.0 305.0L1148.0 302.0L1148.0 299.0L1140.0 295.0L1148.0 292.0L1148.0 289.0L1140.0 285.0L1148.0 282.0L1148.0 279.0L1140.0 275.0L1148.0 272.0L1148.0 269.0L1140.0 265.0L1148.0 262.0L1148.0 259.0L1140.0 255.0L1148.0 252.0L1148.0 249.0L1140.0 245.0L1148.0 242.0L1148.0 239.0L1140.0 235.0L1148.0 232.0L1148.0 229.0L1140.0 225.0L1148.0 222.0L1148.0 219.0L1140.0 215.0L1148.0 212.0L1148.0 209.0L1140.0 205.0L1148.0 202.0L1148.0 199.0L1140.0 195.0L1148.0 192.0L1148.0 189.0L1140.0 185.0L1148.0 182.0L1148.0 179.0L1140.0 175.0L1148.0 172.0L1148.0 169.0L1140.0 165.0L1148.0 162.0L1148.0 159.0L1140.0 155.0L1148.0 152.0L1148.0 149.0L1140.0 145.0L1148.0 142.0L1148.0 139.0L1140.0 135.0L1148.0 132.0L1148.0 129.0L1140.0 125.0L1148.0 122.0L1148.0 119.0L1140.0 115.0L1148.0 112.0L1148.0 109.0L1140.0 109.0L1140.0 109.0L1132.5 95.0L1125.0 109.0L1117.5 95.0L1110.0 109.0L1102.5 95.0L1095.0 109.0L1087.5 95.0L1080.0 109.0Z" fill="#3b5274"/>
-<rect x="1072.0" y="113.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="116.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="123.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="126.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="133.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="136.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="143.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="146.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="153.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="156.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="163.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="166.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="173.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="176.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="183.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="186.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="193.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="196.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="203.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="206.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="213.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="216.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="223.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="226.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="233.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="236.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="243.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="246.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="253.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="256.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="263.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="266.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="273.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="276.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="283.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="286.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="293.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="296.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="303.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="306.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="313.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="316.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1072.0" y="323.0" width="76.0" height="2.6" fill="#8aa3bc"/>
-<rect x="1083.0" y="326.4" width="54.0" height="5.4" fill="#1d2b44"/>
-<rect x="1114.9" y="156.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="1104.3" y="226.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="1089.2" y="236.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="1117.8" y="246.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="1094.9" y="256.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<rect x="1103.8" y="286.6" width="8" height="4.8" fill="#f6f1df" opacity=".85"/>
-<path d="M300 290V230A21.43 10.71 0 0 1 342.86 230A21.43 10.71 0 0 1 385.71 230A21.43 10.71 0 0 1 428.57 230A21.43 10.71 0 0 1 471.43 230A21.43 10.71 0 0 1 514.29 230A21.43 10.71 0 0 1 557.14 230A21.43 10.71 0 0 1 600.00 230A21.43 10.71 0 0 1 642.86 230A21.43 10.71 0 0 1 685.71 230A21.43 10.71 0 0 1 728.57 230A21.43 10.71 0 0 1 771.43 230A21.43 10.71 0 0 1 814.29 230A21.43 10.71 0 0 1 857.14 230A21.43 10.71 0 0 1 900.00 230V290Z" fill="#5f7894"/>
-<rect x="300" y="236.0" width="600" height="2.4" fill="#b4c8d8"/>
-<rect x="302" y="239.0" width="596" height="5" fill="#243650"/>
-<rect x="300" y="247.0" width="600" height="2.4" fill="#b4c8d8"/>
-<rect x="302" y="250.0" width="596" height="5" fill="#243650"/>
-<rect x="300" y="258.0" width="600" height="2.4" fill="#b4c8d8"/>
-<rect x="302" y="261.0" width="596" height="5" fill="#243650"/>
-<rect x="300" y="269.0" width="600" height="2.4" fill="#b4c8d8"/>
-<rect x="302" y="272.0" width="596" height="5" fill="#243650"/>
-<rect x="300" y="280.0" width="600" height="2.4" fill="#b4c8d8"/>
-<rect x="302" y="283.0" width="596" height="5" fill="#243650"/>
-<rect x="310.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="336.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="362.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="388.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="414.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="440.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="466.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="492.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="518.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="544.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="570.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="596.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="622.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="648.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="674.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="700.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="726.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="752.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="778.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="804.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="830.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="856.0" y="290" width="5" height="40" fill="#5f7894"/>
-<rect x="882.0" y="290" width="5" height="40" fill="#5f7894"/>
-<path d="M930 296V248A22.50 11.25 0 0 1 975.00 248A22.50 11.25 0 0 1 1020.00 248A22.50 11.25 0 0 1 1065.00 248A22.50 11.25 0 0 1 1110.00 248A22.50 11.25 0 0 1 1155.00 248A22.50 11.25 0 0 1 1200.00 248V296Z" fill="#6a83a0"/>
-<rect x="930" y="254.0" width="270" height="2.4" fill="#b9cbd9"/>
-<rect x="932" y="257.0" width="266" height="5" fill="#243650"/>
-<rect x="930" y="265.0" width="270" height="2.4" fill="#b9cbd9"/>
-<rect x="932" y="268.0" width="266" height="5" fill="#243650"/>
-<rect x="930" y="276.0" width="270" height="2.4" fill="#b9cbd9"/>
-<rect x="932" y="279.0" width="266" height="5" fill="#243650"/>
-<rect x="930" y="287.0" width="270" height="2.4" fill="#b9cbd9"/>
-<rect x="932" y="290.0" width="266" height="5" fill="#243650"/>
-<rect x="940.0" y="296" width="5" height="34" fill="#6a83a0"/>
-<rect x="966.0" y="296" width="5" height="34" fill="#6a83a0"/>
-<rect x="992.0" y="296" width="5" height="34" fill="#6a83a0"/>
-<rect x="1018.0" y="296" width="5" height="34" fill="#6a83a0"/>
-<rect x="1044.0" y="296" width="5" height="34" fill="#6a83a0"/>
-<rect x="1070.0" y="296" width="5" height="34" fill="#6a83a0"/>
-<rect x="1096.0" y="296" width="5" height="34" fill="#6a83a0"/>
-<rect x="1122.0" y="296" width="5" height="34" fill="#6a83a0"/>
-<rect x="1148.0" y="296" width="5" height="34" fill="#6a83a0"/>
-<rect x="1174.0" y="296" width="5" height="34" fill="#6a83a0"/>
-<path d="M-10 294V244A23.33 11.67 0 0 1 36.67 244A23.33 11.67 0 0 1 83.33 244A23.33 11.67 0 0 1 130.00 244A23.33 11.67 0 0 1 176.67 244A23.33 11.67 0 0 1 223.33 244A23.33 11.67 0 0 1 270.00 244V294Z" fill="#6a83a0"/>
-<rect x="-10" y="250.0" width="280" height="2.4" fill="#b9cbd9"/>
-<rect x="-8" y="253.0" width="276" height="5" fill="#243650"/>
-<rect x="-10" y="261.0" width="280" height="2.4" fill="#b9cbd9"/>
-<rect x="-8" y="264.0" width="276" height="5" fill="#243650"/>
-<rect x="-10" y="272.0" width="280" height="2.4" fill="#b9cbd9"/>
-<rect x="-8" y="275.0" width="276" height="5" fill="#243650"/>
-<rect x="-10" y="283.0" width="280" height="2.4" fill="#b9cbd9"/>
-<rect x="-8" y="286.0" width="276" height="5" fill="#243650"/>
-<rect x="0.0" y="294" width="5" height="36" fill="#6a83a0"/>
-<rect x="26.0" y="294" width="5" height="36" fill="#6a83a0"/>
-<rect x="52.0" y="294" width="5" height="36" fill="#6a83a0"/>
-<rect x="78.0" y="294" width="5" height="36" fill="#6a83a0"/>
-<rect x="104.0" y="294" width="5" height="36" fill="#6a83a0"/>
-<rect x="130.0" y="294" width="5" height="36" fill="#6a83a0"/>
-<rect x="156.0" y="294" width="5" height="36" fill="#6a83a0"/>
-<rect x="182.0" y="294" width="5" height="36" fill="#6a83a0"/>
-<rect x="208.0" y="294" width="5" height="36" fill="#6a83a0"/>
-<rect x="234.0" y="294" width="5" height="36" fill="#6a83a0"/>
-<rect x="260.0" y="294" width="5" height="36" fill="#6a83a0"/>
-<rect x="0" y="328" width="1200" height="12" fill="#2b3f5c"/><rect x="0" y="328" width="1200" height="3" fill="#ffffff"/>
-<g fill="#1d2b44"><circle cx="352" cy="316.2" r="2.2"/><rect x="350" y="318.2" width="4" height="8.8" rx="1.5"/></g>
-<g fill="#1d2b44"><circle cx="442" cy="315.2" r="2.2"/><rect x="440" y="317.2" width="4" height="9.8" rx="1.5"/></g>
-<g fill="#1d2b44"><circle cx="1113" cy="316.7" r="2.2"/><rect x="1111" y="318.7" width="4" height="8.3" rx="1.5"/></g>
-<g fill="#1d2b44"><circle cx="237" cy="316.5" r="2.2"/><rect x="235" y="318.5" width="4" height="8.5" rx="1.5"/></g>
-<g fill="#1d2b44"><circle cx="301" cy="316.0" r="2.2"/><rect x="299" y="318.0" width="4" height="9.0" rx="1.5"/></g>
-<g fill="#1d2b44"><circle cx="700" cy="316.5" r="2.2"/><rect x="698" y="318.5" width="4" height="8.5" rx="1.5"/></g>
-<g fill="#1d2b44"><circle cx="45" cy="316.2" r="2.2"/><rect x="43" y="318.2" width="4" height="8.8" rx="1.5"/></g>
-<g fill="#1d2b44"><circle cx="454" cy="315.9" r="2.2"/><rect x="452" y="317.9" width="4" height="9.1" rx="1.5"/></g>
-<g fill="#1d2b44"><circle cx="1107" cy="315.6" r="2.2"/><rect x="1105" y="317.6" width="4" height="9.4" rx="1.5"/></g>
-<g fill="#1d2b44"><circle cx="617" cy="315.8" r="2.2"/><rect x="615" y="317.8" width="4" height="9.2" rx="1.5"/></g>
-<g fill="#1d2b44"><circle cx="797" cy="316.9" r="2.2"/><rect x="795" y="318.9" width="4" height="8.1" rx="1.5"/></g>
-<g fill="#1d2b44"><circle cx="1047" cy="315.4" r="2.2"/><rect x="1045" y="317.4" width="4" height="9.6" rx="1.5"/></g>
-<g fill="#1d2b44"><circle cx="1019" cy="315.4" r="2.2"/><rect x="1017" y="317.4" width="4" height="9.6" rx="1.5"/></g>
-<g fill="#1d2b44"><circle cx="479" cy="316.2" r="2.2"/><rect x="477" y="318.2" width="4" height="8.8" rx="1.5"/></g>
-<rect x="0" y="340" width="1200" height="60" fill="url(#lake)"/>
-<rect x="830" y="346" width="150" height="3" rx="1.5" fill="#ffffff" opacity="0.75"/>
-<rect x="836" y="355" width="137" height="3" rx="1.5" fill="#ffffff" opacity="0.68"/>
-<rect x="843" y="364" width="124" height="3" rx="1.5" fill="#ffffff" opacity="0.61"/>
-<rect x="850" y="373" width="111" height="3" rx="1.5" fill="#ffffff" opacity="0.54"/>
-<rect x="856" y="382" width="98" height="3" rx="1.5" fill="#ffffff" opacity="0.47"/>
-<rect x="862" y="391" width="85" height="3" rx="1.5" fill="#ffffff" opacity="0.40"/>
-<rect x="869" y="400" width="72" height="3" rx="1.5" fill="#ffffff" opacity="0.33"/>
-<rect x="876" y="409" width="59" height="3" rx="1.5" fill="#ffffff" opacity="0.26"/>
-<rect x="882" y="418" width="46" height="3" rx="1.5" fill="#ffffff" opacity="0.19"/>
-<path d="M51 310h18l-4 90h-10z" fill="#f4f1e8"/><path d="M63 310h6l-4 90h-4z" fill="#c9d6e0"/>
-<path d="M281 310h18l-4 90h-10z" fill="#f4f1e8"/><path d="M293 310h6l-4 90h-4z" fill="#c9d6e0"/>
-<path d="M511 310h18l-4 90h-10z" fill="#f4f1e8"/><path d="M523 310h6l-4 90h-4z" fill="#c9d6e0"/>
-<path d="M741 310h18l-4 90h-10z" fill="#f4f1e8"/><path d="M753 310h6l-4 90h-4z" fill="#c9d6e0"/>
-<path d="M971 310h18l-4 90h-10z" fill="#f4f1e8"/><path d="M983 310h6l-4 90h-4z" fill="#c9d6e0"/>
-<rect x="-10" y="300" width="1220" height="11" fill="#ffffff"/><rect x="-10" y="308" width="1220" height="3" fill="#c9d6e0"/>
-<g class="train" transform="translate(0 268)">
-<path d="M28.5 0H98Q104 0 104 6V24Q104 30 98 30H28.5Q0 30 0 16.5Q0 0 28.5 0Z" fill="#ffffff"/>
-<rect x="15.0" y="21" width="87.0" height="4" fill="#f4f1e8"/>
-<rect x="18.0" y="26" width="84.0" height="1.6" fill="#b3261e"/>
-<rect x="28.5" y="6" width="12" height="10" rx="4" fill="#2b3f5c"/>
-<rect x="45.5" y="6" width="12" height="10" rx="4" fill="#2b3f5c"/>
-<rect x="62.5" y="6" width="12" height="10" rx="4" fill="#2b3f5c"/>
-<path d="M116 0H208Q214 0 214 6V24Q214 30 208 30H116Q110 30 110 24V6Q110 0 116 0Z" fill="#ffffff"/>
-<rect x="112" y="21" width="100" height="4" fill="#f4f1e8"/>
-<rect x="112" y="26" width="100" height="1.6" fill="#b3261e"/>
-<rect x="120.0" y="6" width="12" height="10" rx="4" fill="#2b3f5c"/>
-<rect x="137.0" y="6" width="12" height="10" rx="4" fill="#2b3f5c"/>
-<rect x="154.0" y="6" width="12" height="10" rx="4" fill="#2b3f5c"/>
-<rect x="171.0" y="6" width="12" height="10" rx="4" fill="#2b3f5c"/>
-<path d="M226 0H295.5Q324 0 324 16.5Q324 30 295.5 30H226Q220 30 220 24V6Q220 0 226 0Z" fill="#ffffff"/>
-<rect x="222" y="21" width="87.0" height="4" fill="#f4f1e8"/>
-<rect x="222" y="26" width="84.0" height="1.6" fill="#b3261e"/>
-<rect x="230.0" y="6" width="12" height="10" rx="4" fill="#2b3f5c"/>
-<rect x="247.0" y="6" width="12" height="10" rx="4" fill="#2b3f5c"/>
-<rect x="264.0" y="6" width="12" height="10" rx="4" fill="#2b3f5c"/>
-<path d="M10.5 9Q16.5 5 24.0 5V15H7.5Z" fill="#1d2b44"/>
-<path d="M313.5 9Q307.5 5 300.0 5V15H316.5Z" fill="#1d2b44"/>
-</g>
-<rect width="1200" height="400" fill="url(#dots)"/></svg>
-  </div>
-  <div class="wrap figcap">Fig. 1. Artist's impression: a monorail passing the Barbican towers, as it might have looked by 1980.</div>
+  <section class="archive" id="archive" aria-labelledby="arch-h">
+    <h2 id="arch-h">Surveys, archives<br>&amp; blueprints</h2>
+    <div class="tiles">
+      <a class="tile" href="#map-sec"><img src="brand/archive-01-map.jpg" alt="An old map of central London with the monorail lines in red" loading="lazy"><span class="num">01 / <b>Network schematic</b></span><span class="cap">Proposed Central London lines (1964)</span></a>
+      <a class="tile" href="3d.html"><img src="brand/archive-02-vehicle.jpg" alt="A blueprint of the monorail car and its pylons" loading="lazy"><span class="num">02 / <b>Vehicle design &amp; pylons</b></span><span class="cap">Alweg-type rolling stock</span></a>
+      <a class="tile" href="#tom-h"><img src="brand/archive-03-barbican.jpg" alt="A monorail train arriving at an elevated station among concrete Barbican blocks" loading="lazy"><span class="num">03 / <b>Barbican terminal hub</b></span><span class="cap">Elevated station and pedestrian deck</span></a>
+    </div>
+  </section>
 </header>
 
 <div class="draft" id="draft" hidden><div class="wrap"></div></div>
@@ -533,14 +250,12 @@
   </section>
 </main>
 
-<footer>
-    <div class="wrap">
-    <div class="foot-brand"><img src="brand/mark.svg" width="34" height="34" alt="">London Monorail</div>
-    <p class="contact">Ideas for a new line, or spotted a mistake? Email <a href="mailto:allaboard@londonmonorail.co.uk">allaboard@londonmonorail.co.uk</a></p>
-    <p class="imprint">Printed for the London Monorail Board.</p>
-    <p class="fine">Fan fiction, written in 2026. The Board never existed. Not connected to, or endorsed by, Transport for London. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
-  </div>
+<footer class="footbar">
+  <span>London Monorail Board 1964-2026 &middot; londonmonorail.co.uk &middot; Archival restoration</span>
+  <span>Write to <a href="mailto:allaboard@londonmonorail.co.uk">allaboard@londonmonorail.co.uk</a> &middot; Archive reference LMB-MR-1964</span>
 </footer>
+</div>
+<p class="fine">Fan fiction, written in 2026. The Board never existed. Not connected to, or endorsed by, Transport for London. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="data/lines.js"></script>
