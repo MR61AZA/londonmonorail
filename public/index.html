@@ -169,9 +169,13 @@
   .three-cta p { margin: 0 0 16px; font-size: 16px; }
   .three-cta .btn-red { border: 0; cursor: pointer; margin-right: 18px; }
   .three-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .palace-plate { margin: 30px 0 0; max-width: 560px; }
-  .palace-plate a { display: block; background: var(--band); border: 1px solid var(--rule); padding: 8px; }
-  .palace-plate img { display: block; width: 100%; height: auto; }
+    details.more { margin: 0 0 12px; }
+  details.more > summary { cursor: pointer; list-style: none; display: inline-block; font: 500 12.5px var(--mono); text-transform: uppercase; letter-spacing: .05em; border: 1px solid var(--ink); border-radius: 4px; padding: 6px 10px; }
+  details.more > summary::-webkit-details-marker { display: none; }
+  details.more > summary::before { content: "+ "; }
+  details.more[open] > summary::before { content: "\2212 "; }
+  details.more[open] > summary { margin-bottom: 14px; }
+  #lines { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); align-items: start; }
 </style>
 </head>
 <body>
@@ -212,7 +216,7 @@
     <h2 id="arch-h">Surveys, archives<br>&amp; blueprints</h2>
     <div class="tiles">
       <a class="tile" href="#map-sec"><img src="brand/archive-01-map.jpg" alt="An old map of central London with the monorail lines in red" loading="lazy"><span class="num">01 / <b>Network schematic</b></span><span class="cap">Proposed Central London lines (1964)</span></a>
-      <a class="tile" href="3d.html"><img src="brand/archive-02-vehicle.jpg" alt="A blueprint of the monorail car and its pylons" loading="lazy"><span class="num">02 / <b>Vehicle design &amp; pylons</b></span><span class="cap">Alweg-type rolling stock</span></a>
+      <a class="tile" href="brand/archive-02-vehicle.jpg"><img src="brand/archive-02-vehicle.jpg" alt="A blueprint of the monorail car and its pylons" loading="lazy"><span class="num">02 / <b>Vehicle design &amp; pylons</b></span><span class="cap">Alweg-type rolling stock</span></a>
       <a class="tile" href="#tom-h"><img src="brand/archive-03-barbican.jpg" alt="A monorail train arriving at an elevated station among concrete Barbican blocks" loading="lazy"><span class="num">03 / <b>Barbican terminal hub</b></span><span class="cap">Elevated station and pedestrian deck</span></a>
     </div>
   </section>
@@ -221,11 +225,6 @@
 <div class="draft" id="draft" hidden><div class="wrap"></div></div>
 
 <main class="wrap">
-  <figure class="palace-plate">
-    <a href="gallery.html#palace"><img src="gallery/palace-3.jpg" alt="Buckingham Palace, with guardsmen at the gates and a monorail train passing on its beam" loading="lazy"></a>
-    <figcaption class="plate-label">Plate A.3. The Changing of the Guard, with a train passing</figcaption>
-  </figure>
-
   <section id="map-sec" aria-labelledby="map-h">
     <p class="eyebrow">Section 1</p>
     <h2 id="map-h">The proposed network</h2>
@@ -321,8 +320,9 @@ document.getElementById('load3d').addEventListener('click', () => {
     card.innerHTML = `
       <div class="linehead"><span class="chip">${W ? 'Withdrawn ' + W.year : 'Proposed route'} &middot; ${l.short}</span><h3>${l.name}</h3>${W ? `<div class="stamp" aria-hidden="true">Withdrawn<br>${W.year}</div>` : ''}
         <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name} · ${l.stations.length} stations · about ${km.toFixed(1)} km${l.survey ? '' : ' · draft'}</span></div>
-      ${W ? `<p class="withdrawn-note">${W.note}</p>` : ''}<p>${l.blurb}</p>${W ? '' : st}${historyBox(l.id)}
-      <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><button type="button" data-stn="${s.id}">${s.name}</button>${lineCount[s.name] > 1 ? ' <span class="x">Interchange</span>' : ''}<span class="note">${s.note}</span></li>`).join('')}</ol>`;
+      ${W ? `<p class="withdrawn-note">${W.note}</p>` : ''}<p>${l.blurb}</p>
+      <details class="more"><summary>${l.stations.length} stations${W ? '' : ', clearance'} and history</summary>${W ? '' : st}${historyBox(l.id)}
+      <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><button type="button" data-stn="${s.id}">${s.name}</button>${lineCount[s.name] > 1 ? ' <span class="x">Interchange</span>' : ''}<span class="note">${s.note}</span></li>`).join('')}</ol></details>`;
     linesEl.appendChild(card);
   });
 
@@ -383,7 +383,7 @@ document.getElementById('load3d').addEventListener('click', () => {
         .bindTooltip(s.name, { permanent: true, direction: i % 2 ? 'bottom' : 'top', offset: [0, i % 2 ? 8 : -8], className: 'stn-label' })
         .bindPopup(`<strong>${s.name}</strong>${l.abandoned ? ' (withdrawn ' + l.abandoned.year + ')' : ''}<br>${s.note}`)
         .addTo(map);
-      m.on('click', () => { const li = document.getElementById('stn-' + s.id); li.scrollIntoView({ behavior: 'smooth', block: 'center' }); li.querySelector('button').focus({ preventScroll: true }); });
+      m.on('click', () => { const li = document.getElementById('stn-' + s.id); li.closest('details').open = true; li.scrollIntoView({ behavior: 'smooth', block: 'center' }); li.querySelector('button').focus({ preventScroll: true }); });
       markers[s.id] = m; all.push(s.ll);
     });
   });
