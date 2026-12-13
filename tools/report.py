@@ -52,6 +52,16 @@ NOTES = {
  'l4': ["Near the old Minories terminus of 1840.", "For Wapping and the Thames Tunnel.",
         "Limehouse Basin, where the Regent's Canal meets the river.",
         "Near the old Limehouse station of the Blackwall line.", "Terminus, at the dock gates."],
+ 'l6': ["Main-line terminus and coach station.", "Before the Palace, by the Victoria Memorial. A royal waiting room is proposed.",
+        "Apsley House and the Wellington Arch.", "For the Ritz and the Green Park.", "Eros and the illuminated signs.",
+        "For the theatres and cinemas.", "Trafalgar Square and the National Gallery."],
+ 'l7': ["Cumberland Gate of Hyde Park.", "For Selfridges and New Bond Street.", "Regent Street crosses Oxford Street.",
+        "Centre Point, now going up.", "For the British Museum.", "The Inns of Court.", "For the Cathedral.",
+        "The Bank of England and the Royal Exchange."],
+ 'l8': ["Houses of Parliament.", "Main-line terminus and the Royal Festival Hall.", "For Bankside.",
+        "Borough High Street.", "The oldest terminus in London, of 1836.", "Back over the river into the City."],
+ 'l9': ["Main-line terminus, now being rebuilt.", "Foot of Tottenham Court Road.", "For Goodge Street.",
+        "Centre Point, now going up.", "For the theatres and cinemas.", "Trafalgar Square.", "Charing Cross on the Underground."],
  'l5': ["Praed Street.", "For Queensway.", "For the Portobello Road market.", "Kensington Palace and Gardens.",
         "Brompton (Gloucester Road) of 1868.", "The museums of Exhibition Road.", "Chelsea and the King's Road.",
         "Main-line terminus and coach station.", "For the Park and Buckingham Palace.", "Houses of Parliament."],
@@ -70,6 +80,16 @@ TEXT = {
  'l4': "An eastern line from Tower Hill to the West India Docks, beside the London and Blackwall Railway, "
        "which opened on a brick viaduct in 1840 and was at first worked by cable. The line would serve "
        "Shadwell, Limehouse and the docks.",
+ 'l6': "A royal line from Victoria, passing before Buckingham Palace by the Victoria Memorial and rising up "
+       "Constitution Hill to Hyde Park Corner, then along Piccadilly to Charing Cross, above the Piccadilly tube of 1906. "
+       "The Board is mindful of the Palace's views and proposes a royal waiting room at Buckingham Palace station.",
+ 'l7': "A line along Oxford Street, High Holborn and Cheapside from Marble Arch to the Bank, above the Central London "
+       "Railway of 1900, the Twopenny Tube. It joins the shops of the West End to the City.",
+ 'l8': "The first line south of the river, from Westminster over the bridge to Waterloo, along the South Bank by the "
+       "Royal Festival Hall to Borough and London Bridge, and back across the Thames to the Monument. It follows the City "
+       "and South London Railway of 1890, the first deep-level electric tube.",
+ 'l9': "A north to south line from Euston down Tottenham Court Road and Charing Cross Road to the river, above the "
+       "Charing Cross, Euston and Hampstead Railway of 1907, joining the top of the ring to Lines 6, 7 and 2.",
  'l5': "A western line from Paddington to Westminster by Kensington and Victoria, following the "
        "Metropolitan's extension of 1868 and the District Railway. With Lines 1 and 2 it completes a ring "
        "round the central area.",
@@ -239,13 +259,17 @@ def cover_drawing(c, x0, y0, w, h):
     c.restoreState()
 
 # ---------- Plate 1 ----------
-SIDE = {'Paddington': 't', 'Edgware Road': 'b', 'Baker Street': 't', 'Great Portland Street': 'b', 'Euston Square': 't',
-        "King's Cross St. Pancras": 't', 'Farringdon': 'l', 'Barbican': 't', 'Moorgate': 'b', 'Liverpool Street': 'r',
+SIDE = {'Paddington': 't', 'Edgware Road': 'b', 'Baker Street': 'l', 'Great Portland Street': 'b', 'Euston Square': 'r',
+        "King's Cross St. Pancras": 't', 'Farringdon': 't', 'Barbican': 'r', 'Moorgate': 'b', 'Liverpool Street': 'r',
         'Aldgate': 'r', 'Tower Hill': 'br', 'Westminster': 'r', 'Embankment': 'l', 'Temple': 't', 'Blackfriars': 'b',
         'Cannon Street': 't', 'Monument': 'bl', "St. Paul's": 'l', 'Old Street': 'r', 'Shadwell': 't', 'Limehouse': 't',
         'Westferry': 'l', 'West India Docks': 'b', 'Bayswater': 'r', 'Notting Hill Gate': 'b',
         'High Street Kensington': 'r', 'Gloucester Road': 't', 'South Kensington': 'b', 'Sloane Square': 't',
-        'Victoria': 'r', "St. James's Park": 't'}
+        'Victoria': 'r', "St. James's Park": 't',
+        'Buckingham Palace': 'l', 'Hyde Park Corner': 'l', 'Green Park': 'l', 'Piccadilly Circus': 'l', 'Leicester Square': 'r',
+        'Charing Cross': 'r', 'Marble Arch': 't', 'Bond Street': 'b', 'Oxford Circus': 'b', 'Tottenham Court Road': 't',
+        'Holborn': 't', 'Chancery Lane': 'b', 'Bank': 'r', 'Waterloo': 't', 'Southwark': 'b', 'Borough': 'b',
+        'London Bridge': 'r', 'Euston': 'l', 'Warren Street': 'l', 'Goodge Street': 'r'}
 THAMES = [(51.4826, -0.1665), (51.4845, -0.1490), (51.4857, -0.1340), (51.4875, -0.1270), (51.4943, -0.1235),
           (51.5008, -0.1218), (51.5065, -0.1203), (51.5085, -0.1168), (51.5095, -0.1045), (51.5079, -0.0877),
           (51.5055, -0.0754), (51.5040, -0.0590), (51.5068, -0.0420), (51.5080, -0.0320), (51.5062, -0.0278),
@@ -260,7 +284,7 @@ def plate(doc):
     la0, la1 = min(p[0] for p in pts), max(p[0] for p in pts)
     lo0, lo1 = min(p[1] for p in pts), max(p[1] for p in pts)
     k = math.cos(math.radians(51.51))
-    bx, by, bw, bh = 50, 92, PW - 100, PH - 160
+    bx, by, bw, bh = 50, 106, PW - 100, PH - 174
     sx = (bw - 70) / ((lo1 - lo0) * k); sy = (bh - 60) / (la1 - la0); s = min(sx, sy)
     ox = bx + (bw - (lo1 - lo0) * k * s) / 2; oy = by + (bh - (la1 - la0) * s) / 2
     P = lambda ll: (ox + (ll[1] - lo0) * k * s, oy + (ll[0] - la0) * s)
@@ -305,12 +329,12 @@ def plate(doc):
     # caption and key
     doc.type(bx, by + bh + 18, 'PLATE 1.  THE PROPOSED NETWORK', bold=True)
     doc.type(bx + bw - 13 * 6.9, by + bh + 18, 'Not to scale')
-    ky, kx = by - 22, bx
+    ky, kx = by - 20, bx
     for i, l in enumerate(LINES):
-        c.setStrokeColor(HexColor(l['color'])); c.setLineWidth(4.2); c.line(kx, ky + 3, kx + 22, ky + 3)
-        doc.type(kx + 28, ky, f"{l['short']}  {l['name']}", size=9.5)
-        kx += bw / 3
-        if i == 2: ky, kx = ky - 15, bx
+        c.setStrokeColor(HexColor(l['color'])); c.setLineWidth(4.2); c.line(kx, ky + 3, kx + 18, ky + 3)
+        doc.type(kx + 24, ky, f"{l['short'].replace('Line ', '')}  {l['name']}", size=8.5)
+        kx += bw / 4
+        if i % 4 == 3: ky, kx = ky - 13, bx
     c.setStrokeColor(NAVY); c.setFillColor(HexColor('#ffffff')); c.setLineWidth(1.3)
     c.circle(kx + 11, ky + 4, 4.6, stroke=1, fill=1)
     doc.type(kx + 28, ky, 'Interchange station', size=9.5)
@@ -365,6 +389,7 @@ def draw_cover(d):
     c.setFillColor(BAND); c.rect(x0, iy0 - 8, x1 - x0, iy1 - iy0 + 16, stroke=0, fill=1); hline(iy1 + 8); hline(iy0 - 8)
     from reportlab.lib.utils import ImageReader
     img = ImageReader(f'{ASSETS}/plate-042.jpg'); iw, ih = img.getSize()
+    cap_y = iy0; iy0 = iy0 + 26
     bw, bh = x1 - x0 - 20, iy1 - iy0
     sc = max(bw / iw, bh / ih); dw, dh = iw * sc, ih * sc
     c.saveState(); p = c.beginPath(); p.rect(x0 + 10, iy0, bw, bh); c.clipPath(p, stroke=0)
@@ -372,11 +397,11 @@ def draw_cover(d):
     c.setStrokeColor(RULE); c.setLineWidth(0.8); c.rect(x0 + 10, iy0, bw, bh)
     cap = 'PLATE 042. ELEVATED ROUTE THROUGH THE BARBICAN ESTATE, 1964 REPORT'
     cw = pdfmetrics.stringWidth(cap, 'Mono', 7.6) + 0.4 * len(cap) + 16
-    c.setFillColor(CARD); c.setStrokeColor(INKC); c.setLineWidth(0.8); c.rect(x0 + 20, iy0 + 10, cw, 17, stroke=1, fill=1)
-    mono(x0 + 28, iy0 + 15.5, cap, size=7.6, col=INKC)
+    c.setFillColor(CARD); c.setStrokeColor(INKC); c.setLineWidth(0.8); c.rect(x0 + 10, cap_y + 2, cw, 17, stroke=1, fill=1)
+    mono(x0 + 18, cap_y + 7.5, cap, size=7.6, col=INKC)
     d.stamp(R - 58, iy1 - 34, ['RECEIVED', '14 MAR 1964'], angle=8, size=9.5)
     # three points
-    py = iy0 - 34
+    py = cap_y - 34
     for i, (n, t) in enumerate([('01 /', 'FOUR ELEVATED LINES'), ('02 /', 'BARBICAN INTERCHANGE'), ('03 /', 'STREETS OVERHEAD')]):
         px = L + i * (R - L) / 3
         if i:
@@ -447,7 +472,7 @@ def build(path, toc):
         "already at work abroad, and the Board's members have inspected examples on the Continent and in "
         "America.",
         "The Board is satisfied that such a railway is practicable in London, provided it keeps to the wide "
-        "main roads, and recommends a network of five lines, to be built in stages over the next quarter "
+        "main roads, and recommends a network of nine lines, to be built in stages over the next quarter "
         "of a century. The lines are described in Part III and shown on Plate 1.",
         "Each line has been named for the older railway whose route it follows, so that the monorail may "
         "be seen as the next chapter in a story London began in 1863."]:
@@ -455,7 +480,7 @@ def build(path, toc):
 
     # Part II
     d.heading('Part II.  The proposed network', 'p2')
-    d.para("The network proposed comprises five lines with a total length of about "
+    d.para("The network proposed comprises nine lines with a total length of about "
            f"{sum(miles(l) for l in LINES):.0f} route miles and {len(served)} stations, of which "
            f"{sum(1 for v in served.values() if len(v) > 1)} are interchanges between lines. Lines 1, 2 and 5 "
            "together form a ring round the central area, within which no point is more than a short walk "
@@ -550,7 +575,7 @@ def build(path, toc):
         "That an elevated railway of the straddle-beam type be adopted for central London.",
         "That Line 1, The 1863 Line, be built first, from Paddington to Liverpool Street, with an "
         "extension by Aldgate to Tower Hill.",
-        "That Lines 2, 3, 4 and 5 follow in that order as funds allow, the whole to be complete by 1990.",
+        "That Lines 2, 3, 4 and 5 follow in that order, and Lines 6 to 9 thereafter, as funds allow, the whole to be complete by 1990.",
         "That the City Corporation be invited to join the stations of Line 3 to its high walks.",
         "That the Board be constituted a permanent body to build and work the railway."]:
         d.para(t)
