@@ -2,29 +2,196 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>London Monorail: coming soon</title>
-<meta name="description" content="A fan-made monorail over the streets of London, starting where the Underground began in 1863.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>London Monorail: a monorail over Zone 1</title>
+<meta name="description" content="A fan-made monorail over the streets of London, starting where the Underground began in 1863: Paddington to Liverpool Street.">
+<meta name="theme-color" content="#0f1b3d">
+<meta property="og:title" content="London Monorail">
+<meta property="og:description" content="A monorail over the streets of London, starting where the Underground began in 1863.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://londonmonorail.neocities.org/">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
-  html, body { margin: 0; height: 100%; }
-  body { display: grid; place-items: center; background: #0f1b3d; color: #fff; font: 18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
-  .logo { display: block; margin: 0 auto 18px; }
-  h1 { margin: 0 0 8px; font-size: clamp(30px, 7vw, 48px); letter-spacing: -0.02em; }
-  p { margin: 0 auto; max-width: 30em; opacity: .85; }
-  .line { margin-top: 22px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #9fb4ff; }
+  :root { --navy: #0f1b3d; --ink: #18213a; --soft: #55607a; --paper: #f6f4ef; --card: #fff; --yellow: #ffd23f; --line: #e2ddd2; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 18px; }
+
+  header.hero { background: var(--navy); color: #fff; padding: 26px 0 30px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand svg { flex-shrink: 0; }
+  .hero h1 { margin: 0; font-size: clamp(30px, 6.5vw, 46px); line-height: 1.05; letter-spacing: -0.02em; }
+  .hero .tag { margin: 14px 0 0; font-size: clamp(17px, 2.6vw, 20px); color: #d8def0; max-width: 40em; }
+  .hero .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; text-decoration: none; border-radius: 999px; padding: 9px 16px; border: 2px solid var(--yellow); }
+  .btn.primary { background: var(--yellow); color: var(--navy); }
+  .btn.ghost { color: var(--yellow); }
+
+  .draft { background: #fff7d6; border-bottom: 1px solid #f0e2a8; font-size: 14.5px; }
+  .draft .wrap { padding-top: 9px; padding-bottom: 9px; }
+
+  section { padding: 30px 0 6px; }
+  h2 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .lede { color: var(--soft); margin: 0 0 16px; max-width: 46em; }
+
+  #map { height: min(62vh, 520px); min-height: 340px; border-radius: 14px; border: 1px solid var(--line); background: #e9e6df; }
+  .leaflet-container { font: inherit; }
+  .stn-pin { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--c, #c8102e); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+  .leaflet-tooltip.stn-label { font-weight: 700; font-size: 12.5px; border-radius: 6px; padding: 2px 7px; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  #map.quiet .stn-label { display: none; }
+  @media (max-width: 600px) { #map { height: 340px; min-height: 0; } }
+  .map-key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--soft); margin: 8px 0 0; }
+  .map-key i { display: inline-block; width: 26px; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+
+  .linecard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 8px; }
+  .linehead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .linehead .chip { font-size: 13px; font-weight: 800; color: #fff; background: var(--c); border-radius: 6px; padding: 2px 8px; }
+  .linehead h3 { margin: 0; font-size: 21px; }
+  .linehead .meta { color: var(--soft); font-size: 14.5px; }
+  .linecard > p { margin: 8px 0 14px; color: var(--soft); }
+  ol.stops { list-style: none; margin: 0; padding: 0 0 6px; position: relative; }
+  ol.stops::before { content: ""; position: absolute; left: 10px; top: 14px; bottom: 26px; width: 8px; border-radius: 4px; background: var(--c); }
+  ol.stops li { position: relative; padding: 6px 0 10px 40px; }
+  ol.stops li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 5px solid var(--c); box-sizing: border-box; }
+  ol.stops button { font: inherit; font-weight: 700; background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; text-align: left; }
+  ol.stops button:hover, ol.stops button:focus-visible { text-decoration: underline; }
+  ol.stops .note { display: block; color: var(--soft); font-size: 14.5px; }
+
+  .how { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .how div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .how h3 { margin: 0 0 4px; font-size: 17px; }
+  .how p { margin: 0; color: var(--soft); font-size: 15px; }
+
+  footer { margin-top: 34px; padding: 22px 0 40px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; }
+  footer p { margin: 0 0 6px; }
 </style>
 </head>
 <body>
-  <main>
-    <svg class="logo" width="180" height="110" viewBox="0 0 180 110" aria-hidden="true">
-      <path d="M22 48h126c10 0 18 6 22 14H30c-8 0-12-6-8-14z" fill="#ffd23f"/>
-      <rect x="40" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="62" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="84" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="106" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="128" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/>
-      <rect x="8" y="66" width="164" height="9" rx="3" fill="#e8ecf8"/>
-      <rect x="40" y="75" width="10" height="30" fill="#e8ecf8"/><rect x="130" y="75" width="10" height="30" fill="#e8ecf8"/>
-    </svg>
-    <h1>London Monorail</h1>
-    <p>A monorail over the streets of London, starting where the Underground began in 1863: Paddington to Liverpool Street.</p>
-    <p class="line">Line 1 under construction</p>
-  </main>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="76" height="46" viewBox="0 0 180 110" aria-hidden="true">
+        <path d="M22 48h126c10 0 18 6 22 14H30c-8 0-12-6-8-14z" fill="#ffd23f"/>
+        <rect x="40" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="62" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="84" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="106" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/><rect x="128" y="52" width="16" height="7" rx="2" fill="#0f1b3d"/>
+        <rect x="8" y="66" width="164" height="9" rx="3" fill="#e8ecf8"/>
+        <rect x="40" y="75" width="10" height="30" fill="#e8ecf8"/><rect x="130" y="75" width="10" height="30" fill="#e8ecf8"/>
+      </svg>
+      <h1>London Monorail</h1>
+    </div>
+    <p class="tag">What if London had built a monorail over its streets? A fan-made network for Zone 1, starting where the Underground began in 1863.</p>
+    <div class="cta">
+      <a class="btn primary" href="#map-sec">See the map</a>
+      <a class="btn ghost" href="3d.html">🧊 Ride it in 3D</a>
+    </div>
+  </div>
+</header>
+
+<div class="draft" id="draft" hidden><div class="wrap">🚧 <strong>Draft:</strong> Line 1 is drawn station to station for now. The street-by-street route and real building heights are being surveyed.</div></div>
+
+<main class="wrap">
+  <section id="map-sec" aria-labelledby="map-h">
+    <h2 id="map-h">The network</h2>
+    <p class="lede">One line so far. More will follow until Zone 1 is covered. Zoom in to see station names, or tap a station.</p>
+    <div id="map" role="img" aria-label="Map of the London Monorail lines over central London"></div>
+    <p class="map-key" id="key"></p>
+  </section>
+
+  <section aria-labelledby="lines-h">
+    <h2 id="lines-h">The lines</h2>
+    <div id="lines"></div>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">How it's designed</h2>
+    <div class="how">
+      <div><h3>Wide, straight streets</h3><p>Monorails need gentle curves, so the beam follows London's broadest roads, like Marylebone Road and Euston Road.</p></div>
+      <div><h3>High enough for a double-decker</h3><p>A London bus is about 4.4 m tall and road bridges usually allow about 5.3 m, so the beam runs comfortably above that.</p></div>
+      <div><h3>Real building heights</h3><p>Buildings along the route come from OpenStreetMap, so you can see where the beam squeezes between them in the 3D view.</p></div>
+      <div><h3>Pylons on the pavement</h3><p>Every column needs somewhere to stand: central reservations and wide pavements, never the middle of a junction.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>A fan-made "what if". London Monorail is not connected to, or endorsed by, Transport for London.</p>
+    <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
+  </div>
+</footer>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="data/lines.js"></script>
+<script>
+(function () {
+  const D = window.LM;
+  if (!D.survey) document.getElementById('draft').hidden = false;
+
+  // ---- line cards ----
+  const linesEl = document.getElementById('lines');
+  D.lines.forEach(l => {
+    const card = document.createElement('article');
+    card.className = 'linecard';
+    card.style.setProperty('--c', l.color);
+    const km = lengthKm(l.route.length ? l.route : l.stations.map(s => s.ll));
+    card.innerHTML = `
+      <div class="linehead"><span class="chip">${l.short}</span><h3>${l.name}</h3>
+        <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name} · ${l.stations.length} stations · about ${km.toFixed(1)} km</span></div>
+      <p>${l.blurb}</p>
+      <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><button type="button" data-stn="${s.id}">${s.name}</button><span class="note">${s.note}</span></li>`).join('')}</ol>`;
+    linesEl.appendChild(card);
+  });
+
+  function lengthKm(pts) {
+    let m = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1], pts[i]], k = Math.cos(a[0] * Math.PI / 180);
+      m += Math.hypot((b[1] - a[1]) * k * 111320, (b[0] - a[0]) * 110540);
+    }
+    return m / 1000;
+  }
+
+  // ---- map ----
+  if (!window.L) return;
+  const map = L.map('map', { scrollWheelZoom: false, zoomSnap: 0.25 });
+  const TILES = [
+    ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }],
+    ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' }],
+  ];
+  (function add(i) { if (i >= TILES.length) return; const t = L.tileLayer(...TILES[i]); let ok = 0, bad = 0;
+    t.on('tileload', () => ok++).on('tileerror', () => bad++).addTo(map);
+    setTimeout(() => { if (!ok && bad) { map.removeLayer(t); add(i + 1); } }, 4000); })(0);
+
+  const all = [], markers = {};
+  D.lines.forEach(l => {
+    const path = l.route.length ? l.route : l.stations.map(s => s.ll);
+    L.polyline(path, { color: '#fff', weight: 11, opacity: 0.9 }).addTo(map);
+    L.polyline(path, { color: l.color, weight: 7, dashArray: l.route.length ? null : '1 12', lineCap: 'round' }).addTo(map);
+    l.stations.forEach((s, i) => {
+      const m = L.marker(s.ll, { icon: L.divIcon({ className: '', html: `<div class="stn-pin" style="--c:${l.color}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }), title: s.name, alt: s.name })
+        .bindTooltip(s.name, { permanent: true, direction: i % 2 ? 'bottom' : 'top', offset: [0, i % 2 ? 8 : -8], className: 'stn-label' })
+        .bindPopup(`<strong>${s.name}</strong><br>${s.note}`)
+        .addTo(map);
+      m.on('click', () => { const li = document.getElementById('stn-' + s.id); li.scrollIntoView({ behavior: 'smooth', block: 'center' }); li.querySelector('button').focus({ preventScroll: true }); });
+      markers[s.id] = m; all.push(s.ll);
+    });
+  });
+  map.fitBounds(all, { padding: [30, 30] });
+  // Station names crowd each other when zoomed out, so show them from zoom 15 (tap a dot to see one).
+  const quiet = () => document.getElementById('map').classList.toggle('quiet', map.getZoom() < 15);
+  map.on('zoomend', quiet); quiet();
+  document.getElementById('key').innerHTML = D.lines.map(l => `<span><i style="background:${l.color}"></i>${l.short}: ${l.name}</span>`).join('');
+
+  document.querySelectorAll('[data-stn]').forEach(b => b.addEventListener('click', () => {
+    const m = markers[b.dataset.stn]; if (!m) return;
+    document.getElementById('map-sec').scrollIntoView({ behavior: 'smooth' });
+    map.flyTo(m.getLatLng(), 16, { duration: 0.8 });
+  }));
+})();
+</script>
 </body>
 </html>
