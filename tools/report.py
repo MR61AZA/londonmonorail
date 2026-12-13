@@ -79,9 +79,11 @@ TEXT = {
  'l3': "A short line from Blackfriars to Old Street by way of St. Paul's and the Barbican, named for the "
        "high-level walkways now being built in the City. It is intended that Barbican station shall open "
        "directly on to the highwalks.",
- 'l4': "An eastern line from Tower Hill to the West India Docks, beside the London and Blackwall Railway, "
-       "which opened on a brick viaduct in 1840 and was at first worked by cable. The line would serve "
-       "Shadwell, Limehouse and the docks.",
+ 'l4': "A long-range proposal for the 1980s: an eastern line from Tower Hill to the West India Docks, beside "
+       "the London and Blackwall Railway of 1840. Larger ships already favour the new docks downstream, and the "
+       "Board foresees a day when the old docks close and the Isle of Dogs is rebuilt as a new commercial "
+       "quarter, with towers of offices to rival the City. Should that day come, this line will be ready to "
+       "serve it. Until then the route is to be reserved and not built.",
  'l6': "A royal line from Victoria, passing before Buckingham Palace by the Victoria Memorial and rising up "
        "Constitution Hill to Hyde Park Corner, then along Piccadilly to Charing Cross, above the Piccadilly tube of 1906. "
        "The Board is mindful of the Palace's views and proposes a royal waiting room at Buckingham Palace station.",
@@ -302,8 +304,8 @@ def plate(doc):
         p = c.beginPath(); p.moveTo(*P(path[0]))
         for q in path[1:]: p.lineTo(*P(q))
         c.drawPath(p, stroke=1, fill=0)
-        c.setStrokeColor(col); c.setLineWidth(4.2)
-        c.drawPath(p, stroke=1, fill=0)
+        c.setStrokeColor(col); c.setLineWidth(4.2); c.setDash(*([7, 5] if l['id'] == 'l4' else []))
+        c.drawPath(p, stroke=1, fill=0); c.setDash()
     c.restoreState()
     # stations
     done = set()
@@ -325,9 +327,7 @@ def plate(doc):
     # hand-written note on the withdrawn line
     l4 = next(l for l in LINES if l['id'] == 'l4')
     x, y = P(l4['stations'][3]['ll'])
-    c.setStrokeColor(Color(*RED, alpha=0.8)); c.setLineWidth(1.4)
-    c.line(x - 40, y - 26, x + 10, y + 26); c.line(x - 34, y + 22, x + 4, y - 22)
-    doc.type(x - 150, y - 40, 'Withdrawn 1985', size=9.5, ink=RED)
+    doc.type(x - 215, y - 52, 'Reserved for the 1980s', size=9.5, ink=INK)
     # caption and key
     doc.type(bx, by + bh + 18, 'PLATE 1.  THE PROPOSED NETWORK', bold=True)
     doc.type(bx + bw - 13 * 6.9, by + bh + 18, 'Not to scale')
@@ -507,10 +507,6 @@ def build(path, toc):
         d.sub(f"{l['short']}.  {l['name']}  ({name(st[0])} to {name(st[-1])})")
         top_y, top_page = d.y, d.page
         d.para(TEXT[l['id']])
-        if l['id'] == 'l4':
-            d.para("NOTE ADDED 1985. Proposal withdrawn. The London Docklands Development Corporation has "
-                   "adopted a light railway for this corridor, to use the old Blackwall viaduct. File closed.",
-                   numbered=False, ink=RED, indent=4)
         d.need(LEAD * (len(st) + 3))
         d.type(LEFT, d.y, 'No.  Station                    Notes', bold=True); d.underline(LEFT, d.y, 56); d.gap(1.3)
         for i, s in enumerate(st):
@@ -532,7 +528,7 @@ def build(path, toc):
         d.type(LEFT + 4 * 6.9, d.y, f"under 13 ft .............. {S['red']:>3} per cent", ink=RED if S['red'] else INK)
         d.gap(2.2)
         if l['id'] == 'l4' and d.page == stats_page:
-            d.stamp(W - 130, stats_y - 20, ['WITHDRAWN', '1985'], angle=-9, size=13)
+            d.stamp(W - 130, stats_y - 20, ['RESERVED', 'FOR THE 1980s'], angle=-9, size=11)
     d.para("Where the clearance falls below 13 ft the Board proposes either the setting back of frontages "
            "when the buildings concerned are next rebuilt, or local deviations of the beam into the "
            "carriageway.")
@@ -572,7 +568,8 @@ def build(path, toc):
         "That an elevated railway of the straddle-beam type be adopted for central London.",
         "That Line 1, The 1863 Line, be built first, from Paddington to Liverpool Street, with an "
         "extension by Aldgate to Tower Hill.",
-        "That Lines 2, 3, 4 and 5 follow in that order, and Lines 6 to 9 thereafter, as funds allow, the whole to be complete by 1990.",
+        "That Lines 2, 3 and 5 follow in that order, and Lines 6 to 9 thereafter, as funds allow, the whole to be complete by 1990.",
+        "That the route of Line 4 to the West India Docks be reserved for the 1980s, against the day the docks close and the Isle of Dogs is rebuilt.",
         "That the City Corporation be invited to join the stations of Line 3 to its high walks.",
         "That the Board be constituted a permanent body to build and work the railway."]:
         d.para(t)
