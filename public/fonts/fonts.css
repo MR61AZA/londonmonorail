@@ -1,5 +1,4 @@
-/* Unbounded and Space Mono, both under the SIL Open Font License 1.1 (see the OFL files here). Served from this site. */
-@font-face { font-family: "Unbounded"; font-style: normal; font-weight: 700; font-display: swap; src: url("unbounded-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Unbounded"; font-style: normal; font-weight: 800; font-display: swap; src: url("unbounded-latin-800-normal.woff2") format("woff2"); }
-@font-face { font-family: "Space Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("space-mono-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Space Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("space-mono-latin-700-normal.woff2") format("woff2"); }
+/* Ultra and Special Elite (Apache License 2.0) and IM Fell English SC (SIL Open Font License 1.1); see the licence files here. Served from this site. */
+@font-face { font-family: "Ultra"; font-style: normal; font-weight: 400; font-display: swap; src: url("ultra-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IM Fell English SC"; font-style: normal; font-weight: 400; font-display: swap; src: url("im-fell-english-sc-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Special Elite"; font-style: normal; font-weight: 400; font-display: swap; src: url("special-elite-latin-400-normal.woff2") format("woff2"); }
