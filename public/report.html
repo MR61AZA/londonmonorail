@@ -214,6 +214,13 @@
   @media (max-width: 600px) { .navbar { flex-wrap: nowrap; padding: 8px 14px; gap: 8px; } .navbar .est { display: none; } .navbar nav { order: 0; flex-basis: auto; flex-wrap: nowrap; gap: 12px; } .navbar nav a { font-size: 12px; white-space: nowrap; } .pow-mini { width: 46px; height: 46px; margin: -10px 0 -10px auto; } .pow-mini span { font-size: 12px; } }
   html { scroll-padding-top: 90px; }
   @keyframes powpop { from { transform: rotate(10deg) scale(.2); } to { transform: rotate(10deg) scale(1); } }
+  .pages { display: none; }
+  @media (max-width: 800px) {
+    .reader-frame { display: none; }
+    .pages { display: grid; gap: 14px; margin: 18px 0 28px; }
+    .pages img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); box-shadow: 0 2px 8px rgba(0,0,0,.15); background: #fff; }
+    .reader-bar .link-caps[target] { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -242,8 +249,28 @@
     <a class="link-caps" href="/report-1964.pdf?v=20261213" target="_blank" rel="noopener">Open in a new tab</a>
     <a class="link-caps" href="/">Back to the story</a>
   </div>
+  <div class="pages" aria-label="The report, page by page">
+      <img src="/report-pages/p-01.jpg" width="910" height="1287" alt="Report page 1" loading="eager">
+      <img src="/report-pages/p-02.jpg" width="910" height="1287" alt="Report page 2" loading="eager">
+      <img src="/report-pages/p-03.jpg" width="910" height="1287" alt="Report page 3" loading="lazy">
+      <img src="/report-pages/p-04.jpg" width="910" height="1287" alt="Report page 4" loading="lazy">
+      <img src="/report-pages/p-05.jpg" width="910" height="1287" alt="Report page 5" loading="lazy">
+      <img src="/report-pages/p-06.jpg" width="1287" height="910" alt="Report page 6" loading="lazy">
+      <img src="/report-pages/p-07.jpg" width="910" height="1287" alt="Report page 7" loading="lazy">
+      <img src="/report-pages/p-08.jpg" width="910" height="1287" alt="Report page 8" loading="lazy">
+      <img src="/report-pages/p-09.jpg" width="910" height="1287" alt="Report page 9" loading="lazy">
+      <img src="/report-pages/p-10.jpg" width="910" height="1287" alt="Report page 10" loading="lazy">
+      <img src="/report-pages/p-11.jpg" width="910" height="1287" alt="Report page 11" loading="lazy">
+      <img src="/report-pages/p-12.jpg" width="910" height="1287" alt="Report page 12" loading="lazy">
+      <img src="/report-pages/p-13.jpg" width="910" height="1287" alt="Report page 13" loading="lazy">
+      <img src="/report-pages/p-14.jpg" width="910" height="1287" alt="Report page 14" loading="lazy">
+      <img src="/report-pages/p-15.jpg" width="910" height="1287" alt="Report page 15" loading="lazy">
+      <img src="/report-pages/p-16.jpg" width="910" height="1287" alt="Report page 16" loading="lazy">
+      <img src="/report-pages/p-17.jpg" width="910" height="1287" alt="Report page 17" loading="lazy">
+      <img src="/report-pages/p-18.jpg" width="910" height="1287" alt="Report page 18" loading="lazy">
+  </div>
   <div class="reader-frame"><iframe src="/report-1964.pdf?v=20261213#view=FitH" title="London Monorail Board, Report No. 1, 1964"></iframe></div>
-  <p class="tip">On an iPhone, tap "Open in a new tab" to read every page, then come back with the back button.</p>
+  
 </main>
 
 <footer class="footbar">
