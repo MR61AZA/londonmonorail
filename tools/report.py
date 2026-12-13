@@ -12,6 +12,13 @@ LINES_JSON, HISTORY_JSON, FONT_DIR, OUT = sys.argv[1:5]
 pdfmetrics.registerFont(TTFont('Type', f'{FONT_DIR}/courier-prime-latin-400-normal.ttf'))
 pdfmetrics.registerFont(TTFont('TypeB', f'{FONT_DIR}/courier-prime-latin-700-normal.ttf'))
 pdfmetrics.registerFont(TTFont('Sans', f'{FONT_DIR}/archivo-latin-800-normal.ttf'))
+pdfmetrics.registerFont(TTFont('Cond', f'{FONT_DIR}/archivo-cond-800.ttf'))
+pdfmetrics.registerFont(TTFont('CondB', f'{FONT_DIR}/archivo-cond-700.ttf'))
+pdfmetrics.registerFont(TTFont('Body', f'{FONT_DIR}/archivo-400.ttf'))
+pdfmetrics.registerFont(TTFont('BodyB', f'{FONT_DIR}/archivo-600.ttf'))
+pdfmetrics.registerFont(TTFont('Mono', f'{FONT_DIR}/plex-mono-400.ttf'))
+pdfmetrics.registerFont(TTFont('MonoM', f'{FONT_DIR}/plex-mono-500.ttf'))
+ASSETS = sys.argv[5] if len(sys.argv) > 5 else '.'
 
 W, H = 595.28, 841.89
 PAPER = (0.98, 0.968, 0.933)
@@ -308,29 +315,85 @@ def plate(doc):
     c.circle(kx + 11, ky + 4, 4.6, stroke=1, fill=1)
     doc.type(kx + 28, ky, 'Interchange station', size=9.5)
 
+
+# ---------- cover ----------
+def draw_cover(d):
+    c = d.c
+    OUTER, SHEET, BAND, CARD = HexColor('#1b231e'), HexColor('#efe9dc'), HexColor('#e6dfcf'), HexColor('#f6f2e8')
+    INKC, SOFT, RULE, REDC = HexColor('#1f2427'), HexColor('#4f5559'), HexColor('#cbc2ae'), HexColor('#b0362a')
+    c.setFillColor(OUTER); c.rect(0, 0, W, H, stroke=0, fill=1)
+    m = 22; x0, x1, y0, y1 = m, W - m, m, H - m
+    c.setFillColor(SHEET); c.rect(x0, y0, x1 - x0, y1 - y0, stroke=0, fill=1)
+    L, R = x0 + 26, x1 - 26
+    def mono(x, y, t, size=7.8, col=SOFT, font='Mono', right=False, spacing=0.4):
+        c.setFillColor(col); c.setFont(font, size)
+        tw = pdfmetrics.stringWidth(t, font, size) + spacing * (len(t) - 1)
+        to = c.beginText(x - tw if right else x, y); to.setCharSpace(spacing); to.textLine(t); c.drawText(to)
+    def hline(y): c.setStrokeColor(RULE); c.setLineWidth(0.8); c.line(x0, y, x1, y)
+    # top bar
+    top = y1 - 18
+    c.setFillColor(INKC); c.setFont('Cond', 21)
+    c.drawString(L, top - 22, 'LONDON'); c.drawString(L, top - 41, 'MONORAIL')
+    c.saveState(); c.translate(L + 142, top - 31); c.rotate(-6)
+    c.drawImage(f'{ASSETS}/seal.png', -33, -33, 66, 66, mask='auto'); c.restoreState()
+    bw, bh = 150, 26; bx, by = R - bw, top - 38
+    c.setFillColor(INKC); c.roundRect(bx + 2, by - 2, bw, bh, 6, stroke=0, fill=1)
+    c.setFillColor(CARD); c.setStrokeColor(INKC); c.setLineWidth(1.6); c.roundRect(bx, by, bw, bh, 6, stroke=1, fill=1)
+    c.setFillColor(INKC); c.setFont('CondB', 11.5); c.drawCentredString(bx + bw / 2, by + 9, 'LONDONMONORAIL.CO.UK')
+    # band
+    band_top = top - 62
+    c.setFillColor(BAND); c.rect(x0, band_top - 24, x1 - x0, 24, stroke=0, fill=1); hline(band_top); hline(band_top - 24)
+    mono(L, band_top - 15.5, 'EST. 1964 \u00b7 LONDON MONORAIL BOARD')
+    mono(R, band_top - 15.5, 'REPORT No. 1', right=True, font='MonoM', col=INKC)
+    # headline block
+    y = band_top - 58
+    mono(L, y, 'LONDON MONORAIL BOARD \u2022 FEASIBILITY STUDY', size=8.5)
+    c.setFillColor(INKC); c.setFont('Cond', 50)
+    c.drawString(L, y - 50, 'PROPOSED MONORAIL'); c.drawString(L, y - 98, 'FOR CENTRAL LONDON.')
+    c.setFillColor(INKC); c.setFont('Body', 12)
+    for i, t in enumerate(['Proposals for an elevated railway above the main roads of London, joining',
+                           'the Barbican, the City and the West End, to be built between 1964 and 1990.']):
+        c.drawString(L, y - 126 - i * 17, t)
+    # red label, like the site's button
+    ly = y - 182
+    lw = pdfmetrics.stringWidth('PRESENTED TO THE MINISTER OF TRANSPORT', 'BodyB', 9.5) + 26
+    c.setFillColor(REDC); c.roundRect(L, ly, lw, 24, 3, stroke=0, fill=1)
+    c.setFillColor(HexColor('#ffffff')); c.setFont('BodyB', 9.5); c.drawString(L + 13, ly + 8.5, 'PRESENTED TO THE MINISTER OF TRANSPORT')
+    mono(L + lw + 16, ly + 8.5, 'MARCH 1964', size=9, col=INKC, font='MonoM')
+    # plate 042
+    iy1 = ly - 22; iy0 = y0 + 118
+    c.setFillColor(BAND); c.rect(x0, iy0 - 8, x1 - x0, iy1 - iy0 + 16, stroke=0, fill=1); hline(iy1 + 8); hline(iy0 - 8)
+    from reportlab.lib.utils import ImageReader
+    img = ImageReader(f'{ASSETS}/plate-042.jpg'); iw, ih = img.getSize()
+    bw, bh = x1 - x0 - 20, iy1 - iy0
+    sc = max(bw / iw, bh / ih); dw, dh = iw * sc, ih * sc
+    c.saveState(); p = c.beginPath(); p.rect(x0 + 10, iy0, bw, bh); c.clipPath(p, stroke=0)
+    c.drawImage(img, x0 + 10 + (bw - dw) / 2, iy0 + (bh - dh) / 2, dw, dh); c.restoreState()
+    c.setStrokeColor(RULE); c.setLineWidth(0.8); c.rect(x0 + 10, iy0, bw, bh)
+    cap = 'PLATE 042. ELEVATED ROUTE THROUGH THE BARBICAN ESTATE, 1964 REPORT'
+    cw = pdfmetrics.stringWidth(cap, 'Mono', 7.6) + 0.4 * len(cap) + 16
+    c.setFillColor(CARD); c.setStrokeColor(INKC); c.setLineWidth(0.8); c.rect(x0 + 20, iy0 + 10, cw, 17, stroke=1, fill=1)
+    mono(x0 + 28, iy0 + 15.5, cap, size=7.6, col=INKC)
+    d.stamp(R - 58, iy1 - 34, ['RECEIVED', '14 MAR 1964'], angle=8, size=9.5)
+    # three points
+    py = iy0 - 34
+    for i, (n, t) in enumerate([('01 /', 'FOUR ELEVATED LINES'), ('02 /', 'BARBICAN INTERCHANGE'), ('03 /', 'STREETS OVERHEAD')]):
+        px = L + i * (R - L) / 3
+        if i:
+            c.setStrokeColor(RULE); c.line(px - 12, py - 16, px - 12, py + 10)
+        mono(px, py, n, size=8); mono(px, py - 12, t, size=8)
+    # foot bar
+    c.setFillColor(BAND); c.rect(x0, y0, x1 - x0, 30, stroke=0, fill=1); hline(y0 + 30)
+    mono(L, y0 + 11.5, 'PRINTED FOR THE LONDON MONORAIL BOARD \u00b7 LONDON 1964', size=7.6)
+    mono(R, y0 + 11.5, 'PRICE 2s. 6d. NET', size=7.6, right=True, col=INKC, font='MonoM')
+
 # ---------- the report ----------
 def build(path, toc):
     d = Doc(path, toc)
     c = d.c
-    # cover
+    # cover, in the style of the website
     d.page = 1
-    d.paper((0.84, 0.894, 0.933))
-    c.setStrokeColor(NAVY); c.setLineWidth(2); c.rect(36, 36, W - 72, H - 72)
-    c.setLineWidth(0.6); c.rect(41, 41, W - 82, H - 82)
-    d.type(70, H - 96, 'LONDON MONORAIL BOARD', size=13, bold=True, spacing=11.5)
-    d.type(W - 70 - 13 * 7.5, H - 96, 'REPORT No. 1', size=12.5)
-    c.setLineWidth(1.2); c.line(70, H - 108, W - 70, H - 108)
-    c.setFillColor(NAVY); c.setFont('Sans', 40)
-    for i, t in enumerate(['AN ELEVATED', 'RAILWAY FOR', 'CENTRAL LONDON']):
-        c.drawString(70, H - 178 - i * 44, t)
-    d.type(70, H - 330, 'Proposals for the period 1964 to 1990', size=14)
-    d.type(70, H - 350, 'Presented to the Minister of Transport, March 1964', size=11)
-    cover_drawing(c, 70, 190, W - 140, 250)
-    c.setStrokeColor(NAVY); c.setLineWidth(1.2); c.line(70, 150, W - 70, 150)
-    d.type(70, 124, 'LONDON', size=12, bold=True, spacing=10)
-    d.type(70, 106, 'Printed for the London Monorail Board, 1964', size=10)
-    d.type(W - 70 - 16 * 6.9, 124, 'Price 2s. 6d. net', size=11.5)
-    d.stamp(W - 140, H - 400, ['RECEIVED', '14 MAR 1964', 'MIN. OF TRANSPORT'], angle=8, size=9.5)
+    draw_cover(d)
 
     # letter of transmittal
     d.new_page()
