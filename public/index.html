@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>London Monorail: a monorail over Zone 1</title>
-<meta name="description" content="The report London never published: a 1960s plan for an elevated monorail over Central London, from the 1863 Met to the Barbican.">
+<meta name="description" content="The railway above London's streets: the story of the London Monorail, from the Board's 1964 report to opening day at the Barbican in 1973 and the nine lines over the city. Fan fiction.">
 <meta name="theme-color" content="#d6e4ee">
 <meta property="og:title" content="London Monorail">
-<meta property="og:description" content="The report London never published: an elevated monorail for Central London, 1964 to 1990.">
+<meta property="og:description" content="The railway above London's streets, from the 1964 report to opening day at the Barbican in 1973.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://londonmonorail.co.uk/">
 <meta property="og:image" content="https://londonmonorail.co.uk/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A pale blue 1960s report cover for an elevated monorail, with a drawing of a monorail passing the Barbican towers">
+<meta property="og:image:alt" content="The London Monorail home page: The railway above London's streets, with a painting of a monorail passing the Barbican towers">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-title" content="LDN Monorail">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -176,6 +176,26 @@
   details.more[open] > summary::before { content: "\2212 "; }
   details.more[open] > summary { margin-bottom: 14px; }
   #lines { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); align-items: start; }
+  .chapter { padding: 56px 0 10px; border-top: 1px solid var(--rule); }
+  .chapter:first-child { border-top: 0; }
+  .chapter .year { font: 800 clamp(44px, 7vw, 84px)/.9 var(--sans); font-stretch: 64%; font-variation-settings: 'wdth' 64; color: var(--red); text-transform: uppercase; margin: 0 0 6px; }
+  .chapter h2 { margin-bottom: 20px; }
+  .chapter p { max-width: 40em; }
+  .cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 34px; align-items: start; }
+  .cols > figure, .cols > a { order: 0; }
+  .photo { margin: 0; }
+  .photo img, .report-thumb img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: var(--band); padding: 6px; }
+  .photo figcaption:not(.plate-label) { font-size: 15.5px; color: var(--soft); margin-top: 8px; }
+  .photo figcaption b { color: var(--red); }
+  .photo.wide { margin-bottom: 22px; }
+  .report-thumb { display: block; text-decoration: none; }
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .trio.links { margin-top: 26px; }
+  .trio.links a { display: block; text-decoration: none; border: 1px solid var(--ink); background: var(--card); padding: 16px 18px; box-shadow: 3px 3px 0 var(--ink); }
+  .trio.links b { display: block; font: 800 22px/1.05 var(--sans); font-stretch: 70%; font-variation-settings: 'wdth' 70; text-transform: uppercase; margin-bottom: 6px; }
+  .trio.links span { color: var(--soft); font-size: 15px; }
+  .trio.links a:hover b { color: var(--red); }
+  @media (max-width: 860px) { .cols, .trio { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -187,97 +207,104 @@
   <div class="navbar">
     <span class="est">Est. 1964 &middot; London Monorail Board</span>
     <nav aria-label="Main">
-      <a href="/#map-sec">The plan</a><a href="/#lines-h">Routes</a><a href="/news.html">News</a><a href="/gallery.html">Gallery</a><a href="/#archive">Archive</a><a href="/report-1964.pdf">Technical report</a><a href="/3d.html">3D model</a>
+      <a href="/#plan">The plan</a><a href="/#the-lines">The lines</a><a href="/gallery.html">Gallery</a><a href="/3d.html">3D</a><a href="/report-1964.pdf">Report</a>
     </nav>
-    <a class="btn-outline" href="report-1964.pdf">View report</a>
   </div>
   <div class="hero">
     <div class="hero-text">
-      <p class="eyebrow">London Monorail Board &bull; Feasibility study</p>
-      <h1>Proposed monorail for Central London.</h1>
-      <p class="intro">A plan for a high-speed overhead monorail through the streets of London, drawn up by the London Monorail Board in 1964, joining the Barbican, the City and the West End.</p>
-      <div class="cta">
-        <a class="btn-red" href="#map-sec">Explore the routes &rarr;</a>
-        <a class="link-caps" href="#plate-3d">View in 3D</a>
-        <a class="link-caps" href="report-1964.pdf">Technical specifications</a>
-      </div>
-      <ul class="points">
-        <li>01 /<br>Eight elevated lines</li>
-        <li>02 /<br>Barbican interchange</li>
-        <li>03 /<br>Past the Palace</li>
-      </ul>
+      <p class="eyebrow">From the archive of the London Monorail Board</p>
+      <h1>The railway above London's streets.</h1>
+      <p class="intro">In 1964 London was jammed solid. The London Monorail Board looked up. Nine years later the first train glided through the Barbican, and for half a century the beam has carried Londoners above the traffic. This is its story.</p>
+      <div class="cta"><a class="btn-red" href="#idea">Begin the story &darr;</a></div>
     </div>
     <figure class="hero-fig">
       <img src="brand/plate-042.jpg" width="1002" height="586" alt="A painting of a white and red monorail on a concrete viaduct passing the Barbican towers, with red buses and 1960s cars on the street below">
-      <figcaption class="plate-label">Plate 042. Elevated route through the Barbican estate, 1964 report</figcaption>
+      <figcaption class="plate-label">Plate 042. Beech Street, as drawn for the 1964 report</figcaption>
     </figure>
   </div>
-  <section class="archive" id="archive" aria-labelledby="arch-h">
-    <h2 id="arch-h">Surveys, archives<br>&amp; blueprints</h2>
-    <div class="tiles">
-      <a class="tile" href="#map-sec"><img src="brand/archive-01-map.jpg" alt="An old map of central London with the monorail lines in red" loading="lazy"><span class="num">01 / <b>Network schematic</b></span><span class="cap">Proposed Central London lines (1964)</span></a>
-      <a class="tile" href="/gallery.html"><img src="gallery/westminster-large.jpg" alt="An artist's impression of the monorail over Westminster Bridge, with the Houses of Parliament behind" loading="lazy"><span class="num">02 / <b>Artists' impressions</b></span><span class="cap">The monorail at Westminster, the Palace and the Tower</span></a>
-      <a class="tile" href="#tom-h"><img src="brand/archive-03-barbican.jpg" alt="A monorail train arriving at an elevated station among concrete Barbican blocks" loading="lazy"><span class="num">03 / <b>Barbican terminal hub</b></span><span class="cap">Elevated station and pedestrian deck</span></a>
-    </div>
-  </section>
 </header>
 
-<div class="draft" id="draft" hidden><div class="wrap"></div></div>
-
 <main class="wrap">
-  <section id="map-sec" aria-labelledby="map-h">
-    <p class="eyebrow">Section 1</p>
-    <h2 id="map-h">The proposed network</h2>
-    <p class="lede">Eight lines: a ring round the Circle, and four more across the West End, the City and the South Bank, one of them past the front of Buckingham Palace. A ninth, out to the Docklands, was withdrawn in 1985 in favour of the Docklands Light Railway, and is shown faded. Black rings are interchanges. Zoom in to see station names, or tap a station.</p>
-    <div class="plate"><div id="map" role="img" aria-label="Map of the London Monorail lines over central London"></div><div class="plate-cap"><span>Plate 1. The proposed network</span><span>Not to scale</span></div></div>
+
+  <section class="chapter" id="idea" aria-labelledby="idea-h">
+    <p class="year">1964</p>
+    <h2 id="idea-h">A city at a standstill</h2>
+    <div class="cols">
+      <div>
+        <p>By the early 1960s the buses of central London moved at little more than walking pace. New tube lines would take decades to dig and cost a fortune. So a new body, the London Monorail Board, proposed something quicker: trains on a single concrete beam, high above the main roads.</p>
+        <p>The Board took its idea from the Barbican, then rising from the bombsites of the City with walkways in the sky. If people could walk above the traffic, it argued, they could ride above it too. Each line would follow one of London's first underground railways, so the old routes would gain a new level.</p>
+        <p><a class="link-caps" href="/report-1964.pdf">Read the Board's Report No. 1, 1964 &rarr;</a></p>
+      </div>
+      <a class="report-thumb" href="/report-1964.pdf"><img src="brand/archive-03-barbican.jpg" alt="An elevated monorail station among the concrete Barbican blocks" loading="lazy"><span class="plate-label">Plate 017. A station on the highwalks</span></a>
+    </div>
+  </section>
+
+  <section class="chapter" id="plan" aria-labelledby="plan-h">
+    <p class="year">The plan</p>
+    <h2 id="plan-h">Nine lines over the city</h2>
+    <p class="lede">A ring round the Circle, and lines across the West End, the City and the South Bank, one of them past the front of Buckingham Palace. Tap a station to see where it is.</p>
+    <div class="plate" id="map-sec"><div id="map" role="img" aria-label="Map of the London Monorail lines over central London"></div><div class="plate-cap"><span>Plate 1. The network</span><span>Not to scale</span></div></div>
     <p class="map-key" id="key"></p>
+  </section>
+
+  <section class="chapter" id="the-lines" aria-labelledby="lines-h">
+    <p class="year">The lines</p>
+    <h2 id="lines-h">Each one built above an old railway</h2>
+    <div id="lines"></div>
+  </section>
+
+  <section class="chapter" id="opening" aria-labelledby="open-h">
+    <p class="year">1973</p>
+    <h2 id="open-h">Opening day</h2>
+    <div class="cols">
+      <figure class="photo"><img src="news/1973-grand-opening.jpg" alt="Crowds on the highwalks and pavements of Beech Street as the first monorail train passes under a Grand Opening banner" loading="lazy"><figcaption class="plate-label">Plate N.1. Beech Street, spring 1973</figcaption></figure>
+      <div>
+        <p>Crowds packed the highwalks, the balconies and both pavements of Beech Street as the first public train glided through the Barbican. A banner across the footbridge read "Barbican Monorail Grand Opening", and Union flags hung from every level.</p>
+        <p>The first stretch of Line 1 ran from Farringdon to Moorgate. The trains were white with a blue band, a livery that would last for twenty-seven years.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="years" aria-labelledby="years-h">
+    <p class="year">1977 to 2000</p>
+    <h2 id="years-h">A London institution</h2>
+    <div class="trio">
+      <figure class="photo"><img src="news/1977-silver-jubilee.jpg" alt="The Barbican hung with bunting for the Silver Jubilee, with a monorail train passing" loading="lazy"><figcaption><b>1977.</b> For the Silver Jubilee one train ran all summer in a special livery, under bunting strung from tower to tower.</figcaption></figure>
+      <figure class="photo"><img src="news/1985-everyday-service.jpg" alt="A weekday morning on Beech Street, with commuters below and a monorail train above" loading="lazy"><figcaption><b>1985.</b> Just part of the daily commute. In twelve years the beam was never once closed by a traffic jam below.</figcaption></figure>
+      <figure class="photo"><img src="news/2000-millennium.jpg" alt="A new deeper blue monorail train at the Barbican, with Millennium flags" loading="lazy"><figcaption><b>2000.</b> New trains in a deeper blue for the Millennium, the same year Line 8 crossed the river to the South Bank.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="chapter" id="imagined" aria-labelledby="imag-h">
+    <p class="year">What they imagined</p>
+    <h2 id="imag-h">London in 2026, as seen from 1964</h2>
+    <figure class="photo wide"><img src="gallery/london-2026.jpg" alt="A painting of Beech Street in 2026 as imagined in 1964: a silver monorail, glass tube walkways, cable cars, a flying double-decker bus and people in silver coats" loading="lazy"><figcaption class="plate-label">Plate E.1. Beech Street, 2026. From the Board's exhibition, 1964</figcaption></figure>
+    <div class="cols">
+      <p>For its exhibition at the Barbican, the Board asked an artist to paint Beech Street sixty years on: hoverbuses on cables, glass tube walkways, robot street sweepers and everyone in silver coats. The monorail came true. The flying buses did not.</p>
+      <p>One line never left the drawing board. Line 4, out to the West India Docks, was kept in reserve for the day the docks closed. When that day came in the 1980s, the Docklands Light Railway got there first. It is still shown on the map, faded.</p>
+    </div>
+    <p><a class="link-caps" href="/gallery.html">See all the artists' impressions &rarr;</a></p>
+  </section>
+
+  <section class="chapter" id="today" aria-labelledby="today-h">
+    <p class="year">Today</p>
+    <h2 id="today-h">Ride it yourself</h2>
     <div class="plate plate-3d" id="plate-3d">
       <div class="three-frame" id="three">
         <div class="three-bg"></div>
         <div class="three-cta">
-          <p class="eyebrow">Plate 2 &bull; The network in three dimensions</p>
           <h3>Fly along the beam in 3D</h3>
-          <p>Every line drawn over the real buildings of Central London, with the beam coloured by how close it passes to them. Drag to turn, scroll or pinch to zoom.</p>
+          <p>Every line drawn over the real buildings of central London. Drag to turn, scroll or pinch to zoom.</p>
           <button type="button" class="btn-red" id="load3d">Open the 3D model &rarr;</button>
           <a class="link-caps" href="3d.html">Full screen</a>
         </div>
       </div>
       <div class="plate-cap"><span>Plate 2. The network in three dimensions</span><span>Needs a recent browser</span></div>
     </div>
-  </section>
-
-  <section aria-labelledby="lines-h">
-    <p class="eyebrow">Section 2</p>
-    <h2 id="lines-h">Schedule of routes</h2>
-    <div id="lines"></div>
-  </section>
-
-  <section aria-labelledby="tom-h">
-    <div class="tomorrow">
-      <div class="stamp" aria-hidden="true">For<br>discussion</div>
-      <div>
-        <p class="eyebrow">Section 3 &middot; The city of tomorrow</p>
-        <h2 id="tom-h">Why the Barbican?</h2>
-        <p>After the war, planners imagined a City of London with a second street level in the sky. The <strong>pedway scheme</strong>, first sketched in 1947, asked new buildings to join up with raised walkways from the mid-1960s, so people could walk above the traffic.</p>
-        <p>Most of it was never built, and the idea faded out in the 1980s. The one place it really came true is the <strong>Barbican</strong>, by Chamberlin, Powell and Bon, where the highwalks still link the towers, terraces and lake.</p>
-        <p>The Board proposes that the monorail pick up where the pedway left off. <strong>Line 3, The Highwalk Line</strong>, is named after them, and meets Line 1 at Barbican.</p>
-      </div>
-      <ul class="facts">
-        <li><b>1947</b><span>Pedway first planned</span></li>
-        <li><b>123 m</b><span>Each Barbican tower</span></li>
-        <li><b>1973 to 76</b><span>Towers completed</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section aria-labelledby="how-h">
-    <p class="eyebrow">Section 4</p>
-    <h2 id="how-h">Engineering principles</h2>
-    <div class="how">
-      <div><h3>Wide, straight streets</h3><p>Monorails need gentle curves, so the beam keeps to London's main roads: Marylebone Road, Euston Road, King's Cross Road and Farringdon Road.</p></div>
-      <div><h3>High enough for a double-decker</h3><p>A London bus is about 4.4 m tall and road bridges usually allow about 5.3 m, so the beam runs comfortably above that.</p></div>
-      <div><h3>Real building heights</h3><p>Over 1,200 buildings along the route come from OpenStreetMap, with heights from their tagged height or floor count, or a typical London height where neither is known.</p></div>
-      <div><h3>Pylons on the pavement</h3><p>Every column needs somewhere to stand: central reservations and wide pavements, never the middle of a junction.</p></div>
+    <div class="trio links">
+      <a href="/report-1964.pdf"><b>The 1964 report</b><span>Where it all began, typed and stamped.</span></a>
+      <a href="/gallery.html"><b>The gallery</b><span>The Palace, Westminster, the Tower and Tower Bridge.</span></a>
+      <a href="/ages/1979.html"><b>Our website through the ages</b><span>From Prestel in 1979 to 2004.</span></a>
     </div>
   </section>
 </main>
@@ -302,6 +329,8 @@ document.getElementById('load3d').addEventListener('click', () => {
 <script>
 (function () {
   const D = window.LM;
+  // The year each line opened, in the story the site tells.
+  const OPENED = { l1: '1973', l2: '1981', l3: '1977', l5: '1984', l6: '1990', l7: '1994', l8: '2000', l9: '2003' };
   const drafts = D.lines.filter(l => !l.survey);
   if (drafts.length) { const el = document.getElementById('draft'); el.hidden = false;
     el.querySelector('.wrap').innerHTML = `🚧 <strong>Draft:</strong> ${drafts.map(l => l.short).join(' and ')} ${drafts.length > 1 ? 'are' : 'is'} drawn station to station for now. The street-by-street route and building heights are being surveyed.`; }
@@ -318,8 +347,8 @@ document.getElementById('load3d').addEventListener('click', () => {
     const km = lengthKm(l.route.length ? l.route : l.stations.map(s => s.ll));
     const st = l.stats ? `<div class="gauges">${gauge(l.stats.clear, l.color, '10 m or more to spare')}${gauge(l.stats.amber, '#f2a516', 'within 10 m of buildings')}${gauge(l.stats.red, '#d7263d', 'within 4 m or through buildings')}</div>` : '';
     card.innerHTML = `
-      <div class="linehead"><span class="chip">${W ? 'Withdrawn ' + W.year : 'Proposed route'} &middot; ${l.short}</span><h3>${l.name}</h3>${W ? `<div class="stamp" aria-hidden="true">Withdrawn<br>${W.year}</div>` : ''}
-        <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name} · ${l.stations.length} stations · about ${km.toFixed(1)} km${l.survey ? '' : ' · draft'}</span></div>
+      <div class="linehead"><span class="chip">${l.short} &middot; ${W ? 'Never built' : 'Opened ' + OPENED[l.id]}</span><h3>${l.name}</h3>${W ? `<div class="stamp" aria-hidden="true">Never<br>built</div>` : ''}
+        <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name}</span></div>
       ${W ? `<p class="withdrawn-note">${W.note}</p>` : ''}<p>${l.blurb}</p>
       <details class="more"><summary>${l.stations.length} stations${W ? '' : ', clearance'} and history</summary>${W ? '' : st}${historyBox(l.id)}
       <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><button type="button" data-stn="${s.id}">${s.name}</button>${lineCount[s.name] > 1 ? ' <span class="x">Interchange</span>' : ''}<span class="note">${s.note}</span></li>`).join('')}</ol></details>`;
@@ -374,7 +403,7 @@ document.getElementById('load3d').addEventListener('click', () => {
       const xchg = lineCount[s.name] > 1;
       const m = L.marker(s.ll, { icon: L.divIcon({ className: '', html: `<div class="stn-pin${xchg ? ' xchg' : ''}${l.abandoned ? ' ghost' : ''}" style="--c:${l.color}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }), title: s.name, alt: s.name, zIndexOffset: xchg ? 500 : 0 })
         .bindTooltip(s.name, { permanent: true, direction: i % 2 ? 'bottom' : 'top', offset: [0, i % 2 ? 8 : -8], className: 'stn-label' })
-        .bindPopup(`<strong>${s.name}</strong>${l.abandoned ? ' (withdrawn ' + l.abandoned.year + ')' : ''}<br>${s.note}`)
+        .bindPopup(`<strong>${s.name}</strong>${l.abandoned ? ' (never built)' : ''}<br>${s.note}`)
         .addTo(map);
       m.on('click', () => { const li = document.getElementById('stn-' + s.id); li.closest('details').open = true; li.scrollIntoView({ behavior: 'smooth', block: 'center' }); li.querySelector('button').focus({ preventScroll: true }); });
       markers[s.id] = m; all.push(s.ll);
@@ -384,7 +413,7 @@ document.getElementById('load3d').addEventListener('click', () => {
   // Station names crowd each other when zoomed out, so show them from zoom 15 (tap a dot to see one).
   const quiet = () => document.getElementById('map').classList.toggle('quiet', map.getZoom() < 15);
   map.on('zoomend', quiet); quiet();
-  document.getElementById('key').innerHTML = D.lines.map(l => `<span><i style="background:${l.color}${l.abandoned ? ';opacity:.45' : ''}"></i>${l.short}: ${l.name}${l.abandoned ? ' (withdrawn ' + l.abandoned.year + ')' : ''}</span>`).join('') +
+  document.getElementById('key').innerHTML = D.lines.map(l => `<span><i style="background:${l.color}${l.abandoned ? ';opacity:.45' : ''}"></i>${l.short}: ${l.name}${l.abandoned ? ' (never built)' : ''}</span>`).join('') +
     '<span><i style="background:repeating-linear-gradient(90deg,#6b7280 0 3px,transparent 3px 8px)"></i>The 1863 Met, underground</span>';
 
   document.querySelectorAll('[data-stn]').forEach(b => b.addEventListener('click', () => {
