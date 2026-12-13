@@ -91,9 +91,11 @@
 
   const D = { ...window.LM, lines: window.LM.lines.filter(l => !l.abandoned) }; // Withdrawn lines were never built, so the 3D view leaves them out.
   // Kept to roughly Zones 1 and 2, so there is less to load and nowhere to get lost.
-  const map = L.map('map', { pitch: 60, bearing: 70, touchPitch: true, touchRotate: true, zoomSnap: 0.25, minZoom: 13 });
+  const map = L.map('map', { pitch: 60, bearing: 70, touchPitch: true, touchRotate: true, zoomSnap: 0.25 });
   // Soft fence: only the centre is kept inside Zones 1 and 2, and only once a drag has finished, so fingers are never fought mid-swipe.
   const FENCE = L.latLngBounds([[51.47, -0.22], [51.55, 0.0]]);
+  // A minZoom option stops the 3D engine drawing, so the zoom-out limit is applied after the move instead.
+  map.on('zoomend', () => { if (map.getZoom() < 13) map.setZoom(13); });
   map.on('moveend', () => {
     const c = map.getCenter();
     if (FENCE.contains(c)) return;
