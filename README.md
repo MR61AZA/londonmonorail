@@ -8,6 +8,7 @@ Live at https://londonmonorail.co.uk
 
 - `public/index.html`: the map and the lines
 - `public/3d.html`: the 3D view (WebGPU, via leaflet-city-mapper)
+- `public/news.html`: News from the line, archive photographs 1973 to 2000 (pictures in `public/news/`, painted with Google Gemini)
 - `public/data/lines.js`: stations, routes and, once surveyed, building heights
 - `public/data/history.js`: the "From the Underground's history" boxes on each line card (written by hand)
 - `public/report-1964.pdf`: the printable Report No. 1, typewritten. Rebuild with `tools/report.py` (needs reportlab and the site fonts as TTF)
