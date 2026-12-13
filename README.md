@@ -20,7 +20,7 @@ Live at https://londonmonorail.co.uk
 The site is styled as the report London never published: "Report No. 1" of the London Monorail Board (a made-up body), setting out proposals for 1964 to 1990, in the spirit of the Barbican highwalks and the City's pedway scheme.
 
 - **Look:** a pale blue government report cover, numbered sections, Plate 1 for the map, a clearance table on each route, typewritten appendix notes from the Underground's history, and red "received" stamps.
-- **Logo and seal:** `public/brand/logo.svg` (a tower and the monorail on its viaduct, in one ink) and `public/brand/seal.svg` (the Board's engraved seal, motto Supra Vias). Both drawn by `tools/brand.py`. Original artwork, nothing like the TfL roundel or any real crest.
+- **Logo:** `public/brand/logo.svg`, a round badge of the Barbican towers and terraces at night with a cream train on a red beam, beside LONDON MONORAIL in spaced Futura-style capitals (Jost). The old seal (`seal.svg`, drawn by `tools/brand.py`) is no longer used. Original artwork, nothing like the TfL roundel.
 - **Hero:** `public/brand/scene.svg`, a two-colour drawing of the Barbican towers and terraces with the monorail gliding past (it stays still for people who turn off motion).
 - **Type:** Archivo (variable, condensed for headings) for text, IBM Plex Mono for labels, Courier Prime for typewritten notes. All under the SIL Open Font Licence and served from `public/fonts/`.
 - **Pictures:** `public/brand/plate-042.jpg` and `archive-0*.jpg`, painted with Google Gemini from a mock-up the site now follows.

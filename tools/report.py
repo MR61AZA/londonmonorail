@@ -17,6 +17,8 @@ pdfmetrics.registerFont(TTFont('CondB', f'{FONT_DIR}/archivo-cond-700.ttf'))
 pdfmetrics.registerFont(TTFont('Body', f'{FONT_DIR}/archivo-400.ttf'))
 pdfmetrics.registerFont(TTFont('BodyB', f'{FONT_DIR}/archivo-600.ttf'))
 pdfmetrics.registerFont(TTFont('Mono', f'{FONT_DIR}/plex-mono-400.ttf'))
+pdfmetrics.registerFont(TTFont('Jost', f'{FONT_DIR}/jost-500.ttf'))
+pdfmetrics.registerFont(TTFont('JostB', f'{FONT_DIR}/jost-700.ttf'))
 pdfmetrics.registerFont(TTFont('MonoM', f'{FONT_DIR}/plex-mono-500.ttf'))
 ASSETS = sys.argv[5] if len(sys.argv) > 5 else '.'
 
@@ -356,9 +358,9 @@ def draw_cover(d):
     def hline(y): c.setStrokeColor(RULE); c.setLineWidth(0.8); c.line(x0, y, x1, y)
     # top bar
     top = y1 - 18
-    c.drawImage(f'{ASSETS}/logo.png', L, top - 44, 56, 36, mask='auto')
-    c.setFillColor(INKC); c.setFont('Cond', 21)
-    c.drawString(L + 64, top - 22, 'LONDON'); c.drawString(L + 64, top - 41, 'MONORAIL')
+    c.drawImage(f'{ASSETS}/logo.png', L, top - 46, 44, 44, mask='auto')
+    t = c.beginText(L + 54, top - 21); t.setFont('JostB', 16); t.setCharSpace(3.2); t.setFillColor(HexColor('#162447')); t.textLine('LONDON'); c.drawText(t)
+    t = c.beginText(L + 54, top - 39); t.setFont('Jost', 13.4); t.setCharSpace(3.4); t.setFillColor(HexColor('#c8372d')); t.textLine('MONORAIL'); c.drawText(t)
     bw, bh = 150, 26; bx, by = R - bw, top - 38
     c.setFillColor(INKC); c.roundRect(bx + 2, by - 2, bw, bh, 6, stroke=0, fill=1)
     c.setFillColor(CARD); c.setStrokeColor(INKC); c.setLineWidth(1.6); c.roundRect(bx, by, bw, bh, 6, stroke=1, fill=1)
