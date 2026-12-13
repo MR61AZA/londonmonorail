@@ -111,7 +111,7 @@
   <section aria-labelledby="how-h">
     <h2 id="how-h">How it's designed</h2>
     <div class="how">
-      <div><h3>Wide, straight streets</h3><p>Monorails need gentle curves, so the beam follows London's broadest roads, like Marylebone Road and Euston Road.</p></div>
+      <div><h3>Wide, straight streets</h3><p>Monorails need gentle curves, so the beam keeps to London's main roads: Marylebone Road, Euston Road, King's Cross Road and Farringdon Road.</p></div>
       <div><h3>High enough for a double-decker</h3><p>A London bus is about 4.4 m tall and road bridges usually allow about 5.3 m, so the beam runs comfortably above that.</p></div>
       <div><h3>Real building heights</h3><p>Over 1,200 buildings along the route come from OpenStreetMap, with heights from their tagged height or floor count, or a typical London height where neither is known.</p></div>
       <div><h3>Pylons on the pavement</h3><p>Every column needs somewhere to stand: central reservations and wide pavements, never the middle of a junction.</p></div>
@@ -173,6 +173,7 @@
   D.lines.forEach(l => {
     const path = l.route.length ? l.route : l.stations.map(s => s.ll);
     L.polyline(path, { color: '#fff', weight: 11, opacity: 0.9 }).addTo(map);
+    if (l.met) L.polyline(l.met, { color: '#6b7280', weight: 3, dashArray: '2 7', opacity: 0.9, interactive: false }).addTo(map);
     if (l.clearance && l.clearance.length) {
       // Colour the beam by clearance to the nearest building: line colour, amber within 10 m, red within 4 m.
       const col = c => c < 4 ? '#d7263d' : c < 10 ? '#f2a516' : l.color;
@@ -197,6 +198,7 @@
   const quiet = () => document.getElementById('map').classList.toggle('quiet', map.getZoom() < 15);
   map.on('zoomend', quiet); quiet();
   document.getElementById('key').innerHTML = D.lines.map(l => `<span><i style="background:${l.color}"></i>${l.short}: ${l.name}</span>`).join('') +
+    '<span><i style="background:repeating-linear-gradient(90deg,#6b7280 0 3px,transparent 3px 8px)"></i>The 1863 Met, underground</span>'+
     '<span><i style="background:#f2a516"></i>Within 10 m of buildings</span><span><i style="background:#d7263d"></i>Within 4 m or through buildings</span>';
 
   document.querySelectorAll('[data-stn]').forEach(b => b.addEventListener('click', () => {
