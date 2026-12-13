@@ -228,7 +228,7 @@
   <section id="map-sec" aria-labelledby="map-h">
     <p class="eyebrow">Section 1</p>
     <h2 id="map-h">The proposed network</h2>
-    <p class="lede">Eight lines: a ring round the Circle, and four more across the West End, the City and the South Bank, one of them past the front of Buckingham Palace. A ninth, out to the Docklands, was withdrawn in 1985 in favour of the Docklands Light Railway, and is shown faded. Black rings are interchanges. The beam is coloured by how close it passes to buildings. Zoom in to see station names, or tap a station.</p>
+    <p class="lede">Eight lines: a ring round the Circle, and four more across the West End, the City and the South Bank, one of them past the front of Buckingham Palace. A ninth, out to the Docklands, was withdrawn in 1985 in favour of the Docklands Light Railway, and is shown faded. Black rings are interchanges. Zoom in to see station names, or tap a station.</p>
     <div class="plate"><div id="map" role="img" aria-label="Map of the London Monorail lines over central London"></div><div class="plate-cap"><span>Plate 1. The proposed network</span><span>Not to scale</span></div></div>
     <p class="map-key" id="key"></p>
     <div class="plate plate-3d" id="plate-3d">
@@ -367,13 +367,6 @@ document.getElementById('load3d').addEventListener('click', () => {
     if (l.met) L.polyline(l.met, { color: '#6b7280', weight: 3, dashArray: '2 7', opacity: 0.9, interactive: false }).addTo(map);
     if (l.abandoned) {
       L.polyline(path, { color: l.color, weight: 5, opacity: 0.45, dashArray: '10 10' }).addTo(map);
-    } else if (l.clearance && l.clearance.length) {
-      // Colour the beam by clearance to the nearest building: line colour, amber within 10 m, red within 4 m.
-      const col = c => c < 4 ? '#d7263d' : c < 10 ? '#f2a516' : l.color;
-      let run = [l.clearance[0]], cur = col(l.clearance[0][2]);
-      const flush = () => { if (run.length > 1) L.polyline(run.map(p => [p[0], p[1]]), { color: cur, weight: 7, lineCap: 'round' }).addTo(map); };
-      for (let i = 1; i < l.clearance.length; i++) { const p = l.clearance[i], c = col(p[2]); run.push(p); if (c !== cur) { flush(); run = [p]; cur = c; } }
-      flush();
     } else {
       L.polyline(path, { color: l.color, weight: 7, dashArray: l.route.length ? null : '1 12', lineCap: 'round' }).addTo(map);
     }
@@ -392,8 +385,7 @@ document.getElementById('load3d').addEventListener('click', () => {
   const quiet = () => document.getElementById('map').classList.toggle('quiet', map.getZoom() < 15);
   map.on('zoomend', quiet); quiet();
   document.getElementById('key').innerHTML = D.lines.map(l => `<span><i style="background:${l.color}${l.abandoned ? ';opacity:.45' : ''}"></i>${l.short}: ${l.name}${l.abandoned ? ' (withdrawn ' + l.abandoned.year + ')' : ''}</span>`).join('') +
-    '<span><i style="background:repeating-linear-gradient(90deg,#6b7280 0 3px,transparent 3px 8px)"></i>The 1863 Met, underground</span>'+
-    '<span><i style="background:#f2a516"></i>Within 10 m of buildings</span><span><i style="background:#d7263d"></i>Within 4 m or through buildings</span>';
+    '<span><i style="background:repeating-linear-gradient(90deg,#6b7280 0 3px,transparent 3px 8px)"></i>The 1863 Met, underground</span>';
 
   document.querySelectorAll('[data-stn]').forEach(b => b.addEventListener('click', () => {
     const m = markers[b.dataset.stn]; if (!m) return;
