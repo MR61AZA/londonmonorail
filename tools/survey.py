@@ -36,7 +36,7 @@ SERVERS = [
     'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
 ]
-ROAD_WEIGHT = {'trunk': 1.0, 'primary': 1.0, 'secondary': 1.25, 'tertiary': 1.8}
+ROAD_WEIGHT = {'trunk': 1.0, 'primary': 1.0, 'secondary': 1.25, 'tertiary': 1.8, 'unclassified': 2.5, 'residential': 3.0}
 
 LAT0 = 51.52
 K = math.cos(math.radians(LAT0))
@@ -110,7 +110,7 @@ def survey_stations(line, surveyed_xchg):
 
 
 def road_graph(points):
-    els = overpass(f'[out:json][timeout:180];way["highway"~"^(trunk|primary|secondary|tertiary)(_link)?$"]({bbox(points, 0.01)});out tags geom;')
+    els = overpass(f'[out:json][timeout:180];way["highway"~"^(trunk|primary|secondary|tertiary|unclassified|residential)(_link)?$"]({bbox(points, 0.01)});out tags geom;')
     nodes, adj = {}, {}
     for w in els:
         g = w.get('geometry')
@@ -303,10 +303,18 @@ def main(ids):
             if not s.get('_shared'):
                 print(f"  {s['name']}: street point {dm(s['ll'], k):.0f} m away", flush=True)
                 s['ll'] = [round(k[0], 6), round(k[1], 6)]
+        # Optional 'via' points per leg force the beam along a chosen street,
+        # e.g. {"blf3>stp": [[51.5139, -0.1018]]} sends Line 3 up Ludgate Hill.
+        via = line.get('via', {})
         route = []
-        for a, b in zip(snaps, snaps[1:]):
-            leg = dijkstra(adj, a, b)
-            route += leg if not route else leg[1:]
+        for i, (a, b) in enumerate(zip(snaps, snaps[1:])):
+            key = line['stations'][i]['id'] + '>' + line['stations'][i + 1]['id']
+            stops = [a] + [snap(nodes, v) for v in via.get(key, [])] + [b]
+            if len(stops) > 2:
+                print(f'  {key}: via {len(stops) - 2} point(s)', flush=True)
+            for x, y in zip(stops, stops[1:]):
+                leg = dijkstra(adj, x, y)
+                route += leg if not route else leg[1:]
         if line['stations'][0].get('_shared'):
             route.insert(0, tuple(line['stations'][0]['ll']))
         if line['stations'][-1].get('_shared'):

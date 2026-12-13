@@ -11749,7 +11749,7 @@
    "name": "The Highwalk Line",
    "short": "Line 3",
    "color": "#6a3fb5",
-   "blurb": "From the river to the Barbican, named after the Barbican's raised walkways. It climbs from Blackfriars past St Paul's and up Aldersgate Street, meeting Line 2 at Blackfriars and Line 1 at Barbican, and runs on to Old Street.",
+   "blurb": "From the river to the Barbican, named after the Barbican's raised walkways. It climbs from Blackfriars up Ludgate Hill to St Paul's, with the cathedral's west front dead ahead, then up Aldersgate Street, meeting Line 2 at Blackfriars and Line 1 at Barbican, and runs on to Old Street.",
    "stations": [
     {
      "id": "blf3",
@@ -15008,6 +15008,14 @@
     "clear": 49,
     "amber": 49,
     "red": 2
+   },
+   "via": {
+    "blf3>stp": [
+     [
+      51.5139,
+      -0.1018
+     ]
+    ]
    }
   }
  ]
