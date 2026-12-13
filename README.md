@@ -12,10 +12,12 @@ Live at https://londonmonorail.neocities.org
 
 ## Brand
 
-- **Mark:** a yellow monorail on its beam and pylon over a London skyline (`public/brand/mark.svg`). Original artwork, deliberately nothing like the TfL roundel.
-- **Wordmark:** "London **Monorail**" in Fraunces ExtraBold, with Monorail in signal yellow on navy, or underlined in yellow on light backgrounds.
-- **Colours:** navy `#0f1b3d`, signal yellow `#ffd23f`, paper `#f6f4ef`. Lines have their own colours.
-- **Type:** Fraunces for headings (SIL Open Font Licence, served from `public/fonts/`), the system font for body text.
+Retro space age, rooted in the Barbican: the 1960s "city of tomorrow" where the City of London's raised walkways actually got built.
+
+- **Mark:** a cream 1960s-style monorail on its beam, passing a Barbican tower against a striped sunset (`public/brand/mark.svg`, with `mark-small.svg` for tiny sizes). Original artwork, nothing like the TfL roundel.
+- **Hero:** `public/brand/scene.svg`, the three Barbican towers and the arched terrace blocks at dusk, with the highwalk, the lake and a monorail gliding past (it stays still for people who turn off motion).
+- **Type:** Unbounded for headings, Space Mono for labels, the system font for body text. Both fonts are under the SIL Open Font Licence and served from `public/fonts/`.
+- **Colours:** night `#141a33`, dusk `#2b2460`, sunset orange `#ff6b35`, mustard `#ffc43d`, cream `#f4efe4`, concrete `#b8b0a2`. Lines keep their own colours.
 - **Icons:** `apple-touch-icon.png` for the iPhone home screen, `favicon.ico` and `favicon-32.png` for browsers, `og-image.png` for link previews.
 - **Contact:** allaboard@londonmonorail.co.uk
 
