@@ -32,4 +32,11 @@ The site is styled as the report London never published: "Report No. 1" of the L
 
 Hosted on Cloudflare Pages, connected to this repo: every push to `main` publishes `public/` (no build step). The old londonmonorail.neocities.org address forwards visitors to the new domain.
 
+## Credits
+
+- 3D view built with [leaflet-city-mapper](https://github.com/Raruto/leaflet-city-mapper) by Raruto, GPL-3.0. A copy is kept in `public/vendor/city-mapper/` with its licence.
+- Maps drawn with [Leaflet](https://leafletjs.com) by Vladimir Agafonkin and contributors, BSD-2-Clause. A copy is kept in `public/vendor/leaflet/` with its licence.
+- Map data and building heights © OpenStreetMap contributors (ODbL).
+- Fonts: Archivo, IBM Plex Mono, Courier Prime, Jost, EB Garamond and VT323, all under the SIL Open Font Licence (licence texts in `public/fonts/`).
+
 Not connected to, or endorsed by, Transport for London. Map data © OpenStreetMap contributors (ODbL). Code under GPL-3.0.
