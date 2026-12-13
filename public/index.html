@@ -168,6 +168,47 @@
   .three-cta p { margin: 0 0 16px; font-size: 16px; }
   .three-cta .btn-red { border: 0; cursor: pointer; margin-right: 18px; }
   .three-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .btn-plan { background: var(--red); color: #fff; border-color: var(--red); }
+  .travel { padding-top: 30px; }
+  .status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; border: 1px solid var(--rule); background: var(--card); padding: 10px 16px; margin-bottom: 26px; }
+  .status-h { font: 800 16px var(--sans); font-stretch: 75%; font-variation-settings: 'wdth' 75; text-transform: uppercase; }
+  .status ul { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  .status li i { display: inline-block; width: 14px; height: 6px; margin-right: 6px; vertical-align: middle; }
+  .status .good { color: #1d7a3e; font-weight: 700; }
+  .status .closed { color: var(--soft); font-weight: 700; }
+  .travel-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 26px; }
+  .planner { border: 1px solid var(--ink); background: var(--card); padding: 22px 24px; box-shadow: 4px 4px 0 var(--ink); }
+  .planner h2 { margin-bottom: 14px; }
+  #planner { display: grid; grid-template-columns: 1fr 1fr 150px; gap: 12px; align-items: end; }
+  #planner label { display: grid; gap: 4px; font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--soft); }
+  #planner select, #planner input { font: 16px var(--sans); padding: 9px 10px; border: 1px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); min-width: 0; }
+  #planner button { grid-column: 1 / -1; justify-self: start; border: 0; cursor: pointer; }
+  @media (max-width: 700px) { #planner { grid-template-columns: 1fr; } }
+  #result { margin-top: 18px; }
+  #result .sum { font: 800 22px var(--sans); font-stretch: 75%; font-variation-settings: 'wdth' 75; text-transform: uppercase; margin: 0 0 10px; }
+  #result ol { list-style: none; margin: 0; padding: 0; border-left: 3px solid var(--rule); }
+  #result li { position: relative; padding: 4px 0 12px 18px; }
+  #result li::before { content: ""; position: absolute; left: -8px; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 3px solid var(--c, var(--ink)); }
+  #result li b { font-weight: 700; } #result .t { font: 13px var(--mono); color: var(--soft); margin-right: 8px; }
+  .side-cards { display: grid; gap: 16px; align-content: start; }
+  .card { border: 1px solid var(--rule); background: var(--card); padding: 14px 16px; }
+  .card h3 { margin: 0 0 4px; font-size: 18px; font-stretch: 75%; font-variation-settings: 'wdth' 75; text-transform: uppercase; }
+  .card p { margin: 0; font-size: 15px; color: var(--soft); }
+  .visitor { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: start; }
+  .visitor img { width: 110px; height: 90px; object-fit: cover; border: 1px solid var(--rule); }
+  .ticket { background: #f3e7c9; border: 2px solid #b9893f; border-radius: 6px; padding: 10px 14px; transform: rotate(-1.5deg); margin: 6px 8px 4px; font-family: var(--mono); color: #6b3d16; box-shadow: 0 3px 8px rgba(0,0,0,.15); position: relative; }
+  .ticket::before, .ticket::after { content: ""; position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--paper); border: 2px solid #b9893f; }
+  .ticket::before { left: -9px; } .ticket::after { right: -9px; }
+  .ticket div { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .t-mid { margin: 8px 0; border-top: 1px dashed #b9893f; border-bottom: 1px dashed #b9893f; padding: 8px 0; align-items: baseline; }
+  .t-mid b { font: 800 28px var(--sans); font-stretch: 70%; font-variation-settings: 'wdth' 70; color: var(--red); text-transform: uppercase; letter-spacing: 0; }
+  .t-bot span:first-child { font: 700 18px var(--mono); color: var(--ink); text-transform: none; letter-spacing: 0; }
+  .announce { margin-top: 26px; }
+  .announce h3 { margin: 0 0 8px; font-size: 20px; font-stretch: 75%; font-variation-settings: 'wdth' 75; text-transform: uppercase; }
+  .announce ul { list-style: none; margin: 0; padding: 0; }
+  .announce li { border-bottom: 1px solid var(--rule); padding: 9px 0; font-weight: 600; }
+  .announce a { text-decoration: none; } .announce a:hover { text-decoration: underline; }
+  @media (max-width: 860px) { .travel-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -182,7 +223,7 @@
     <nav aria-label="Main">
       <a href="/#map-sec">The plan</a><a href="/#lines-h">Routes</a><a href="/news.html">News</a><a href="/gallery.html">Gallery</a><a href="/#archive">Archive</a><a href="/report-1964.pdf">Technical report</a><a href="/3d.html">3D model</a>
     </nav>
-    <a class="btn-outline" href="report-1964.pdf">View report</a>
+    <a class="btn-outline btn-plan" href="#travel">Plan a journey</a>
   </div>
   <div class="hero">
     <div class="hero-text">
@@ -218,6 +259,50 @@
 <div class="draft" id="draft" hidden><div class="wrap"></div></div>
 
 <main class="wrap">
+  <section class="travel" id="travel" aria-labelledby="plan-h">
+    <div class="status" aria-label="Service status">
+      <span class="status-h">Service status</span>
+      <ul id="status"></ul>
+    </div>
+    <div class="travel-grid">
+      <div class="planner">
+        <p class="eyebrow">Journey planner</p>
+        <h2 id="plan-h">Plan a journey</h2>
+        <form id="planner">
+          <label>From<select id="from" required></select></label>
+          <label>To<select id="to" required></select></label>
+          <label>Departing at<input type="time" id="at" required></label>
+          <button class="btn-red" type="submit">Check timetables &rarr;</button>
+        </form>
+        <div id="result" aria-live="polite"></div>
+      </div>
+      <aside class="side-cards">
+        <div class="ticket" role="img" aria-label="A London Monorail Day Rover ticket, price 2s 6d">
+          <div class="t-top"><span>London Monorail</span><span>No. 062756</span></div>
+          <div class="t-mid"><b>Day Rover</b><span>All lines, all day</span></div>
+          <div class="t-bot"><span>2s 6d</span><span>Not transferable</span></div>
+        </div>
+        <div class="card">
+          <h3>Fares</h3>
+          <p>Day Rover 2s 6d. Single journeys from 4d. Weekly and season tickets from any booking office. Off-peak fares on Sundays.</p>
+        </div>
+        <div class="card visitor">
+          <img src="gallery/palace-3.jpg" alt="Buckingham Palace, with a monorail passing" loading="lazy">
+          <div><h3>Visitor information</h3><p><b>Buckingham Palace station ticket office</b><br>Open 05:30 to 00:30 daily. Royal waiting room by appointment only.</p></div>
+        </div>
+      </aside>
+    </div>
+    <div class="announce">
+      <h3>Latest announcements</h3>
+      <ul>
+        <li><a href="/news.html">Line 8 brings the monorail south of the river to Waterloo and the South Bank</a></li>
+        <li><a href="/gallery.html#palace">Buckingham Palace station opens on Line 6, by the Victoria Memorial</a></li>
+        <li><a href="/news.html#2000-millennium">Millennium trains: the deeper blue fleet enters service</a></li>
+        <li><a href="/ages/1979.html">Our pages are now on Prestel: key 240 on your viewdata set</a></li>
+      </ul>
+    </div>
+  </section>
+
   <section id="map-sec" aria-labelledby="map-h">
     <p class="eyebrow">Section 1</p>
     <h2 id="map-h">The proposed network</h2>
@@ -289,8 +374,58 @@ document.getElementById('load3d').addEventListener('click', () => {
   document.getElementById('three').replaceChildren(f);
 });
 </script>
-<script src="vendor/leaflet/leaflet.js"></script>
 <script src="data/lines.js"></script>
+<script>
+// Journey planner: shortest trip over the stations of the open lines, by distance along the line,
+// with a minute at each stop and four minutes for each change. Trains run every four minutes.
+(function () {
+  const lines = window.LM.lines.filter(l => !l.abandoned);
+  const dist = (a, b) => { const k = Math.cos(a[0] * Math.PI / 180); return Math.hypot((b[1] - a[1]) * k * 111320, (b[0] - a[0]) * 110540); };
+  const names = [...new Set(lines.flatMap(l => l.stations.map(s => s.name)))].sort();
+  const edges = {};
+  lines.forEach(l => l.stations.forEach((s, i) => { if (!i) return; const p = l.stations[i - 1], m = dist(p.ll, s.ll) * 1.25;
+    (edges[p.name] ||= []).push({ to: s.name, line: l, m, dir: l.stations[l.stations.length - 1].name });
+    (edges[s.name] ||= []).push({ to: p.name, line: l, m, dir: l.stations[0].name }); }));
+  const from = document.getElementById('from'), to = document.getElementById('to'), at = document.getElementById('at');
+  names.forEach(n => { from.add(new Option(n, n)); to.add(new Option(n, n)); });
+  from.value = 'Paddington'; to.value = 'Buckingham Palace';
+  const now = new Date(); at.value = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  const SPEED = 40000 / 60;  // metres a minute, about 25 mph with braking
+  function route(a, b) {
+    const best = {}, heap = [[0, a, null, null, []]];
+    while (heap.length) {
+      heap.sort((x, y) => x[0] - y[0]); const [t, n, line, dir, path] = heap.shift();
+      const key = n + '|' + (line ? line.id : '');
+      if (best[key] !== undefined) continue; best[key] = t;
+      if (n === b) return { t, path };
+      (edges[n] || []).forEach(e => { const change = line && line.id !== e.line.id ? 4 : 0;
+        heap.push([t + e.m / SPEED + 1 + change + (line ? 0 : 2), e.to, e.line, e.dir, path.concat([{ from: n, to: e.to, line: e.line, dir: e.dir, m: e.m }])]); });
+    }
+  }
+  const hm = (d) => d.toTimeString().slice(0, 5);
+  document.getElementById('planner').addEventListener('submit', e => {
+    e.preventDefault();
+    const out = document.getElementById('result');
+    if (from.value === to.value) { out.innerHTML = '<p>You are already there.</p>'; return; }
+    const r = route(from.value, to.value); if (!r) { out.innerHTML = '<p>No route found.</p>'; return; }
+    const legs = []; r.path.forEach(s => { const last = legs[legs.length - 1]; if (last && last.line.id === s.line.id) { last.to = s.to; last.stops++; } else legs.push({ ...s, stops: 1 }); });
+    const [h, m] = at.value.split(':').map(Number); const start = new Date(); start.setHours(h, m, 0, 0);
+    let clock = new Date(start.getTime() + 2 * 60000), html = '';
+    legs.forEach((g, i) => {
+      if (i) clock = new Date(clock.getTime() + 4 * 60000);
+      html += `<li style="--c:${g.line.color}"><span class="t">${hm(clock)}</span><b>${g.line.short}, ${g.line.name}</b> from ${g.from} towards ${g.dir}. ${g.stops} stop${g.stops > 1 ? 's' : ''} to ${g.to}.</li>`;
+      const legMin = r.path.filter(s => s.line.id === g.line.id).reduce((a, s) => a + s.m / SPEED + 1, 0);
+      clock = new Date(clock.getTime() + Math.round(legMin) * 60000);
+    });
+    const total = Math.round(r.t);
+    html += `<li><span class="t">${hm(new Date(start.getTime() + total * 60000))}</span>Arrive at <b>${to.value}</b>.</li>`;
+    out.innerHTML = `<p class="sum">About ${total} minutes${legs.length > 1 ? ', ' + (legs.length - 1) + ' change' + (legs.length > 2 ? 's' : '') : ', no changes'}</p><ol>${html}</ol><p class="t" style="margin-top:6px">Trains every 4 minutes. Times are a guide.</p>`;
+  });
+  // Service status, one entry per line
+  document.getElementById('status').innerHTML = window.LM.lines.map(l => `<li><i style="background:${l.color}"></i>${l.short}: ${l.abandoned ? '<span class="closed">Withdrawn ' + l.abandoned.year + '</span>' : '<span class="good">Good service</span>'}</li>`).join('');
+})();
+</script>
+<script src="vendor/leaflet/leaflet.js"></script>
 <script src="data/history.js"></script>
 <script>
 (function () {
