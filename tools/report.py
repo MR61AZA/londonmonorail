@@ -361,10 +361,6 @@ def draw_cover(d):
     c.drawImage(f'{ASSETS}/logo.png', L, top - 44, 66, 40.7, mask='auto')
     t = c.beginText(L + 78, top - 21); t.setFont('JostB', 16); t.setCharSpace(3.2); t.setFillColor(HexColor('#162447')); t.textLine('LONDON'); c.drawText(t)
     t = c.beginText(L + 78, top - 39); t.setFont('Jost', 13.4); t.setCharSpace(3.4); t.setFillColor(HexColor('#c8372d')); t.textLine('MONORAIL'); c.drawText(t)
-    bw, bh = 150, 26; bx, by = R - bw, top - 38
-    c.setFillColor(INKC); c.roundRect(bx + 2, by - 2, bw, bh, 6, stroke=0, fill=1)
-    c.setFillColor(CARD); c.setStrokeColor(INKC); c.setLineWidth(1.6); c.roundRect(bx, by, bw, bh, 6, stroke=1, fill=1)
-    c.setFillColor(INKC); c.setFont('CondB', 11.5); c.drawCentredString(bx + bw / 2, by + 9, 'LONDONMONORAIL.CO.UK')
     # band
     band_top = top - 62
     c.setFillColor(BAND); c.rect(x0, band_top - 24, x1 - x0, 24, stroke=0, fill=1); hline(band_top); hline(band_top - 24)
