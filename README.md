@@ -9,6 +9,7 @@ Live at https://londonmonorail.neocities.org
 - `public/index.html`: the map and the lines
 - `public/3d.html`: the 3D view (WebGPU, via leaflet-city-mapper)
 - `public/data/lines.js`: stations, routes and, once surveyed, building heights
+- `public/data/history.js`: the "From the Underground's history" boxes on each line card (written by hand)
 
 ## Brand
 
