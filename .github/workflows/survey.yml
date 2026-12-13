@@ -32,7 +32,7 @@ jobs:
         run: pip install shapely
 
       - name: Survey
-        run: python3 tools/survey.py ${{ inputs.lines }} | tee survey.log
+        run: set -o pipefail; python3 tools/survey.py ${{ inputs.lines }} | tee survey.log
 
       - name: Save the new data
         run: |

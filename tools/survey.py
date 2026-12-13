@@ -54,7 +54,7 @@ def dm(a, b):
     return math.hypot((a[1] - b[1]) * K * 111320, (a[0] - b[0]) * 110540)
 
 
-def overpass(q, tries=3):
+def overpass(q, tries=6):
     body = urllib.parse.urlencode({'data': q}).encode()
     last = None
     for attempt in range(tries):
@@ -69,7 +69,7 @@ def overpass(q, tries=3):
             except Exception as e:  # noqa: BLE001 - try the next server
                 last = f'{url}: {e}'
             print('  overpass retry:', last, flush=True)
-        time.sleep(10 * (attempt + 1))
+        time.sleep(20 * (attempt + 1))  # busy public servers usually recover within a minute or two
     raise RuntimeError(f'All Overpass servers failed: {last}')
 
 
@@ -168,7 +168,7 @@ def fetch_buildings(route):
             thin.append(p)
     thin.append(route[-1])
     out = {}
-    size = 20
+    size = 12  # small requests are less likely to time out on busy Overpass servers
     for i in range(0, len(thin), size - 1):
         seg = thin[i:i + size]
         if len(seg) < 2:

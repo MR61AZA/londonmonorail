@@ -20,20 +20,20 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="fonts/ultra-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cinzel-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
   :root { --night: #171a2b; --soot: #1f1b1a; --ink: #2a2118; --soft: #5e5242; --paper: #e9dcbf; --card: #f4ead3; --rule: #2a2118;
     --brass: linear-gradient(#f6dc93, #c9a24a 55%, #8c6a24); --brass-solid: #c9a24a; --copper: #9a4f22; --cream: #f1e6cc;
-    --display: Ultra, "Rockwell Extra Bold", Georgia, serif; --engraved: "IM Fell English SC", Georgia, serif; --type: "Special Elite", "Courier New", monospace;
+    --display: Cinzel, "Trajan Pro", Georgia, serif; --serif: "EB Garamond", Garamond, Georgia, serif;
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .14 0 0 0 0 .08 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--paper) var(--grain); color: var(--ink); font: 17px/1.6 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  body { margin: 0; background: var(--paper) var(--grain); color: var(--ink); font: 19px/1.55 var(--serif); }
   a { color: inherit; }
   .wrap { max-width: 1000px; margin: 0 auto; padding: 0 18px; }
-  .eyebrow { font: 17px/1.1 var(--engraved); letter-spacing: .05em; color: var(--copper); margin: 0 0 6px; display: flex; align-items: center; gap: 10px; }
+  .eyebrow { font: 600 14px/1.1 var(--serif); letter-spacing: .16em; text-transform: uppercase; color: var(--copper); margin: 0 0 6px; display: flex; align-items: center; gap: 10px; }
   .eyebrow::after { content: ""; flex: 0 1 90px; height: 1px; background: currentColor; opacity: .6; }
   .brasstext { background: var(--brass); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
@@ -41,14 +41,14 @@
   header.hero::after { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .55; mix-blend-mode: overlay; pointer-events: none; }
   .brand { display: inline-flex; align-items: center; gap: 13px; text-decoration: none; color: var(--cream); }
   .brand img { flex-shrink: 0; border-radius: 12px; box-shadow: 0 0 0 2px #8c6a24, 0 0 0 4px #2a2118; }
-  .brand span { font: 22px/1 var(--display); letter-spacing: .01em; }
-  .brand span b { font-weight: 400; background: var(--brass); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .brand small { display: block; font: 14px/1 var(--engraved); color: #c9a24a; letter-spacing: .06em; margin-top: 7px; }
-  .hero h1 { margin: 30px 0 0; font: clamp(31px, 6.6vw, 58px)/1.06 var(--display); letter-spacing: .005em; max-width: 14em; }
+  .brand span { font: 700 22px/1 var(--display); letter-spacing: .02em; }
+  .brand span b { font-weight: 700; background: var(--brass); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .brand small { display: block; font: 600 12.5px/1 var(--serif); color: #c9a24a; letter-spacing: .14em; text-transform: uppercase; margin-top: 8px; }
+  .hero h1 { margin: 30px 0 0; font: 700 clamp(30px, 6.2vw, 54px)/1.1 var(--display); letter-spacing: .01em; max-width: 15em; }
   .hero h1 em { font-style: normal; background: var(--brass); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .hero .tag { margin: 16px 0 0; font-size: clamp(17px, 2.4vw, 19.5px); color: #d9d0bb; max-width: 36em; }
+  .hero .tag { margin: 16px 0 0; font-size: clamp(19px, 2.6vw, 21.5px); color: #d9d0bb; max-width: 36em; }
   .hero .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; position: relative; z-index: 2; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; font: 19px/1 var(--engraved); letter-spacing: .03em; text-decoration: none; border-radius: 5px; padding: 11px 22px 10px; position: relative; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font: 700 15px/1 var(--display); letter-spacing: .06em; text-decoration: none; border-radius: 5px; padding: 11px 22px 10px; position: relative; }
   .btn.primary { background: radial-gradient(circle at 9px 50%, #5a4214 2px, transparent 2.6px), radial-gradient(circle at calc(100% - 9px) 50%, #5a4214 2px, transparent 2.6px), var(--brass); color: #2a1d0c; border: 1px solid #5a4214; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 3px 0 #3b2a12; text-shadow: 0 1px 0 rgba(255,240,200,.6); }
   .btn.ghost { color: #f1d48a; border: 2px solid #c9a24a; }
   .scene { position: relative; aspect-ratio: 3 / 1; min-height: 230px; max-height: 460px; margin-top: 4px; }
@@ -65,58 +65,58 @@
   @media (prefers-reduced-motion: reduce) { .scene .train, .scene .puff, .scene .airship, .scene .prop, .gear { animation: none !important; } .scene .train { transform: translate(80px, 270px); } .scene .puff { opacity: .5; } .scene .airship { transform: translate(150px, 70px); } }
   .rail { height: 16px; background: radial-gradient(circle, #5a4214 1.6px, transparent 2.2px) 0 50% / 22px 16px repeat-x, var(--brass); border-top: 2px solid #2a2118; border-bottom: 2px solid #2a2118; }
 
-  .draft { background: #f2dfa8; border-bottom: 1px solid #c9a24a; font-size: 15px; }
+  .draft { background: #f2dfa8; border-bottom: 1px solid #c9a24a; font-size: 17px; }
   .draft .wrap { padding-top: 9px; padding-bottom: 9px; }
 
   section { padding: 40px 0 6px; }
-  h2 { font: clamp(24px, 4.4vw, 32px)/1.12 var(--display); margin: 0 0 10px; letter-spacing: .005em; }
-  h3 { font-family: var(--display); font-weight: 400; }
+  h2 { font: 700 clamp(25px, 4.6vw, 34px)/1.12 var(--display); margin: 0 0 10px; letter-spacing: .01em; }
+  h3 { font-family: var(--display); font-weight: 700; }
   .lede { color: var(--soft); margin: 0 0 18px; max-width: 46em; }
 
   .bezel { border-radius: 10px; padding: 7px; background: var(--brass); box-shadow: 0 0 0 2px #2a2118, inset 0 0 0 2px #5a4214, 0 6px 14px rgba(40,25,10,.25); position: relative; }
   .bezel::before { content: ""; position: absolute; inset: 0; border-radius: 10px; pointer-events: none;
     background: radial-gradient(circle at 12px 12px, #5a4214 2.2px, transparent 3px), radial-gradient(circle at calc(100% - 12px) 12px, #5a4214 2.2px, transparent 3px), radial-gradient(circle at 12px calc(100% - 12px), #5a4214 2.2px, transparent 3px), radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #5a4214 2.2px, transparent 3px); z-index: 500; }
   #map { height: min(62vh, 520px); min-height: 340px; border-radius: 5px; border: 2px solid #2a2118; background: #e9e6df; }
-  .leaflet-container { font: 15px Georgia, serif; }
+  .leaflet-container { font: 16px var(--serif); }
   .stn-pin { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--c, #c8102e); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
   .stn-pin.xchg { width: 22px; height: 22px; margin: -2px; border-color: var(--ink); }
-  .leaflet-tooltip.stn-label { font: 14px var(--engraved); border-radius: 3px; padding: 1px 7px; border: 1px solid #8c6a24; background: #f4ead3; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .leaflet-tooltip.stn-label { font: 600 14px var(--serif); border-radius: 3px; padding: 1px 7px; border: 1px solid #8c6a24; background: #f4ead3; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
   #map.quiet .stn-label { display: none; }
   @media (max-width: 600px) { #map { height: 340px; min-height: 0; } }
-  .map-key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14.5px; color: var(--soft); margin: 14px 0 0; }
+  .map-key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 16.5px; color: var(--soft); margin: 14px 0 0; }
   .map-key i { display: inline-block; width: 26px; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
 
   #lines { display: grid; gap: 22px; }
   .linecard { background: var(--card) var(--grain); border: 2px solid var(--rule); border-radius: 6px; padding: 20px 20px 8px; box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 5px rgba(42,33,24,.55), 0 3px 0 rgba(42,33,24,.18); position: relative; }
   .linecard::before { content: ""; position: absolute; left: 14px; right: 14px; top: -2px; height: 7px; background: var(--c); border: 2px solid var(--rule); border-top: 0; border-radius: 0 0 4px 4px; }
   .linehead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-  .linehead .chip { font: 15px/1 var(--engraved); letter-spacing: .06em; color: #fff; background: var(--c); border-radius: 4px; padding: 6px 11px 5px; box-shadow: 0 0 0 2px #c9a24a, 0 0 0 3px #2a2118; }
+  .linehead .chip { font: 700 13px/1 var(--display); letter-spacing: .08em; color: #fff; background: var(--c); border-radius: 4px; padding: 6px 11px 5px; box-shadow: 0 0 0 2px #c9a24a, 0 0 0 3px #2a2118; }
   .linehead h3 { margin: 0; font-size: 22px; }
-  .linehead .meta { color: var(--soft); font: 14.5px var(--type); flex-basis: 100%; }
+  .linehead .meta { color: var(--soft); font: italic 17px var(--serif); flex-basis: 100%; }
   .linecard > p { margin: 10px 0 14px; color: var(--soft); }
   ol.stops { list-style: none; margin: 0; padding: 0 0 6px; position: relative; }
   ol.stops::before { content: ""; position: absolute; left: 10px; top: 14px; bottom: 26px; width: 8px; border-radius: 1px; background: var(--c); box-shadow: 0 0 0 1.5px var(--rule); }
   ol.stops li { position: relative; padding: 6px 0 10px 40px; }
   ol.stops li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 5px solid var(--c); box-shadow: 0 0 0 1.5px var(--rule); box-sizing: border-box; }
-  ol.stops button { font: 17px var(--engraved); letter-spacing: .02em; background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; text-align: left; }
+  ol.stops button { font: 600 19px var(--serif); background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; text-align: left; }
   ol.stops button:hover, ol.stops button:focus-visible { text-decoration: underline; }
-  ol.stops .x { font: 12.5px var(--engraved); letter-spacing: .05em; color: #2a1d0c; background: var(--brass); border: 1px solid #5a4214; border-radius: 3px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
-  ol.stops .note { display: block; color: var(--soft); font-size: 15px; }
+  ol.stops .x { font: 600 11.5px var(--serif); letter-spacing: .12em; text-transform: uppercase; color: #2a1d0c; background: var(--brass); border: 1px solid #5a4214; border-radius: 3px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
+  ol.stops .note { display: block; color: var(--soft); font-size: 17px; }
 
   .gauges { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 2px 0 16px; }
-  .gauge { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--soft); line-height: 1.3; max-width: 200px; }
+  .gauge { display: flex; align-items: center; gap: 9px; font-size: 16px; color: var(--soft); line-height: 1.3; max-width: 200px; }
   .gauge svg { flex-shrink: 0; }
-  .gauge b { display: block; font: 17px var(--display); color: var(--ink); }
+  .gauge b { display: block; font: 700 17px var(--display); color: var(--ink); }
 
   .history { margin: 4px 0 18px; background: #ecd9a8 var(--grain); border: 1px solid #8c6a24; border-left: 4px dotted #8c6a24; border-radius: 3px; padding: 14px 16px 6px 18px; box-shadow: 2px 3px 0 rgba(42,33,24,.15); transform: rotate(-.3deg); }
   .history .eyebrow::after { display: none; }
-  .history .eyebrow { font: 15px var(--type); letter-spacing: .02em; color: #7a3d18; margin-bottom: 12px; }
+  .history .eyebrow { color: #7a3d18; margin-bottom: 12px; }
   .hist-item { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 0 0 14px; }
   @media (min-width: 640px) { .hist-item { grid-template-columns: 84px 1fr; gap: 14px; } }
-  .hist-item .yr { font: 19px/1.15 var(--display); color: var(--copper); overflow-wrap: anywhere; }
-  .hist-item h4 { margin: 0 0 3px; font: 18px/1.25 var(--engraved); letter-spacing: .02em; color: var(--ink); }
-  .hist-item p { margin: 0; color: #4a3f31; font-size: 15.5px; line-height: 1.55; }
-  .history details summary { cursor: pointer; font: 15px var(--type); color: #7a3d18; padding: 2px 0 12px; list-style: none; }
+  .hist-item .yr { font: 700 19px/1.15 var(--display); color: var(--copper); overflow-wrap: anywhere; }
+  .hist-item h4 { margin: 0 0 3px; font: 600 20px/1.25 var(--serif); color: var(--ink); }
+  .hist-item p { margin: 0; color: #4a3f31; font-size: 17.5px; line-height: 1.5; }
+  .history details summary { cursor: pointer; font: italic 17px var(--serif); color: #7a3d18; padding: 2px 0 12px; list-style: none; }
   .history details summary::-webkit-details-marker { display: none; }
   .history details summary::before { content: "+ "; }
   .history details[open] summary::before { content: "− "; }
@@ -129,22 +129,22 @@
   .tomorrow h2 { color: var(--cream); }
   .tomorrow .eyebrow { color: #d9a95a; }
   .tomorrow p { margin: 0 0 12px; color: #d4cab4; max-width: 40em; }
-  .tomorrow strong { color: #f1d48a; font-weight: 400; font-family: var(--engraved); font-size: 1.08em; letter-spacing: .02em; }
+  .tomorrow strong { color: #f1d48a; font-weight: 600; }
   .facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
   .facts li { flex: 1 1 140px; border: 1px solid #8c6a24; border-radius: 4px; padding: 10px 14px; background: rgba(0,0,0,.25); }
-  .facts b { display: block; font: 24px/1.1 var(--display); font-weight: 400; background: var(--brass); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .facts span { font: 13.5px var(--type); color: #c9bfa8; }
+  .facts b { display: block; font: 700 24px/1.1 var(--display); background: var(--brass); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .facts span { font: italic 16px var(--serif); color: #c9bfa8; }
 
   .how { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
   .how div { background: var(--card) var(--grain); border: 2px solid var(--rule); border-radius: 6px; padding: 16px; box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px rgba(42,33,24,.45); }
-  .how h3 { margin: 0 0 6px; font-size: 17px; }
-  .how p { margin: 0; color: var(--soft); font-size: 15.5px; }
+  .how h3 { margin: 0 0 6px; font-size: 16px; }
+  .how p { margin: 0; color: var(--soft); font-size: 17px; }
 
-  footer { margin-top: 44px; background: var(--soot) var(--grain); color: #cfc5ae; padding: 0 0 44px; font-size: 15px; }
+  footer { margin-top: 44px; background: var(--soot) var(--grain); color: #cfc5ae; padding: 0 0 44px; font-size: 17px; }
   footer .rail { margin-bottom: 26px; }
   footer p { margin: 0 0 6px; }
   footer a { color: var(--cream); }
-  .foot-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; color: var(--cream); font: 18px/1 var(--display); }
+  .foot-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; color: var(--cream); font: 700 18px/1 var(--display); }
   .foot-brand img { border-radius: 9px; box-shadow: 0 0 0 2px #8c6a24; }
   .contact { margin-bottom: 16px !important; }
   .contact a { color: #f1d48a; text-decoration-color: #8c6a24; text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -159,7 +159,7 @@
       <span>London <b>Monorail</b><small>Elevated over the streets of Zone 1</small></span>
     </a>
     <h1>Tomorrow's London, <em>over today's streets</em></h1>
-    <p class="tag">A fan-made monorail for Zone 1, built on the Underground's own history. It starts where the first trains ran in 1863, glides through the Barbican, and now steams out east to Canary Wharf.</p>
+    <p class="tag">A fan-made monorail for Zone 1, built on the Underground's own history. It starts where the first trains ran in 1863, loops right round the Circle, glides through the Barbican, and steams out east to Canary Wharf.</p>
     <div class="cta">
       <a class="btn primary" href="#map-sec">See the map</a>
       <a class="btn ghost" href="3d.html">Ride it in 3D</a>
@@ -580,13 +580,13 @@
   <section id="map-sec" aria-labelledby="map-h">
     <p class="eyebrow">Network map</p>
     <h2 id="map-h">The network</h2>
-    <p class="lede">Four lines so far, with more to come until Zone 1 is covered, and a branch out east to the Docklands. Black rings are interchanges. The beam is coloured by how close it passes to buildings. Zoom in to see station names, or tap a station.</p>
+    <p class="lede">Five lines so far, now looping right round the Circle, with more to come until Zone 1 is covered, and a branch out east to the Docklands. Black rings are interchanges. The beam is coloured by how close it passes to buildings. Zoom in to see station names, or tap a station.</p>
     <div class="bezel"><div id="map" role="img" aria-label="Map of the London Monorail lines over central London"></div></div>
     <p class="map-key" id="key"></p>
   </section>
 
   <section aria-labelledby="lines-h">
-    <p class="eyebrow">Lines 1 to 4</p>
+    <p class="eyebrow">Lines 1 to 5</p>
     <h2 id="lines-h">The lines</h2>
     <div id="lines"></div>
   </section>

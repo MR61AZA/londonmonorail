@@ -1,4 +1,6 @@
-/* Ultra and Special Elite (Apache License 2.0) and IM Fell English SC (SIL Open Font License 1.1); see the licence files here. Served from this site. */
-@font-face { font-family: "Ultra"; font-style: normal; font-weight: 400; font-display: swap; src: url("ultra-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "IM Fell English SC"; font-style: normal; font-weight: 400; font-display: swap; src: url("im-fell-english-sc-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Special Elite"; font-style: normal; font-weight: 400; font-display: swap; src: url("special-elite-latin-400-normal.woff2") format("woff2"); }
+/* Cinzel and EB Garamond, both under the SIL Open Font License 1.1 (see the OFL files here). Served from this site. */
+@font-face { font-family: "Cinzel"; font-style: normal; font-weight: 600; font-display: swap; src: url("cinzel-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cinzel"; font-style: normal; font-weight: 700; font-display: swap; src: url("cinzel-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 400; font-display: swap; src: url("eb-garamond-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-style: italic; font-weight: 400; font-display: swap; src: url("eb-garamond-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 600; font-display: swap; src: url("eb-garamond-latin-600-normal.woff2") format("woff2"); }
