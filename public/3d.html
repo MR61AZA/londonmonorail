@@ -44,7 +44,7 @@
   <label><input type="checkbox" data-g="lines" checked> 🚝 Monorail</label>
   <label><input type="checkbox" data-g="bld" checked> 🏢 Buildings</label>
   <span class="sep"></span>
-  <button type="button" data-go="all">Whole line</button>
+  <button type="button" data-go="all">Whole network</button>
   <button type="button" id="spin">↻ Turn</button>
   <button type="button" id="tilt">Flat / tilted</button>
   <span class="sep"></span>
@@ -137,8 +137,9 @@
   }
   function station(ll, w, d, h, color, name) { const [x, y] = toM(ll); return box(x, y, w, d, { b: 0, t: h, c: color, n: name }); }
 
-  if (D.survey) document.querySelector('h1 span').textContent = 'Line 1';
-  if (!D.survey) document.getElementById('draftnote').textContent = 'Draft: the beam runs station to station until the street survey is done, so for now it may pass through buildings.';
+  const draftLines = D.lines.filter(l => !l.survey);
+  document.querySelector('h1 span').textContent = D.lines.length + ' lines';
+  if (draftLines.length) document.getElementById('draftnote').textContent = draftLines.map(l => l.short).join(' and ') + (draftLines.length > 1 ? ' are drafts' : ' is a draft') + ': the beam runs station to station until the street survey is done, so for now it may pass through buildings.';
 
   // Buildings from data/buildings.js: [height, source, name, [lat offset, lng, ...]].
   const bldFeatures = ((window.LM_BLD && LM_BLD.b) || []).map(([h, src, name, c]) => {

@@ -41,6 +41,7 @@
   #map { height: min(62vh, 520px); min-height: 340px; border-radius: 14px; border: 1px solid var(--line); background: #e9e6df; }
   .leaflet-container { font: inherit; }
   .stn-pin { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--c, #c8102e); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+  .stn-pin.xchg { width: 22px; height: 22px; margin: -2px; border-color: #18213a; }
   .leaflet-tooltip.stn-label { font-weight: 700; font-size: 12.5px; border-radius: 6px; padding: 2px 7px; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
   #map.quiet .stn-label { display: none; }
   @media (max-width: 600px) { #map { height: 340px; min-height: 0; } }
@@ -61,6 +62,7 @@
   ol.stops li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 5px solid var(--c); box-sizing: border-box; }
   ol.stops button { font: inherit; font-weight: 700; background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; text-align: left; }
   ol.stops button:hover, ol.stops button:focus-visible { text-decoration: underline; }
+  ol.stops .x { font-size: 12px; font-weight: 700; color: #fff; background: #18213a; border-radius: 4px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; }
   ol.stops .note { display: block; color: var(--soft); font-size: 14.5px; }
 
   .how { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
@@ -93,12 +95,12 @@
   </div>
 </header>
 
-<div class="draft" id="draft" hidden><div class="wrap">🚧 <strong>Draft:</strong> Line 1 is drawn station to station for now. The street-by-street route and real building heights are being surveyed.</div></div>
+<div class="draft" id="draft" hidden><div class="wrap"></div></div>
 
 <main class="wrap">
   <section id="map-sec" aria-labelledby="map-h">
     <h2 id="map-h">The network</h2>
-    <p class="lede">One line so far. More will follow until Zone 1 is covered. The beam is coloured by how close it passes to buildings. Zoom in to see station names, or tap a station.</p>
+    <p class="lede">Three lines so far, with more to come until Zone 1 is covered. Black rings are interchanges. The beam is coloured by how close it passes to buildings. Zoom in to see station names, or tap a station.</p>
     <div id="map" role="img" aria-label="Map of the London Monorail lines over central London"></div>
     <p class="map-key" id="key"></p>
   </section>
@@ -131,7 +133,11 @@
 <script>
 (function () {
   const D = window.LM;
-  if (!D.survey) document.getElementById('draft').hidden = false;
+  const drafts = D.lines.filter(l => !l.survey);
+  if (drafts.length) { const el = document.getElementById('draft'); el.hidden = false;
+    el.querySelector('.wrap').innerHTML = `🚧 <strong>Draft:</strong> ${drafts.map(l => l.short).join(' and ')} ${drafts.length > 1 ? 'are' : 'is'} drawn station to station for now. The street-by-street route and building heights are being surveyed.`; }
+  // Stations served by more than one line are interchanges.
+  const lineCount = {}; D.lines.forEach(l => l.stations.forEach(s => { lineCount[s.name] = (lineCount[s.name] || 0) + 1; }));
 
   // ---- line cards ----
   const linesEl = document.getElementById('lines');
@@ -143,9 +149,9 @@
     const st = l.stats ? `<p class="stats"><span><i class="clr" style="background:${l.color}"></i>${l.stats.clear}% has 10 m or more to spare</span><span><i class="clr" style="background:#f2a516"></i>${l.stats.amber}% squeezes within 10 m of buildings</span><span><i class="clr" style="background:#d7263d"></i>${l.stats.red}% within 4 m or through buildings</span></p>` : '';
     card.innerHTML = `
       <div class="linehead"><span class="chip">${l.short}</span><h3>${l.name}</h3>
-        <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name} · ${l.stations.length} stations · about ${km.toFixed(1)} km</span></div>
+        <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name} · ${l.stations.length} stations · about ${km.toFixed(1)} km${l.survey ? '' : ' · draft'}</span></div>
       <p>${l.blurb}</p>${st}
-      <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><button type="button" data-stn="${s.id}">${s.name}</button><span class="note">${s.note}</span></li>`).join('')}</ol>`;
+      <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><button type="button" data-stn="${s.id}">${s.name}</button>${lineCount[s.name] > 1 ? ' <span class="x">Interchange</span>' : ''}<span class="note">${s.note}</span></li>`).join('')}</ol>`;
     linesEl.appendChild(card);
   });
 
@@ -185,7 +191,8 @@
       L.polyline(path, { color: l.color, weight: 7, dashArray: l.route.length ? null : '1 12', lineCap: 'round' }).addTo(map);
     }
     l.stations.forEach((s, i) => {
-      const m = L.marker(s.ll, { icon: L.divIcon({ className: '', html: `<div class="stn-pin" style="--c:${l.color}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }), title: s.name, alt: s.name })
+      const xchg = lineCount[s.name] > 1;
+      const m = L.marker(s.ll, { icon: L.divIcon({ className: '', html: `<div class="stn-pin${xchg ? ' xchg' : ''}" style="--c:${l.color}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }), title: s.name, alt: s.name, zIndexOffset: xchg ? 500 : 0 })
         .bindTooltip(s.name, { permanent: true, direction: i % 2 ? 'bottom' : 'top', offset: [0, i % 2 ? 8 : -8], className: 'stn-label' })
         .bindPopup(`<strong>${s.name}</strong><br>${s.note}`)
         .addTo(map);
