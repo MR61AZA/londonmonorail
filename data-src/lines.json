@@ -14831,6 +14831,61 @@
      ]
     ]
    }
+  },
+  {
+   "id": "l4",
+   "survey": false,
+   "name": "The 1840 Line",
+   "short": "Line 4",
+   "color": "#2f8f4e",
+   "blurb": "East to Canary Wharf, alongside the London and Blackwall Railway, the steam-age line that opened in 1840 on a brick viaduct and was hauled by cable instead of locomotives. The beam leaves Line 2 at Tower Hill, runs out through Shadwell and Limehouse past the old Docklands, and ends among the towers of Canary Wharf, built on the West India Docks.",
+   "stations": [
+    {
+     "id": "twr4",
+     "name": "Tower Hill",
+     "ll": [
+      51.509841,
+      -0.076728
+     ],
+     "note": "Change for Line 2. The Tower of London, and the old Minories terminus of the 1840 railway, just round the corner."
+    },
+    {
+     "id": "shd",
+     "name": "Shadwell",
+     "ll": [
+      51.511284,
+      -0.056934
+     ],
+     "note": "For Wapping and Brunel's Thames Tunnel, the first tunnel under a navigable river."
+    },
+    {
+     "id": "lim",
+     "name": "Limehouse",
+     "ll": [
+      51.512362,
+      -0.039599
+     ],
+     "note": "Limehouse Basin, where the Regent's Canal meets the Thames."
+    },
+    {
+     "id": "wfy",
+     "name": "Westferry",
+     "ll": [
+      51.50968,
+      -0.026478
+     ],
+     "note": "Near the site of the 1840 railway's Limehouse station, whose viaduct the DLR still uses."
+    },
+    {
+     "id": "cwf",
+     "name": "Canary Wharf",
+     "ll": [
+      51.50541,
+      -0.02097
+     ],
+     "note": "End of the line, on the old West India Docks."
+    }
+   ]
   }
  ]
 }

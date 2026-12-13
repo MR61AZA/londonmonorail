@@ -28,5 +28,15 @@ window.LM_HISTORY = {
       text: "St Paul's opened in 1900 on the Central London Railway, nicknamed the Twopenny Tube, under the name Post Office, after the General Post Office headquarters nearby. It took the name St Paul's in 1937, when the main-line station of that name became Blackfriars." },
     { year: "1901", title: "Old Street and the first deep tube",
       text: "Old Street opened in November 1901 on the City and South London Railway, the first deep-level tube, now part of the Northern line. In 1904 the Great Northern & City added platforms in tunnels big enough for main-line trains." }
+  ],
+  l4: [
+    { year: "1840", title: "A railway pulled by a rope",
+      text: "The London and Blackwall Railway opened on 6 July 1840 from Minories, by Tower Hill, out to Blackwall on a brick viaduct. For its first nine years there were no locomotives: stationary steam engines at each end wound the trains along on a cable about 7 miles long." },
+    { year: "1843", title: "The first tunnel under a river",
+      text: "At Wapping, Marc Brunel and his son Isambard finished the Thames Tunnel in March 1843, the first known tunnel under a navigable river. Crowds paid a penny to walk through it. Trains have used it since 1869, and still do today." },
+    { year: "1802", title: "The West India Docks",
+      text: "Canary Wharf stands on the West India Docks, opened in 1802 for goods from the Caribbean, including sugar grown by enslaved people. The docks closed in 1980. The name Canary Wharf comes from a 1930s warehouse built for fruit from the Canary Islands." },
+    { year: "1987", title: "The old viaduct comes back",
+      text: "When the Docklands Light Railway opened in 1987, it ran on the London and Blackwall's old viaduct from Minories to Poplar, nearly 150 years after the first cable-hauled trains." }
   ]
 };
