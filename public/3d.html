@@ -44,13 +44,15 @@
   .embed header, .embed .note { display: none; }
   .embed .bar { padding: 8px; background: rgba(239,233,220,.92); }
   .embed .bar .sep { display: none; }
+  header h1 a.home { display: inline-flex; line-height: 0; }
+  header h1 a.home:hover img { opacity: .75; }
 </style>
 <link rel="stylesheet" href="fonts/fonts.css">
 <script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');</script>
 </head>
 <body>
 <header>
-  <h1><img src="brand/logo.svg" width="47" height="30" alt="">London Monorail in 3D</h1>
+  <h1><a href="/" class="home" aria-label="London Monorail, home"><img src="brand/logo.svg" width="47" height="30" alt=""></a>London Monorail in 3D</h1>
   <a href="/">Back to the home page</a>
 </header>
 <div class="bar" id="bar" hidden>
