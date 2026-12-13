@@ -1,6 +1,6 @@
 # London Monorail
 
-A fan-made "what if": a monorail over the streets of London, growing until it covers Zone 1. Lines so far: Line 1, The 1863 Line (Paddington to Liverpool Street, above the first underground railway); Line 2, The 1868 Line (Westminster to Tower Hill along the Thames); Line 3, The Highwalk Line (Blackfriars to Old Street via the Barbican); Line 4, The 1840 Line (Tower Hill to Canary Wharf, beside the old London and Blackwall Railway); and Line 5, The 1884 Line (Paddington to Westminster via Kensington and Victoria), which with Line 1 now running on to Aldgate and Tower Hill closes the circle.
+A fan-made "what if": a monorail over the streets of London, growing until it covers Zone 1. Lines so far: Line 1, The 1863 Line (Paddington to Liverpool Street, above the first underground railway); Line 2, The 1868 Line (Westminster to Tower Hill along the Thames); Line 3, The Highwalk Line (Blackfriars to Old Street via the Barbican); Line 4, The 1840 Line (Tower Hill to Canary Wharf, beside the old London and Blackwall Railway, shown as withdrawn in 1985 in favour of the DLR, and left out of the 3D view); and Line 5, The 1884 Line (Paddington to Westminster via Kensington and Victoria), which with Line 1 now running on to Aldgate and Tower Hill closes the circle.
 
 Live at https://londonmonorail.neocities.org
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>London Monorail: a monorail over Zone 1</title>
-<meta name="description" content="The report London never published: a fan-made 1960s plan for an elevated monorail over Central London, from the 1863 Met to the Barbican and Canary Wharf.">
+<meta name="description" content="The report London never published: a 1960s plan for an elevated monorail over Central London, from the 1863 Met to the Barbican.">
 <meta name="theme-color" content="#d6e4ee">
 <meta property="og:title" content="London Monorail">
 <meta property="og:description" content="The report London never published: an elevated monorail for Central London, 1964 to 1990.">
@@ -141,6 +141,14 @@
   .contact { margin-bottom: 16px !important; }
   .contact a { font-weight: 600; text-underline-offset: 3px; }
   .imprint { font: 13.5px var(--type); color: #a9b8c8; margin-top: 14px !important; }
+  .fine { font: 10.5px/1.4 var(--sans); color: #8193a8; margin-top: 28px !important; }
+  .fine a { color: inherit; }
+  .linecard.withdrawn { background: #f1efe8; box-shadow: none; border-left-style: dashed; }
+  .linecard.withdrawn > p, .linecard.withdrawn .stops, .linecard.withdrawn h3 { opacity: .6; }
+  .linecard.withdrawn .linehead { position: relative; }
+  .linecard.withdrawn .linehead .stamp { position: absolute; right: 0; top: 0; }
+  .linecard.withdrawn > p.withdrawn-note { opacity: 1; font: 15px/1.5 var(--type); color: var(--red); border-top: 1px dashed var(--red); border-bottom: 1px dashed var(--red); padding: 8px 0; margin: 6px 0 14px; }
+  .stn-pin.ghost { background: #f7f5ee !important; border-style: dashed !important; opacity: .7; }
 </style>
 </head>
 <body>
@@ -155,7 +163,7 @@
     <p class="reportno">PROPOSALS FOR THE PERIOD 1964 TO 1990</p>
     <h1>A monorail over the streets of <em>London</em></h1>
     <p class="sub">Being a plan for elevated lines above the routes of the Underground, the river and the new Barbican highwalks.</p>
-    <p class="tag">A fan-made "what if": the report London never published. Imagine the planners who gave us the Barbican had built a monorail too, starting where the first Underground ran in 1863.</p>
+    <p class="tag">Presented to the Minister of Transport by the London Monorail Board, March 1964.</p>
     <div class="cta">
       <a class="btn primary" href="#map-sec">See the plan</a>
       <a class="btn ghost" href="3d.html">View in 3D</a>
@@ -483,7 +491,7 @@
   <section id="map-sec" aria-labelledby="map-h">
     <p class="eyebrow">Section 1</p>
     <h2 id="map-h">The proposed network</h2>
-    <p class="lede">Five lines so far, now looping right round the Circle, with more to come until Zone 1 is covered, and a branch out east to the Docklands. Black rings are interchanges. The beam is coloured by how close it passes to buildings. Zoom in to see station names, or tap a station.</p>
+    <p class="lede">Four lines, together forming a loop round the Circle. A fifth, out to the Docklands, was withdrawn in 1985 in favour of the Docklands Light Railway, and is shown faded. Black rings are interchanges. The beam is coloured by how close it passes to buildings. Zoom in to see station names, or tap a station.</p>
     <div class="plate"><div id="map" role="img" aria-label="Map of the London Monorail lines over central London"></div><div class="plate-cap"><span>Plate 1. The proposed network</span><span>Not to scale</span></div></div>
     <p class="map-key" id="key"></p>
   </section>
@@ -528,9 +536,8 @@
     <div class="wrap">
     <div class="foot-brand"><img src="brand/mark.svg" width="34" height="34" alt="">London Monorail</div>
     <p class="contact">Ideas for a new line, or spotted a mistake? Email <a href="mailto:allaboard@londonmonorail.co.uk">allaboard@londonmonorail.co.uk</a></p>
-    <p>A fan-made "what if". London Monorail is not connected to, or endorsed by, Transport for London.</p>
-    <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
-    <p class="imprint">Printed for the London Monorail Board, a body that never existed. This is a work of fan fiction, written in 2026.</p>
+    <p class="imprint">Printed for the London Monorail Board.</p>
+    <p class="fine">Fan fiction, written in 2026. The Board never existed. Not connected to, or endorsed by, Transport for London. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
   </div>
 </footer>
 
@@ -544,20 +551,21 @@
   if (drafts.length) { const el = document.getElementById('draft'); el.hidden = false;
     el.querySelector('.wrap').innerHTML = `🚧 <strong>Draft:</strong> ${drafts.map(l => l.short).join(' and ')} ${drafts.length > 1 ? 'are' : 'is'} drawn station to station for now. The street-by-street route and building heights are being surveyed.`; }
   // Stations served by more than one line are interchanges.
-  const lineCount = {}; D.lines.forEach(l => l.stations.forEach(s => { lineCount[s.name] = (lineCount[s.name] || 0) + 1; }));
+  const lineCount = {}; D.lines.filter(l => !l.abandoned).forEach(l => l.stations.forEach(s => { lineCount[s.name] = (lineCount[s.name] || 0) + 1; }));
 
   // ---- line cards ----
   const linesEl = document.getElementById('lines');
   D.lines.forEach(l => {
     const card = document.createElement('article');
-    card.className = 'linecard';
+    const W = l.abandoned;
+    card.className = 'linecard' + (W ? ' withdrawn' : '');
     card.style.setProperty('--c', l.color);
     const km = lengthKm(l.route.length ? l.route : l.stations.map(s => s.ll));
     const st = l.stats ? `<div class="gauges">${gauge(l.stats.clear, l.color, '10 m or more to spare')}${gauge(l.stats.amber, '#f2a516', 'within 10 m of buildings')}${gauge(l.stats.red, '#d7263d', 'within 4 m or through buildings')}</div>` : '';
     card.innerHTML = `
-      <div class="linehead"><span class="chip">Proposed route &middot; ${l.short}</span><h3>${l.name}</h3>
+      <div class="linehead"><span class="chip">${W ? 'Withdrawn ' + W.year : 'Proposed route'} &middot; ${l.short}</span><h3>${l.name}</h3>${W ? `<div class="stamp" aria-hidden="true">Withdrawn<br>${W.year}</div>` : ''}
         <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name} · ${l.stations.length} stations · about ${km.toFixed(1)} km${l.survey ? '' : ' · draft'}</span></div>
-      <p>${l.blurb}</p>${st}${historyBox(l.id)}
+      ${W ? `<p class="withdrawn-note">${W.note}</p>` : ''}<p>${l.blurb}</p>${W ? '' : st}${historyBox(l.id)}
       <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><button type="button" data-stn="${s.id}">${s.name}</button>${lineCount[s.name] > 1 ? ' <span class="x">Interchange</span>' : ''}<span class="note">${s.note}</span></li>`).join('')}</ol>`;
     linesEl.appendChild(card);
   });
@@ -601,7 +609,9 @@
     const path = l.route.length ? l.route : l.stations.map(s => s.ll);
     L.polyline(path, { color: '#fff', weight: 11, opacity: 0.9 }).addTo(map);
     if (l.met) L.polyline(l.met, { color: '#6b7280', weight: 3, dashArray: '2 7', opacity: 0.9, interactive: false }).addTo(map);
-    if (l.clearance && l.clearance.length) {
+    if (l.abandoned) {
+      L.polyline(path, { color: l.color, weight: 5, opacity: 0.45, dashArray: '10 10' }).addTo(map);
+    } else if (l.clearance && l.clearance.length) {
       // Colour the beam by clearance to the nearest building: line colour, amber within 10 m, red within 4 m.
       const col = c => c < 4 ? '#d7263d' : c < 10 ? '#f2a516' : l.color;
       let run = [l.clearance[0]], cur = col(l.clearance[0][2]);
@@ -613,9 +623,9 @@
     }
     l.stations.forEach((s, i) => {
       const xchg = lineCount[s.name] > 1;
-      const m = L.marker(s.ll, { icon: L.divIcon({ className: '', html: `<div class="stn-pin${xchg ? ' xchg' : ''}" style="--c:${l.color}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }), title: s.name, alt: s.name, zIndexOffset: xchg ? 500 : 0 })
+      const m = L.marker(s.ll, { icon: L.divIcon({ className: '', html: `<div class="stn-pin${xchg ? ' xchg' : ''}${l.abandoned ? ' ghost' : ''}" style="--c:${l.color}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }), title: s.name, alt: s.name, zIndexOffset: xchg ? 500 : 0 })
         .bindTooltip(s.name, { permanent: true, direction: i % 2 ? 'bottom' : 'top', offset: [0, i % 2 ? 8 : -8], className: 'stn-label' })
-        .bindPopup(`<strong>${s.name}</strong><br>${s.note}`)
+        .bindPopup(`<strong>${s.name}</strong>${l.abandoned ? ' (withdrawn ' + l.abandoned.year + ')' : ''}<br>${s.note}`)
         .addTo(map);
       m.on('click', () => { const li = document.getElementById('stn-' + s.id); li.scrollIntoView({ behavior: 'smooth', block: 'center' }); li.querySelector('button').focus({ preventScroll: true }); });
       markers[s.id] = m; all.push(s.ll);
@@ -625,7 +635,7 @@
   // Station names crowd each other when zoomed out, so show them from zoom 15 (tap a dot to see one).
   const quiet = () => document.getElementById('map').classList.toggle('quiet', map.getZoom() < 15);
   map.on('zoomend', quiet); quiet();
-  document.getElementById('key').innerHTML = D.lines.map(l => `<span><i style="background:${l.color}"></i>${l.short}: ${l.name}</span>`).join('') +
+  document.getElementById('key').innerHTML = D.lines.map(l => `<span><i style="background:${l.color}${l.abandoned ? ';opacity:.45' : ''}"></i>${l.short}: ${l.name}${l.abandoned ? ' (withdrawn ' + l.abandoned.year + ')' : ''}</span>`).join('') +
     '<span><i style="background:repeating-linear-gradient(90deg,#6b7280 0 3px,transparent 3px 8px)"></i>The 1863 Met, underground</span>'+
     '<span><i style="background:#f2a516"></i>Within 10 m of buildings</span><span><i style="background:#d7263d"></i>Within 4 m or through buildings</span>';
 
