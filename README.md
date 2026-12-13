@@ -2,7 +2,7 @@
 
 A fan-made "what if": a monorail over the streets of London, growing until it covers Zone 1. Lines so far: Line 1, The 1863 Line (Paddington to Liverpool Street, above the first underground railway); Line 2, The 1868 Line (Westminster to Tower Hill along the Thames); Line 3, The Highwalk Line (Blackfriars to Old Street via the Barbican); Line 4, The 1840 Line (Tower Hill to Canary Wharf, beside the old London and Blackwall Railway, shown as withdrawn in 1985 in favour of the DLR, and left out of the 3D view); and Line 5, The 1884 Line (Paddington to Westminster via Kensington and Victoria), which with Line 1 now running on to Aldgate and Tower Hill closes the circle.
 
-Live at https://londonmonorail.neocities.org
+Live at https://londonmonorail.co.uk
 
 ![London Monorail share image](docs/share-image.png)
 
@@ -27,6 +27,6 @@ The site is styled as the report London never published: "Report No. 1" of the L
 
 <img src="docs/phone.png" width="300" alt="The site on a phone">
 
-Every push to `main` uploads `public/` to Neocities. The workflow checks the `NEOCITIES_API_KEY` secret belongs to the londonmonorail site before uploading.
+Hosted on Cloudflare Pages, connected to this repo: every push to `main` publishes `public/` (no build step). The old londonmonorail.neocities.org address forwards visitors to the new domain.
 
 Not connected to, or endorsed by, Transport for London. Map data © OpenStreetMap contributors (ODbL). Code under GPL-3.0.

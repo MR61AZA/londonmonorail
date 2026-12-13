@@ -35,8 +35,8 @@ jobs:
         uses: bcomnes/deploy-to-neocities@v3
         with:
           api_key: ${{ secrets.NEOCITIES_API_KEY }}
-          dist_dir: public
+          dist_dir: neocities-redirect
           cleanup: true
 
       - name: Show the site address
-        run: echo "Live at https://londonmonorail.neocities.org" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: echo "Neocities now sends visitors to https://londonmonorail.co.uk" | tee -a "$GITHUB_STEP_SUMMARY"
