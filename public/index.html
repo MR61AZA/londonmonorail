@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>London Monorail: a monorail over Zone 1</title>
-<meta name="description" content="The railway above London's streets: the story of the London Monorail, from the Board's 1964 report to opening day at the Barbican in 1973 and the nine lines over the city. Fan fiction.">
+<title>London Monorail: a 1964 monorail in today's London, in 3D</title>
+<meta name="description" content="A 1964 monorail, threading through today's London. Explore nine imagined elevated lines in a true-scale 3D model of central London, and read the story of the Board that never was. Fan fiction.">
 <meta name="theme-color" content="#d6e4ee">
-<meta property="og:title" content="London Monorail">
-<meta property="og:description" content="The railway above London's streets, from the 1964 report to opening day at the Barbican in 1973.">
+<meta property="og:title" content="London Monorail: a 1964 monorail in today's London">
+<meta property="og:description" content="Nine imagined 1964 monorail lines in a true-scale 3D model of today's London. A work of fiction.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://londonmonorail.co.uk/">
 <meta property="og:image" content="https://londonmonorail.co.uk/og-image.png">
@@ -272,10 +272,10 @@
   </div>
   <div class="hero">
     <div class="hero-text">
-      <p class="eyebrow">From the archive of the London Monorail Board</p>
+      <p class="eyebrow">An alternate history of London</p>
       <h1>A 1964 monorail, threading through today's London.</h1>
       <p class="intro">In 1964, an imaginary London Monorail Board drew up nine elevated lines to lift commuters above central London's gridlock. Explore our true-scale 3D model of present-day London to see what that network would look like winding past today's streets, landmarks, and skyscrapers.</p>
-      <p class="hero-cta"><a class="btn-red" href="#explore">Explore Today's London in 3D &rarr;</a><a class="link-caps" href="#idea">Read the 1964 Story &darr;</a></p>
+      <p class="hero-cta"><a class="btn-red" href="#explore">Explore London in 3D &rarr;</a><a class="link-caps" href="#idea">Read the 1964 Story &darr;</a></p>
       <p class="fiction-note">A work of fiction. The London Monorail Board never existed, but the buildings in the 3D map are real.</p>
     </div>
     <figure class="hero-fig">
@@ -289,15 +289,14 @@
   <section class="chapter" id="explore" aria-labelledby="explore-h">
     <p class="year">Try it</p>
     <h2 id="explore-h">See the 1964 network in today's London</h2>
-    <p class="lede">What happens when you drop a 1960s elevated railway onto real, modern-day London? Fly around a true-scale 3D map of Zone 1, built from real OpenStreetMap building heights, to see where the tracks glide past Buckingham Palace and the Barbican, and where today's skyline gets in the way.</p>
+    <p class="lede">What happens when you drop a 1960s elevated railway onto real, modern-day London? Fly around Zone 1, built from real OpenStreetMap building heights, to see where the tracks glide past Buckingham Palace and the Barbican, and where today's skyline gets in the way.</p>
         <div class="plate plate-3d" id="plate-3d">
       <div class="three-frame" id="three">
         <div class="three-bg"></div>
         <div class="three-cta">
           <div>
             <span class="badge">New: collision test</span>
-            <h3>The 3D scale map</h3>
-            <button type="button" class="btn-red" id="load3d">Open the 3D Map of Today's London &rarr;</button>
+            <button type="button" class="btn-red" id="load3d">Explore London in 3D &rarr;</button>
             <a class="link-caps" href="3d.html">Full screen</a>
             <p class="best">Best on laptop or full-screen mobile</p>
           </div>
@@ -371,7 +370,7 @@
     <figure class="photo wide"><picture><source type="image/webp" srcset="gallery/london-2026-480.webp 480w, gallery/london-2026-960.webp 960w, gallery/london-2026-1440.webp 1440w" sizes="(max-width: 1100px) 100vw, 1100px"><img width="2224" height="1511" src="gallery/london-2026.jpg" alt="A painting of Aldersgate Street in 2026 as imagined in 1964: a silver monorail, glass tube walkways, cable cars, a flying double-decker bus and people in silver coats" loading="lazy"></picture><figcaption class="plate-label">Plate E.1. Aldersgate Street, 2026. From the Board's exhibition, 1964</figcaption></figure>
     <div class="cols">
       <p>For its exhibition at the Barbican, the Board asked an artist to paint Aldersgate Street sixty years on: hoverbuses on cables, glass tube walkways, robot street sweepers and everyone in silver coats. The monorail came true. The flying buses did not.</p>
-      <p>One line never left the drawing board. Line 4, out to the West India Docks, was kept in reserve for the day the docks closed. When that day came in the 1980s, the Docklands Light Railway got there first. It is still shown on the map, faded.</p>
+      <p>One line never left the drawing board. Line 4, out to the West India Docks, was kept in reserve for the day the docks closed. When that day came in the 1980s, the Docklands Light Railway got there first. It is still shown on the map, dashed.</p>
     </div>
     <p><a class="link-caps" href="/gallery.html">See all the artists' impressions &rarr;</a></p>
   </section>
@@ -401,7 +400,7 @@ document.getElementById('load3d').addEventListener('click', () => {
   const t = document.getElementById('three'); t.classList.add('live'); t.replaceChildren(f);
 });
 </script>
-<script src="data/lines.js?v=20261213"></script>
+<script src="data/lines.js?v=20261216"></script>
 <script src="data/history.js?v=20261213"></script>
 <script>
 (function () {
