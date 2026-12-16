@@ -334,6 +334,9 @@ def main(ids):
         if line['stations'][-1].get('_shared'):
             route.append(tuple(line['stations'][-1]['ll']))
         line['route'] = [[round(p[0], 6), round(p[1], 6)] for p in route]
+        # Clean spurs, loops and zigzags out of the road-network route (tools/smooth.py).
+        import smooth
+        smooth.smooth_line(line)
 
         added = 0
         for e in fetch_buildings(line['route']):

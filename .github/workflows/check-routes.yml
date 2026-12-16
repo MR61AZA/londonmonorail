@@ -1,0 +1,20 @@
+name: Check the monorail routes
+
+# Fails if any line's route has a spike (the beam doubling back on itself) or a short loop,
+# so a jagged beam can't reach the live site unnoticed. Tight corners are listed but allowed.
+on:
+  push:
+    paths: ['data-src/lines.json', 'public/data/lines.js', 'tools/smooth.py', 'tools/survey.py']
+  pull_request:
+    paths: ['data-src/lines.json', 'public/data/lines.js', 'tools/smooth.py', 'tools/survey.py']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check routes
+        run: python3 tools/smooth.py --check
