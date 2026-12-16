@@ -254,14 +254,17 @@
   // Ride a line: the camera travels along the beam by itself, tilted and facing the way of travel.
   // Any drag, pinch or scroll on the map hands control back to the visitor.
   const rideSel = document.getElementById('ride');
-  D.lines.forEach(l => rideSel.add(new Option(l.short + ': ' + l.name, l.id)));
+  // Each line can be ridden either way; the menu names the stations at each end.
+  D.lines.forEach(l => { if (!B[l.id]) return; const a = l.stations[0].name, z = l.stations[l.stations.length - 1].name;
+    rideSel.add(new Option(a + ' to ' + z, l.id)); rideSel.add(new Option(z + ' to ' + a, l.id + '-r')); });
   const M_LAT = 110540, mLng = lat => 111320 * Math.cos(lat * Math.PI / 180);
   const rideM = (a, b) => Math.hypot((b[0] - a[0]) * M_LAT, (b[1] - a[1]) * mLng(a[0]));
   const head = (a, b) => (Math.atan2((b[1] - a[1]) * mLng(a[0]), (b[0] - a[0]) * M_LAT) * 180 / Math.PI + 360) % 360;
   let riding = 0;
   function stopRide() { riding = 0; rideSel.value = ''; }
   function ride(id) {
-    const P = B[id]; if (!P || P.length < 2) return;
+    const back = /-r$/.test(id), base = id.replace(/-r$/, '');
+    const P = B[base] && (back ? [...B[base]].reverse() : B[base]); if (!P || P.length < 2) return;
     touring = false; const run = ++riding;
     const cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + rideM(P[i - 1], P[i]));
     const total = cum[cum.length - 1];
@@ -284,7 +287,7 @@
   const BEAR_SIGN = -1;
   rideSel.addEventListener('change', () => rideSel.value ? ride(rideSel.value) : stopRide());
   ['pointerdown', 'wheel', 'touchstart'].forEach(ev => map.getContainer().addEventListener(ev, () => { if (riding) stopRide(); }, { passive: true }));
-  if (Q.get('ride') && B[Q.get('ride')]) { rideSel.value = Q.get('ride'); setTimeout(() => ride(Q.get('ride')), 1500); }
+  if (Q.get('ride') && B[Q.get('ride').replace(/-r$/, '')]) { rideSel.value = Q.get('ride'); setTimeout(() => ride(Q.get('ride')), 1500); }
   window._ride3d = ride;
 
   // Check the beam: marks every spot a real beam would struggle with. Red: a spike, where the beam
