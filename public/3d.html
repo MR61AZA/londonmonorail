@@ -88,7 +88,7 @@
   function unsupported(why) {
     mapEl.outerHTML = `<div class="unsupported"><h2>Your browser can't show the 3D view yet</h2>
       <p>It needs WebGPU, which is in recent versions of Safari, Chrome and Edge. ${why ? '(' + why + ')' : ''}</p>
-      <p><a href="./">Go back to the normal map</a>, which works everywhere.</p></div>`;
+      <p><a href="/">Back to the home page</a>, with the Board's drawn map.</p></div>`;
     document.getElementById('note').hidden = true;
   }
   if (!navigator.gpu) return unsupported('No WebGPU in this browser.');
