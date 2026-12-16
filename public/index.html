@@ -49,7 +49,7 @@
   .navbar { display: flex; align-items: center; gap: 18px; padding: 10px 28px; background: var(--band); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
   .navbar .est { font: 400 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--soft); white-space: nowrap; }
   .navbar nav { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 auto; }
-  .navbar nav a { font: 700 13.5px var(--sans); font-stretch: 90%; font-variation-settings: 'wdth' 90; letter-spacing: .03em; text-transform: uppercase; text-decoration: none; }
+  .navbar nav a { display: inline-block; padding: 6px 0; font: 700 13.5px var(--sans); font-stretch: 90%; font-variation-settings: 'wdth' 90; letter-spacing: .03em; text-transform: uppercase; text-decoration: none; }
   .navbar nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .btn-outline { font: 700 12.5px var(--sans); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; border: 1.5px solid var(--ink); border-radius: 6px; padding: 7px 12px; white-space: nowrap; }
   @media (max-width: 560px) { .domain { font-size: 11.5px; padding: 8px 10px; } .brand span { font-size: 15px; } .brand img { width: 56px; height: 36px; } }
@@ -58,6 +58,7 @@
   .hero { display: grid; grid-template-columns: 1fr 1.08fr; border-bottom: 1px solid var(--rule); }
   .hero-text { padding: 40px 28px 26px; display: flex; flex-direction: column; }
   .hero h1 { margin: 6px 0 18px; font: 800 clamp(38px, 5.8vw, 68px)/.96 var(--sans); font-stretch: 64%; font-variation-settings: 'wdth' 64; letter-spacing: -.005em; text-transform: uppercase; }
+  .fiction-note { margin: -12px 0 24px; font: 500 12.5px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--soft); }
   .hero .intro { margin: 0 0 24px; font-size: 18.5px; max-width: 30em; }
   .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
   .btn-red { background: var(--red); color: #fff; font: 700 14px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; padding: 14px 18px; border-radius: 4px; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
@@ -84,7 +85,7 @@
   .tile .cap { display: block; font-size: 14.5px; color: var(--soft); }
   .tile:hover .num b { text-decoration: underline; }
   @media (max-width: 860px) { .archive { grid-template-columns: 1fr; } .tiles { grid-template-columns: 1fr; gap: 22px; } .tile { border-left: 0; padding: 0; } }
-  .stamp { display: inline-block; font: 700 13px/1.15 var(--type); color: var(--red); border: 2.5px solid var(--red); border-radius: 4px; padding: 5px 9px; text-transform: uppercase; letter-spacing: .06em; transform: rotate(-4deg); opacity: .85; text-align: center; }
+  .stamp { display: inline-block; font: 700 13px/1.15 var(--type); color: var(--red); border: 2.5px solid var(--red); border-radius: 4px; padding: 5px 9px; text-transform: uppercase; letter-spacing: .06em; transform: rotate(-4deg); opacity: 1; text-align: center; }
 
   main { padding-bottom: 40px; } main.wrap { max-width: none; }
   .draft { background: #fff7e0; border-bottom: 1px solid var(--line); font-size: 17px; }
@@ -100,8 +101,8 @@
   .plate-cap { display: flex; justify-content: space-between; gap: 10px; font: 400 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 8px 2px 0; }
   #map { height: min(62vh, 520px); min-height: 340px; border: 1px solid var(--ink); background: #e9eef2; filter: saturate(.55) sepia(.08); }
   .leaflet-container { font: 16px var(--serif); }
-  .stn-pin { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--c, #c8102e); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
-  .stn-pin.xchg { width: 22px; height: 22px; margin: -2px; border-color: var(--ink); }
+  .stn-pin { margin: 4px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--c, #c8102e); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .stn-pin.xchg { width: 22px; height: 22px; margin: 2px; border-color: var(--ink); }
   .leaflet-tooltip.stn-label { font: 700 12px var(--sans); letter-spacing: .04em; border-radius: 0; padding: 1px 6px; border: 1px solid var(--ink); background: #fff; box-shadow: none; }
   #map.quiet .stn-label { display: none; }
   @media (max-width: 600px) { #map { height: 340px; min-height: 0; } }
@@ -111,7 +112,7 @@
   #lines { display: grid; gap: 22px; }
   .linecard { background: var(--card); border: 1px solid var(--rule); border-left: 8px solid var(--c); padding: 20px 22px 8px; }
   .linehead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-  .linehead .chip { font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c); padding: 0; }
+  .linehead .chip { font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 75%, #000); padding: 0; }
   .linehead h3 { margin: 0; font-size: 28px; font-stretch: 68%; font-variation-settings: 'wdth' 68; text-transform: uppercase; flex-basis: 100%; }
   .linehead .meta { color: var(--soft); font: 13px var(--mono); flex-basis: 100%; }
   .linecard > p { margin: 10px 0 14px; color: var(--soft); }
@@ -159,7 +160,7 @@
 
   .footbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding: 14px 28px; border-top: 1px solid var(--rule); background: var(--band); font: 400 12px/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--soft); }
   .footbar a { text-decoration: none; } .footbar a:hover { text-decoration: underline; }
-  .fine { max-width: 1280px; margin: 0 auto; padding: 14px 28px 26px; font: 10.5px/1.4 var(--sans); color: #7d8a80; }
+  .fine { max-width: 1280px; margin: 0 auto; padding: 14px 28px 26px; font: 13px/1.5 var(--sans); color: #c4cbbf; }
   .fine a { color: inherit; }
   .plate-3d { margin-top: 26px; }
   .three-frame { position: relative; height: min(70vh, 560px); min-height: 380px; border: 1px solid var(--ink); overflow: hidden; background: var(--card); }
@@ -255,9 +256,10 @@
       <p class="eyebrow">From the archive of the London Monorail Board</p>
       <h1>The railway above London's streets.</h1>
       <p class="intro">In 1964 London was jammed solid. The London Monorail Board looked up. Nine years later the first train glided through the Barbican, and for half a century the beam has carried Londoners above the traffic. This is its story.</p>
+      <p class="fiction-note">An imagined history. The Board and its railway never existed.</p>
     </div>
     <figure class="hero-fig">
-      <img src="brand/plate-042.jpg" width="1002" height="586" alt="A painting of a white and red monorail on a concrete viaduct passing the Barbican towers, with red buses and 1960s cars on the street below">
+      <picture><source type="image/webp" srcset="brand/plate-042-480.webp 480w, brand/plate-042-960.webp 960w" sizes="(max-width: 900px) 100vw, 640px"><img fetchpriority="high" src="brand/plate-042.jpg" width="1002" height="586" alt="A painting of a white and red monorail on a concrete viaduct passing the Barbican towers, with red buses and 1960s cars on the street below"></picture>
       <figcaption class="plate-label"><a href="/report.html">Plate 042. Aldersgate Street, as drawn for the 1964 report</a></figcaption>
     </figure>
   </div>
@@ -273,7 +275,7 @@
         <p>The Board took its idea from the Barbican, then rising from the bombsites of the City with walkways in the sky. If people could walk above the traffic, it argued, they could ride above it too. Each line would follow one of London's first underground railways, so the old routes would gain a new level.</p>
         <p><a class="link-caps" href="/report.html">Read the Board's Report No. 1, 1964 &rarr;</a></p>
       </div>
-      <a class="report-thumb" href="/report.html"><img src="brand/archive-03-barbican.jpg" alt="An elevated monorail station among the concrete Barbican blocks" loading="lazy"><span class="plate-label">Plate 017. A station on the highwalks</span></a>
+      <a class="report-thumb" href="/report.html"><picture><source type="image/webp" srcset="brand/archive-03-barbican-449.webp 449w" sizes="449px"><img width="449" height="214" src="brand/archive-03-barbican.jpg" alt="An elevated monorail station among the concrete Barbican blocks" loading="lazy"></picture><span class="plate-label">Plate 017. A station on the highwalks</span></a>
     </div>
   </section>
 
@@ -281,7 +283,7 @@
     <p class="year">The plan</p>
     <h2 id="plan-h">Nine lines over the city</h2>
     <p class="lede">A ring round the Circle, and lines across the West End, the City and the South Bank, one of them past the front of Buckingham Palace. Tap a station to see where it is.</p>
-    <div class="plate" id="map-sec"><div id="map" role="img" aria-label="Map of the London Monorail lines over central London"></div><div class="plate-cap"><span>Plate 1. The network</span><span>Drawn by the Board, 1964</span></div></div>
+    <div class="plate" id="map-sec"><div id="map" role="region" aria-label="Map of the London Monorail lines over central London"></div><div class="plate-cap"><span>Plate 1. The network</span><span>Drawn by the Board, 1964</span></div></div>
     <p class="map-key" id="key"></p>
         <div class="plate plate-3d" id="plate-3d" style="margin-top:30px">
       <div class="three-frame" id="three">
@@ -314,7 +316,7 @@
     <p class="year">1973</p>
     <h2 id="open-h">Opening day</h2>
     <div class="cols">
-      <figure class="photo"><img src="news/1973-grand-opening.jpg" alt="Crowds on the highwalks and pavements of Aldersgate Street as the first monorail train passes under a Grand Opening banner" loading="lazy"><figcaption class="plate-label">Plate N.1. Aldersgate Street, spring 1973</figcaption></figure>
+      <figure class="photo"><picture><source type="image/webp" srcset="news/1973-grand-opening-480.webp 480w, news/1973-grand-opening-960.webp 960w" sizes="(max-width: 760px) 100vw, 50vw"><img width="1135" height="608" src="news/1973-grand-opening.jpg" alt="Crowds on the highwalks and pavements of Aldersgate Street as the first monorail train passes under a Grand Opening banner" loading="lazy"></picture><figcaption class="plate-label">Plate N.1. Aldersgate Street, spring 1973</figcaption></figure>
       <div>
         <p>Crowds packed the highwalks, the balconies and both pavements of Aldersgate Street as the first public train glided through the Barbican. A banner across the footbridge read "Barbican Monorail Grand Opening", and Union flags hung from every level.</p>
         <p>The first stretch of Line 1 ran from Farringdon to Moorgate. The trains were white with a blue band, a livery that would last for twenty-seven years.</p>
@@ -326,16 +328,16 @@
     <p class="year">1977 to 2000</p>
     <h2 id="years-h">A London institution</h2>
     <div class="trio">
-      <figure class="photo"><img src="news/1977-silver-jubilee.jpg" alt="The Barbican hung with bunting for the Silver Jubilee, with a monorail train passing" loading="lazy"><figcaption><b>1977.</b> For the Silver Jubilee one train ran all summer in a special livery, under bunting strung from tower to tower.</figcaption></figure>
-      <figure class="photo"><img src="news/1985-everyday-service.jpg" alt="A weekday morning on Aldersgate Street, with commuters below and a monorail train above" loading="lazy"><figcaption><b>1985.</b> Just part of the daily commute. In twelve years the beam was never once closed by a traffic jam below.</figcaption></figure>
-      <figure class="photo"><img src="news/2000-millennium.jpg" alt="A new deeper blue monorail train at the Barbican, with Millennium flags" loading="lazy"><figcaption><b>2000.</b> New trains in a deeper blue for the Millennium, the same year Line 8 crossed the river to the South Bank.</figcaption></figure>
+      <figure class="photo"><picture><source type="image/webp" srcset="news/1977-silver-jubilee-480.webp 480w, news/1977-silver-jubilee-960.webp 960w" sizes="(max-width: 760px) 100vw, 33vw"><img width="1134" height="608" src="news/1977-silver-jubilee.jpg" alt="The Barbican hung with bunting for the Silver Jubilee, with a monorail train passing" loading="lazy"></picture><figcaption><b>1977.</b> For the Silver Jubilee one train ran all summer in a special livery, under bunting strung from tower to tower.</figcaption></figure>
+      <figure class="photo"><picture><source type="image/webp" srcset="news/1985-everyday-service-480.webp 480w, news/1985-everyday-service-960.webp 960w" sizes="(max-width: 760px) 100vw, 33vw"><img width="1135" height="608" src="news/1985-everyday-service.jpg" alt="A weekday morning on Aldersgate Street, with commuters below and a monorail train above" loading="lazy"></picture><figcaption><b>1985.</b> Just part of the daily commute. In twelve years the beam was never once closed by a traffic jam below.</figcaption></figure>
+      <figure class="photo"><picture><source type="image/webp" srcset="news/2000-millennium-480.webp 480w, news/2000-millennium-960.webp 960w" sizes="(max-width: 760px) 100vw, 33vw"><img width="1134" height="608" src="news/2000-millennium.jpg" alt="A new deeper blue monorail train at the Barbican, with Millennium flags" loading="lazy"></picture><figcaption><b>2000.</b> New trains in a deeper blue for the Millennium, the same year Line 8 crossed the river to the South Bank.</figcaption></figure>
     </div>
   </section>
 
   <section class="chapter" id="imagined" aria-labelledby="imag-h">
     <p class="year">What they imagined</p>
     <h2 id="imag-h">London in 2026, as seen from 1964</h2>
-    <figure class="photo wide"><img src="gallery/london-2026.jpg" alt="A painting of Aldersgate Street in 2026 as imagined in 1964: a silver monorail, glass tube walkways, cable cars, a flying double-decker bus and people in silver coats" loading="lazy"><figcaption class="plate-label">Plate E.1. Aldersgate Street, 2026. From the Board's exhibition, 1964</figcaption></figure>
+    <figure class="photo wide"><picture><source type="image/webp" srcset="gallery/london-2026-480.webp 480w, gallery/london-2026-960.webp 960w, gallery/london-2026-1440.webp 1440w" sizes="(max-width: 1100px) 100vw, 1100px"><img width="2224" height="1511" src="gallery/london-2026.jpg" alt="A painting of Aldersgate Street in 2026 as imagined in 1964: a silver monorail, glass tube walkways, cable cars, a flying double-decker bus and people in silver coats" loading="lazy"></picture><figcaption class="plate-label">Plate E.1. Aldersgate Street, 2026. From the Board's exhibition, 1964</figcaption></figure>
     <div class="cols">
       <p>For its exhibition at the Barbican, the Board asked an artist to paint Aldersgate Street sixty years on: hoverbuses on cables, glass tube walkways, robot street sweepers and everyone in silver coats. The monorail came true. The flying buses did not.</p>
       <p>One line never left the drawing board. Line 4, out to the West India Docks, was kept in reserve for the day the docks closed. When that day came in the 1980s, the Docklands Light Railway got there first. It is still shown on the map, faded.</p>
@@ -455,7 +457,7 @@ document.getElementById('load3d').addEventListener('click', () => {
     }
     l.stations.forEach((s, i) => {
       const xchg = lineCount[s.name] > 1;
-      const m = L.marker(s.ll, { icon: L.divIcon({ className: '', html: `<div class="stn-pin${xchg ? ' xchg' : ''}${l.abandoned ? ' ghost' : ''}" style="--c:${l.color}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }), title: s.name, alt: s.name, zIndexOffset: xchg ? 500 : 0 })
+      const m = L.marker(s.ll, { icon: L.divIcon({ className: '', html: `<div class="stn-pin${xchg ? ' xchg' : ''}${l.abandoned ? ' ghost' : ''}" style="--c:${l.color}"></div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), title: s.name, alt: s.name, zIndexOffset: xchg ? 500 : 0 })
         .bindTooltip(s.name, { permanent: true, direction: i % 2 ? 'bottom' : 'top', offset: [0, i % 2 ? 8 : -8], className: 'stn-label' })
         .bindPopup(`<strong>${s.name}</strong>${l.abandoned ? ' (never built)' : ''}<br>${s.note}`)
         .addTo(map);
@@ -479,6 +481,15 @@ document.getElementById('load3d').addEventListener('click', () => {
 </script>
 <script>
 (() => { const big = document.querySelector('.pow'), mini = document.querySelector('.pow-mini');
+  // The 3D model needs WebGPU and a graphics adapter. Without them, don't send people to a page that can't draw.
+  function no3d() {
+    if (big) big.remove(); if (mini) mini.remove();
+    document.querySelectorAll('a[href="/3d.html"]').forEach(a => a.remove());
+    const cta = document.querySelector('.three-cta');
+    if (cta) cta.innerHTML = '<div><h3>Explore London in 3D</h3><p>The 3D model needs WebGPU, which this browser or device can\'t run yet. Try a recent version of Chrome, Edge or Safari on a laptop or a recent phone.</p></div>';
+  }
+  if (!navigator.gpu) { no3d(); return; }
+  navigator.gpu.requestAdapter().then(a => { if (!a) no3d(); }, no3d);
   if (big && mini && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => mini.classList.toggle('show', !e.isIntersecting)).observe(big); })();
 </script>
 </body>

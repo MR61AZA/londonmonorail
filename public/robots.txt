@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://londonmonorail.co.uk/sitemap.xml
