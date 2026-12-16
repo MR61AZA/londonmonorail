@@ -203,7 +203,7 @@
   const FLAT = { lines: [], bld: [] };
   D.lines.forEach(l => {
     const path = l.route.length ? l.route : l.stations.map(s => s.ll);
-    G.lines.push(...monorail(path, l.color, l.short + ': ' + l.name, near)); B.all.push(...path);
+    G.lines.push(...monorail(path, l.color, l.short + ': ' + l.name, near)); B.all.push(...path); B[l.id] = path;
     FLAT.lines.push([path, l.color, !l.route.length]);
     l.stations.forEach(s => G.lines.push(station(s.ll, 60, 16, 12, '#f4f1ea', s.name + ' station')));
   });
@@ -230,6 +230,18 @@
   document.getElementById('spin').addEventListener('click', () => map.setBearing((map.getBearing() + 45) % 360, { animate: true }));
   document.getElementById('tilt').addEventListener('click', () => map.setPitch(map.getPitch() > 5 ? 0 : 58, { animate: true }));
   document.getElementById('bar').hidden = false;
+  // ?line=l6 opens on one line (from the line cards on the home page). ?tour turns the view slowly
+  // until the visitor touches it, so the embed shows the heights before anyone has to learn the controls.
+  const Q = new URLSearchParams(location.search), want = Q.get('line');
+  if (want && B[want]) setTimeout(() => fit(want), 600);
+  if (Q.has('tour')) {
+    map.setPitch(58);
+    let on = true, b = map.getBearing();
+    const stop = () => { on = false; };
+    ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, stop, { once: true, capture: true }));
+    const step = () => { if (!on) return; b = (b + 0.08) % 360; map.setBearing(b); requestAnimationFrame(step); };
+    setTimeout(() => requestAnimationFrame(step), 1500);
+  }
   // The 3D engine can finish loading after the first draw and then waits for the map to move before
   // showing the buildings and the beam. Nudge the map by a pixel a few times while it settles.
   const nudge = () => { map.panBy([1, 0], { animate: false }); map.panBy([-1, 0], { animate: false }); };
