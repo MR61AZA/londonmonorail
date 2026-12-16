@@ -228,6 +228,25 @@
   @media (max-width: 600px) { .navbar { flex-wrap: nowrap; padding: 8px 14px; gap: 8px; } .navbar .est { display: none; } .navbar nav { order: 0; flex-basis: auto; flex-wrap: nowrap; gap: 12px; } .navbar nav a { font-size: 12px; white-space: nowrap; } .pow-mini { width: 46px; height: 46px; margin: -10px 0 -10px auto; } .pow-mini span { font-size: 12px; } }
   html { scroll-padding-top: 90px; }
   @keyframes powpop { from { transform: rotate(10deg) scale(.2); } to { transform: rotate(10deg) scale(1); } }
+  .three-cta .badge { display: inline-block; margin: 0 0 10px; padding: 4px 9px; font: 700 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: #b0362a; transform: rotate(-2deg); }
+  .three-cta .collide { font-size: 17px; font-weight: 600; color: var(--ink); }
+  .three-cta .collide b { padding: 0 4px; }
+  .three-cta .collide .amber { background: #f2a516; color: #1f2427; }
+  .three-cta .collide .red { background: #b0362a; color: #fff; }
+  .line-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+  .line-pills a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px 4px 4px; border: 1px solid var(--ink); background: var(--card); color: var(--ink); text-decoration: none; font: 700 14px var(--sans); }
+  .line-pills a i { display: grid; place-items: center; min-width: 28px; height: 28px; background: color-mix(in srgb, var(--c) 75%, #000); color: #fff; font: 700 13px var(--mono); font-style: normal; }
+  .line-pills a.ghost { opacity: .7; border-style: dashed; }
+  .line-pills a:hover, .line-pills a:focus-visible { background: var(--paper); text-decoration: underline; }
+  .linecard { scroll-margin-top: 70px; }
+  .ages-teaser { display: grid; grid-template-columns: 1fr 1.4fr; gap: 22px; align-items: center; margin-top: 30px; padding: 18px; border: 1px solid var(--ink); background: var(--card); box-shadow: 3px 3px 0 var(--ink); color: var(--ink); text-decoration: none; }
+  .ages-teaser .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ages-teaser img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
+  .ages-teaser b { display: block; font: 800 24px/1.05 var(--sans); font-stretch: 70%; font-variation-settings: 'wdth' 70; text-transform: uppercase; margin-bottom: 6px; }
+  .ages-teaser span { color: var(--soft); }
+  .ages-teaser em { display: inline-block; margin-top: 8px; font: 700 13px var(--mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: #b0362a; }
+  .ages-teaser:hover b, .ages-teaser:focus-visible b { text-decoration: underline; }
+  @media (max-width: 760px) { .ages-teaser { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -242,9 +261,9 @@
   <div class="navbar">
     <span class="est">Est. 1964 &middot; London Monorail Board</span>
     <nav aria-label="Main">
-      <a href="/#plan">The plan</a><a href="/#the-lines">The lines</a><a href="/gallery.html">Gallery</a><a href="/3d.html">3D</a><a href="/report.html">Report</a>
+      <a href="/#plan">The plan</a><a href="/#the-lines">The lines</a><a href="/gallery.html">Gallery</a><a href="/report.html">Report</a>
     </nav>
-    <a class="pow-mini" href="#plate-3d" aria-label="Explore London in 3D"><span>3D!</span></a>
+    <a class="pow-mini" href="#plate-3d" aria-label="Launch the 3D map"><span>3D!</span></a>
   </div>
   <div class="hero">
     <div class="hero-text">
@@ -284,13 +303,14 @@
         <div class="three-bg"></div>
         <div class="three-cta">
           <div>
+            <span class="badge">New: collision test</span>
             <h3>The 3D scale map</h3>
+            <p class="collide">Would it really fit? Watch the beam turn <b class="amber">amber</b> where it passes within 10&nbsp;m of a real building, and <b class="red">red</b> where it would hit one.</p>
             <p>A scale model of central London you can move around, with every monorail line on its beam and pylons, built over the real buildings at their true heights from OpenStreetMap.</p>
-            <button type="button" class="btn-red" id="load3d">Open the 3D model &rarr;</button>
+            <button type="button" class="btn-red" id="load3d">Launch the 3D map &rarr;</button>
             <a class="link-caps" href="3d.html">Full screen</a>
           </div>
           <ul>
-            <li><b>Look for</b> the beam turning amber where it squeezes within 10 m of a building, and red where it would hit one.</li>
             <li><b>To move</b>, drag. Scroll or pinch to zoom. "Turn" spins the view and "Flat / tilted" changes the angle.</li>
             <li><b>Best on</b> a laptop or a recent phone. On a phone, open it full screen.</li>
           </ul>
@@ -303,6 +323,8 @@
   <section class="chapter" id="the-lines" aria-labelledby="lines-h">
     <p class="year">The lines</p>
     <h2 id="lines-h">Each one built above an old railway</h2>
+    <p class="lede">Nine lines, each over one of London's first underground railways. Pick one to jump to it.</p>
+    <ul class="line-pills" id="line-pills" aria-label="The nine lines"></ul>
     <div id="lines"></div>
   </section>
 
@@ -326,6 +348,10 @@
       <figure class="photo"><picture><source type="image/webp" srcset="news/1985-everyday-service-480.webp 480w, news/1985-everyday-service-960.webp 960w" sizes="(max-width: 760px) 100vw, 33vw"><img width="1135" height="608" src="news/1985-everyday-service.jpg" alt="A weekday morning on Aldersgate Street, with commuters below and a monorail train above" loading="lazy"></picture><figcaption><b>1985.</b> Just part of the daily commute. In twelve years the beam was never once closed by a traffic jam below.</figcaption></figure>
       <figure class="photo"><picture><source type="image/webp" srcset="news/2000-millennium-480.webp 480w, news/2000-millennium-960.webp 960w" sizes="(max-width: 760px) 100vw, 33vw"><img width="1134" height="608" src="news/2000-millennium.jpg" alt="A new deeper blue monorail train at the Barbican, with Millennium flags" loading="lazy"></picture><figcaption><b>2000.</b> New trains in a deeper blue for the Millennium, the same year Line 8 crossed the river to the South Bank.</figcaption></figure>
     </div>
+    <a class="ages-teaser" href="/ages/1979.html">
+      <div class="thumbs"><img src="ages/thumb-1979.jpg" width="560" height="380" alt="" loading="lazy"><img src="ages/thumb-1996.jpg" width="560" height="380" alt="" loading="lazy"><img src="ages/thumb-2004.jpg" width="560" height="380" alt="" loading="lazy"></div>
+      <div><b>The Board online, 1979 to 2004</b><span>See our pages as they looked at the time: on Prestel teletext in 1979, then on the web in 1996 and 2004.</span><br><em>Step back to 1979 &rarr;</em></div>
+    </a>
   </section>
 
   <section class="chapter" id="imagined" aria-labelledby="imag-h">
@@ -382,7 +408,7 @@ document.getElementById('load3d').addEventListener('click', () => {
   D.lines.forEach(l => {
     const card = document.createElement('article');
     const W = l.abandoned;
-    card.className = 'linecard' + (W ? ' withdrawn' : '');
+    card.className = 'linecard' + (W ? ' withdrawn' : ''); card.id = 'line-' + l.id;
     card.style.setProperty('--c', l.color);
     const km = lengthKm(l.route.length ? l.route : l.stations.map(s => s.ll));
     const st = l.stats ? `<div class="gauges">${gauge(l.stats.clear, l.color, '10 m or more to spare')}${gauge(l.stats.amber, '#f2a516', 'within 10 m of buildings')}${gauge(l.stats.red, '#d7263d', 'within 4 m or through buildings')}</div>` : '';
@@ -394,6 +420,7 @@ document.getElementById('load3d').addEventListener('click', () => {
       <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><span class="stn">${s.name}</span>${lineCount[s.name] > 1 ? ' <span class="x">Interchange</span>' : ''}<span class="note">${s.note}</span></li>`).join('')}</ol></details>`;
     linesEl.appendChild(card);
   });
+  document.getElementById('line-pills').innerHTML = D.lines.map(l => `<li><a href="#line-${l.id}" style="--c:${l.color}"${l.abandoned ? ' class="ghost"' : ''}><i>${l.short.replace(/\D/g, '')}</i>${l.name}${l.abandoned ? ' (never built)' : ''}</a></li>`).join('');
 
   // One row of the clearance table: a bar showing the share of the beam in each clearance band.
   function gauge(pct, col, label) {
