@@ -302,6 +302,7 @@
           </div>
           <ul>
             <li><b>Spot the clashes with today's skyline:</b> the beam turns <b class="amber">amber</b> where it squeezes within 10&nbsp;m of a real building, and <b class="red">red</b> where a 1964 route hits modern development.</li>
+            <li><b>Ride a line:</b> pick one from "Ride a line" and the camera travels along the beam by itself. Touch the map to take over, or press Full screen.</li>
             <li><b>Move around:</b> drag to pan, scroll or pinch to zoom, and use Turn or Flat / Tilted to inspect street-level clearances.</li>
           </ul>
         </div>
@@ -426,7 +427,7 @@ document.getElementById('load3d').addEventListener('click', () => {
       <div class="linehead"><span class="chip">${l.short} &middot; ${W ? 'Never built' : 'Opened ' + OPENED[l.id]}</span><h3>${l.name}</h3>${W ? `<div class="stamp" aria-hidden="true">Never<br>built</div>` : ''}
         <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name}</span></div>
       ${W ? `<p class="withdrawn-note">${W.note}</p>` : ''}<p>${l.blurb}</p>
-      <p class="see3d"><a class="link-caps" href="3d.html?line=${l.id}">See ${W ? 'the unbuilt route' : 'this line'} in 3D &rarr;</a></p>
+      ${W ? '' : `<p class="see3d"><a class="link-caps" href="3d.html?ride=${l.id}">Ride this line in 3D &rarr;</a></p>`}
       <details class="more"><summary>${l.stations.length} stations${W ? '' : ', clearance'} and history</summary>${W ? '' : st}${historyBox(l.id)}
       <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><span class="stn">${s.name}</span>${lineCount[s.name] > 1 ? ' <span class="x">Interchange</span>' : ''}<span class="note">${s.note}</span></li>`).join('')}</ol></details>`;
     linesEl.appendChild(card);

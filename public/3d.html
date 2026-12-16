@@ -30,6 +30,10 @@
   .bar[hidden] { display: none; }
   .bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 8px; }
   .bar button, .bar label { font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .03em; border: 1.5px solid var(--purple); background: #f6f2e8; color: var(--ink); border-radius: 6px; padding: 5px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+  .bar select { font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; text-transform: uppercase; border: 1.5px solid var(--purple); background: #fff; color: var(--ink); border-radius: 4px; padding: 5px 6px; }
+  #fs { margin-left: auto; }
+  .immersive header, .immersive .note { display: none; }
+  .immersive #map { min-height: 0; }
   .bar label input { margin: 0; accent-color: var(--purple); }
   .bar .sep { flex-basis: 100%; height: 0; }
   .bar button[aria-pressed="true"] { background: var(--purple); color: #fff; }
@@ -64,6 +68,8 @@
   <button type="button" data-go="all">Whole network</button>
   <button type="button" id="spin">Turn</button>
   <button type="button" id="tilt">Flat / tilted</button>
+  <select id="ride" aria-label="Ride along a line"><option value="">Ride a line &#9656;</option></select>
+  <button type="button" id="fs" aria-pressed="false">Full screen</button>
   <span class="sep"></span>
   <button type="button" data-bg="street" aria-pressed="true">Street map</button>
   <button type="button" data-bg="satellite">Satellite</button>
@@ -234,14 +240,72 @@
   // until the visitor touches it, so the embed shows the heights before anyone has to learn the controls.
   const Q = new URLSearchParams(location.search), want = Q.get('line');
   if (want && B[want]) setTimeout(() => fit(want), 600);
+  let touring = false;
   if (Q.has('tour')) {
     map.setPitch(58);
-    let on = true, b = map.getBearing();
-    const stop = () => { on = false; };
+    touring = true; let b = map.getBearing();
+    const stop = () => { touring = false; };
     ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, stop, { once: true, capture: true }));
-    const step = () => { if (!on) return; b = (b + 0.08) % 360; map.setBearing(b); requestAnimationFrame(step); };
+    const step = () => { if (!touring) return; b = (b + 0.08) % 360; map.setBearing(b); requestAnimationFrame(step); };
     setTimeout(() => requestAnimationFrame(step), 1500);
   }
+
+  // Ride a line: the camera travels along the beam by itself, tilted and facing the way of travel.
+  // Any drag, pinch or scroll on the map hands control back to the visitor.
+  const rideSel = document.getElementById('ride');
+  D.lines.forEach(l => rideSel.add(new Option(l.short + ': ' + l.name, l.id)));
+  const M_LAT = 110540, mLng = lat => 111320 * Math.cos(lat * Math.PI / 180);
+  const rideM = (a, b) => Math.hypot((b[0] - a[0]) * M_LAT, (b[1] - a[1]) * mLng(a[0]));
+  const head = (a, b) => (Math.atan2((b[1] - a[1]) * mLng(a[0]), (b[0] - a[0]) * M_LAT) * 180 / Math.PI + 360) % 360;
+  let riding = 0;
+  function stopRide() { riding = 0; rideSel.value = ''; }
+  function ride(id) {
+    const P = B[id]; if (!P || P.length < 2) return;
+    touring = false; const run = ++riding;
+    const cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + rideM(P[i - 1], P[i]));
+    const total = cum[cum.length - 1];
+    const at = d => { d = Math.max(0, Math.min(total, d)); let i = 1; while (i < cum.length - 1 && cum[i] < d) i++;
+      const t = (d - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1), a = P[i - 1], b = P[i]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    const SPEED = 70, AHEAD = 140, ZOOM = 17.6;   // metres per second of the camera, metres to look ahead
+    let d = 0, last = 0, bear = head(at(0), at(AHEAD));
+    map.setPitch(60); map.setView(at(0), ZOOM, { animate: false }); map.setBearing(BEAR_SIGN * bear);
+    const step = now => {
+      if (run !== riding) return;
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now; d += SPEED * dt;
+      if (d >= total) return stopRide();
+      const want = head(at(d), at(d + AHEAD)); let diff = ((want - bear + 540) % 360) - 180;
+      bear = (bear + diff * Math.min(1, dt * 1.5) + 360) % 360;
+      map.setView(at(d), ZOOM, { animate: false }); map.setBearing(BEAR_SIGN * bear);
+      requestAnimationFrame(step);
+    };
+    setTimeout(() => requestAnimationFrame(step), 400);
+  }
+  const BEAR_SIGN = -1;
+  rideSel.addEventListener('change', () => rideSel.value ? ride(rideSel.value) : stopRide());
+  ['pointerdown', 'wheel', 'touchstart'].forEach(ev => map.getContainer().addEventListener(ev, () => { if (riding) stopRide(); }, { passive: true }));
+  if (Q.get('ride') && B[Q.get('ride')]) { rideSel.value = Q.get('ride'); setTimeout(() => ride(Q.get('ride')), 1500); }
+  window._ride3d = ride;
+
+  // Full screen: the real thing where the browser allows it (inside the homepage embed too).
+  // iPhone Safari has no full screen for pages, so there the embed opens the 3D page on its own,
+  // and the 3D page hides its header and notes to give the map the whole screen.
+  const fsBtn = document.getElementById('fs'), root = document.documentElement;
+  const canFS = !!(root.requestFullscreen || root.webkitRequestFullscreen) && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const inFrame = window.self !== window.top;
+  fsBtn.addEventListener('click', () => {
+    if (canFS) {
+      if (isFS()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    } else if (inFrame) {
+      const q = new URLSearchParams(); if (rideSel.value) q.set('ride', rideSel.value); q.set('full', '');
+      window.open('3d.html?' + q.toString().replace(/=(&|$)/g, '$1'), '_top');
+    } else {
+      root.classList.toggle('immersive'); fsBtn.setAttribute('aria-pressed', root.classList.contains('immersive')); map.invalidateSize();
+    }
+  });
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { fsBtn.setAttribute('aria-pressed', isFS()); fsBtn.textContent = isFS() ? 'Exit full screen' : 'Full screen'; setTimeout(() => map.invalidateSize(), 200); }));
+  if (Q.has('full') && !canFS) { root.classList.add('immersive'); fsBtn.setAttribute('aria-pressed', 'true'); setTimeout(() => map.invalidateSize(), 200); }
   // The 3D engine can finish loading after the first draw and then waits for the map to move before
   // showing the buildings and the beam. Nudge the map by a pixel a few times while it settles.
   const nudge = () => { map.panBy([1, 0], { animate: false }); map.panBy([-1, 0], { animate: false }); };
