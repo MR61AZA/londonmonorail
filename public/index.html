@@ -230,9 +230,10 @@
   @keyframes powpop { from { transform: rotate(10deg) scale(.2); } to { transform: rotate(10deg) scale(1); } }
   .three-cta .badge { display: inline-block; margin: 0 0 10px; padding: 4px 9px; font: 700 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: #b0362a; transform: rotate(-2deg); }
   .three-cta .collide { font-size: 17px; font-weight: 600; color: var(--ink); }
-  .three-cta .collide b { padding: 0 4px; }
-  .three-cta .collide .amber { background: #f2a516; color: #1f2427; }
-  .three-cta .collide .red { background: #b0362a; color: #fff; }
+  .three-cta li b.amber, .three-cta li b.red { padding: 0 4px; }
+  .three-cta .best { margin: 10px 0 0; font-size: 14px; color: var(--soft); }
+  .three-cta .amber { background: #f2a516; color: #1f2427; }
+  .three-cta .red, #three .three-cta li b.red { background: #b0362a; color: #fff; }
   .line-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
   .line-pills a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px 4px 4px; border: 1px solid var(--ink); background: var(--card); color: var(--ink); text-decoration: none; font: 700 14px var(--sans); }
   .line-pills a i { display: grid; place-items: center; min-width: 28px; height: 28px; background: color-mix(in srgb, var(--c) 75%, #000); color: #fff; font: 700 13px var(--mono); font-style: normal; }
@@ -249,7 +250,6 @@
   @media (max-width: 760px) { .ages-teaser { grid-template-columns: 1fr; } }
   .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 18px; }
   .hero-cta .btn-red { font-size: 16px; padding: 16px 22px; }
-  .hero-cta span { font: 600 15px/1.3 var(--sans); color: var(--soft); max-width: 16em; }
   .see3d { margin: 0 0 12px; }
   #explore .plate-3d { margin-top: 18px; }
 </style>
@@ -273,10 +273,10 @@
   <div class="hero">
     <div class="hero-text">
       <p class="eyebrow">From the archive of the London Monorail Board</p>
-      <h1>The railway above London's streets.</h1>
-      <p class="intro">In 1964 London was jammed solid. The London Monorail Board looked up. Nine years later the first train glided through the Barbican, and for half a century the beam has carried Londoners above the traffic. This is its story.</p>
-      <p class="hero-cta"><a class="btn-red" href="#explore">Explore the 3D map &rarr;</a><span>Would a 1964 monorail fit through today's London?</span></p>
-      <p class="fiction-note">A work of fiction. The London Monorail Board and its railway never existed.</p>
+      <h1>A 1964 monorail, threading through today's London.</h1>
+      <p class="intro">In 1964, an imaginary London Monorail Board drew up nine elevated lines to lift commuters above central London's gridlock. Explore our true-scale 3D model of present-day London to see what that network would look like winding past today's streets, landmarks, and skyscrapers.</p>
+      <p class="hero-cta"><a class="btn-red" href="#explore">Explore Today's London in 3D &rarr;</a><a class="link-caps" href="#idea">Read the 1964 Story &darr;</a></p>
+      <p class="fiction-note">A work of fiction. The London Monorail Board never existed, but the buildings in the 3D map are real.</p>
     </div>
     <figure class="hero-fig">
       <picture><source type="image/webp" srcset="brand/plate-042-480.webp 480w, brand/plate-042-960.webp 960w" sizes="(max-width: 900px) 100vw, 640px"><img fetchpriority="high" src="brand/plate-042.jpg" width="1002" height="586" alt="A painting of a white and red monorail on a concrete viaduct passing the Barbican towers, with red buses and 1960s cars on the street below"></picture>
@@ -288,8 +288,8 @@
 
   <section class="chapter" id="explore" aria-labelledby="explore-h">
     <p class="year">Try it</p>
-    <h2 id="explore-h">Would a 1964 monorail fit through modern London?</h2>
-    <p class="lede">We built all nine lines at true scale over the real city, with today's buildings at their real heights: past the front of Buckingham Palace, along the Embankment and through the towers of the Barbican. A clash detector shows every place the beam squeezes past a building, or would hit one.</p>
+    <h2 id="explore-h">See the 1964 network in today's London</h2>
+    <p class="lede">What happens when you drop a 1960s elevated railway onto real, modern-day London? Fly around a true-scale 3D map of Zone 1, built from real OpenStreetMap building heights, to see where the tracks glide past Buckingham Palace and the Barbican, and where today's skyline gets in the way.</p>
         <div class="plate plate-3d" id="plate-3d">
       <div class="three-frame" id="three">
         <div class="three-bg"></div>
@@ -297,13 +297,13 @@
           <div>
             <span class="badge">New: collision test</span>
             <h3>The 3D scale map</h3>
-            <p class="collide">Would it really fit? Watch the beam turn <b class="amber">amber</b> where it passes within 10&nbsp;m of a real building, and <b class="red">red</b> where it would hit one.</p>
-            <p>A scale model of central London you can move around, with every monorail line on its beam and pylons, built over the real buildings at their true heights from OpenStreetMap.</p>
-            <button type="button" class="btn-red" id="load3d">Launch the 3D map &rarr;</button>
+            <button type="button" class="btn-red" id="load3d">Open the 3D Map of Today's London &rarr;</button>
             <a class="link-caps" href="3d.html">Full screen</a>
+            <p class="best">Best on laptop or full-screen mobile</p>
           </div>
           <ul>
-            <li><b>Best on</b> a laptop or a recent phone. Drag to move, pinch or scroll to zoom.</li><li><b>Try</b> Line 6 past Buckingham Palace, and Line 3 up through the Barbican.</li>
+            <li><b>Spot the clashes with today's skyline:</b> the beam turns <b class="amber">amber</b> where it squeezes within 10&nbsp;m of a real building, and <b class="red">red</b> where a 1964 route hits modern development.</li>
+            <li><b>Move around:</b> drag to pan, scroll or pinch to zoom, and use Turn or Flat / Tilted to inspect street-level clearances.</li>
           </ul>
         </div>
       </div>
