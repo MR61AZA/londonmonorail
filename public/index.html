@@ -22,7 +22,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
   :root { --outer: #1b231e; --paper: #efe9dc; --band: #e6dfcf; --card: #f6f2e8; --ink: #1f2427; --soft: #4f5559; --rule: #cbc2ae; --red: #b0362a; --line: #d6cfbd; --cover-deep: #d9d1bf;
     --sans: "Archivo Var", Archivo, "Helvetica Neue", Arial, sans-serif; --serif: var(--sans); --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; --type: "Courier Prime", "Courier New", monospace;
@@ -99,13 +98,11 @@
 
   .plate { border: 1px solid var(--ink); padding: 8px; background: var(--card); }
   .plate-cap { display: flex; justify-content: space-between; gap: 10px; font: 400 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 8px 2px 0; }
-  #map { height: min(62vh, 520px); min-height: 340px; border: 1px solid var(--ink); background: #e9eef2; filter: saturate(.55) sepia(.08); }
-  .leaflet-container { font: 16px var(--serif); }
+  .drawn-map { display: block; border: 1px solid var(--ink); background: #faf7f0; }
+  .drawn-map img { display: block; width: 100%; height: auto; }
+  .drawn-map:hover img, .drawn-map:focus-visible img { opacity: .92; }
   .stn-pin { margin: 4px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--c, #c8102e); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
   .stn-pin.xchg { width: 22px; height: 22px; margin: 2px; border-color: var(--ink); }
-  .leaflet-tooltip.stn-label { font: 700 12px var(--sans); letter-spacing: .04em; border-radius: 0; padding: 1px 6px; border: 1px solid var(--ink); background: #fff; box-shadow: none; }
-  #map.quiet .stn-label { display: none; }
-  @media (max-width: 600px) { #map { height: 340px; min-height: 0; } }
   .map-key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; color: var(--soft); margin: 14px 0 0; }
   .map-key i { display: inline-block; width: 26px; height: 6px; vertical-align: middle; margin-right: 6px; }
 
@@ -120,8 +117,7 @@
   ol.stops::before { content: ""; position: absolute; left: 10px; top: 14px; bottom: 26px; width: 8px; background: var(--c); }
   ol.stops li { position: relative; padding: 6px 0 10px 40px; }
   ol.stops li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 5px solid var(--c); box-sizing: border-box; }
-  ol.stops button { font: 700 17px var(--sans); background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; text-align: left; }
-  ol.stops button:hover, ol.stops button:focus-visible { text-decoration: underline; }
+  ol.stops .stn { font: 700 17px var(--sans); color: var(--ink); }
   ol.stops .x { font: 700 10.5px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #fff; background: var(--ink); padding: 2px 7px; margin-left: 6px; vertical-align: 2px; }
   ol.stops .note { display: block; color: var(--soft); font-size: 15.5px; }
 
@@ -209,6 +205,7 @@
   #three .three-cta li b { color: var(--ink); }
   @media (max-width: 760px) { #three .three-cta { grid-template-columns: 1fr; } }
   .three-cta .link-caps { white-space: nowrap; display: inline-block; }
+  .three-cta .no3d { margin: 0; padding: 10px 12px; border-left: 4px solid #c8372d; background: var(--paper); font-size: 15px; }
   @media (max-width: 600px) { .three-cta .btn-red { margin: 0 14px 10px 0; } }
   .pow { position: relative; z-index: 3; margin: -14px 0 -34px auto; width: 128px; height: 128px; display: grid; place-items: center; text-decoration: none; transform: rotate(10deg); transition: transform .15s; filter: drop-shadow(4px 4px 0 #1f2427); }
   .pow::before { content: ""; position: absolute; inset: 0; background: #1f2427; clip-path: polygon(50.0% 0.0%, 57.4% 12.7%, 69.1% 3.8%, 71.1% 18.4%, 85.4% 14.6%, 81.6% 28.9%, 96.2% 30.9%, 87.3% 42.6%, 100.0% 50.0%, 87.3% 57.4%, 96.2% 69.1%, 81.6% 71.1%, 85.4% 85.4%, 71.1% 81.6%, 69.1% 96.2%, 57.4% 87.3%, 50.0% 100.0%, 42.6% 87.3%, 30.9% 96.2%, 28.9% 81.6%, 14.6% 85.4%, 18.4% 71.1%, 3.8% 69.1%, 12.7% 57.4%, 0.0% 50.0%, 12.7% 42.6%, 3.8% 30.9%, 18.4% 28.9%, 14.6% 14.6%, 28.9% 18.4%, 30.9% 3.8%, 42.6% 12.7%); }
@@ -231,8 +228,6 @@
   @media (max-width: 600px) { .navbar { flex-wrap: nowrap; padding: 8px 14px; gap: 8px; } .navbar .est { display: none; } .navbar nav { order: 0; flex-basis: auto; flex-wrap: nowrap; gap: 12px; } .navbar nav a { font-size: 12px; white-space: nowrap; } .pow-mini { width: 46px; height: 46px; margin: -10px 0 -10px auto; } .pow-mini span { font-size: 12px; } }
   html { scroll-padding-top: 90px; }
   @keyframes powpop { from { transform: rotate(10deg) scale(.2); } to { transform: rotate(10deg) scale(1); } }
-  #map .leaflet-tile-pane { filter: grayscale(1) sepia(.45) contrast(.78) brightness(1.07); }
-  #map .leaflet-overlay-pane svg { filter: url(#pencil); }
 </style>
 </head>
 <body>
@@ -256,7 +251,7 @@
       <p class="eyebrow">From the archive of the London Monorail Board</p>
       <h1>The railway above London's streets.</h1>
       <p class="intro">In 1964 London was jammed solid. The London Monorail Board looked up. Nine years later the first train glided through the Barbican, and for half a century the beam has carried Londoners above the traffic. This is its story.</p>
-      <p class="fiction-note">An imagined history. The Board and its railway never existed.</p>
+      <p class="fiction-note">A work of fiction. The London Monorail Board and its railway never existed.</p>
     </div>
     <figure class="hero-fig">
       <picture><source type="image/webp" srcset="brand/plate-042-480.webp 480w, brand/plate-042-960.webp 960w" sizes="(max-width: 900px) 100vw, 640px"><img fetchpriority="high" src="brand/plate-042.jpg" width="1002" height="586" alt="A painting of a white and red monorail on a concrete viaduct passing the Barbican towers, with red buses and 1960s cars on the street below"></picture>
@@ -282,16 +277,15 @@
   <section class="chapter" id="plan" aria-labelledby="plan-h">
     <p class="year">The plan</p>
     <h2 id="plan-h">Nine lines over the city</h2>
-    <p class="lede">A ring round the Circle, and lines across the West End, the City and the South Bank, one of them past the front of Buckingham Palace. Tap a station to see where it is.</p>
-    <div class="plate" id="map-sec"><div id="map" role="region" aria-label="Map of the London Monorail lines over central London"></div><div class="plate-cap"><span>Plate 1. The network</span><span>Drawn by the Board, 1964</span></div></div>
-    <p class="map-key" id="key"></p>
+    <p class="lede">A ring round the Circle, and lines across the West End, the City and the South Bank, one of them past the front of Buckingham Palace. The Board drew the plan as a diagram. To see it at true scale, over the real streets and buildings, open the 3D model below.</p>
+    <div class="plate" id="map-sec"><a class="drawn-map" href="/report.html#p-06" aria-label="Plate 1, the proposed network. Open it in the 1964 report"><picture><source type="image/webp" srcset="brand/plate-001-network-640.webp 640w, brand/plate-001-network-1187.webp 1187w" sizes="(max-width: 1000px) 100vw, 960px"><img src="brand/plate-001-network.jpg" width="1187" height="805" loading="lazy" alt="The Board's diagram of the proposed network. Nine coloured lines: a loop through Paddington, Baker Street, King's Cross, Barbican, Aldgate and Tower Hill; lines across the West End, the City and the South Bank through Victoria, Westminster, Charing Cross, Bank and London Bridge; and a dashed line out to West India Docks, reserved for the 1980s."></picture></a><div class="plate-cap"><span>Plate 1. The proposed network, not to scale</span><span>Drawn by the Board, 1964</span></div></div>
         <div class="plate plate-3d" id="plate-3d" style="margin-top:30px">
       <div class="three-frame" id="three">
         <div class="three-bg"></div>
         <div class="three-cta">
           <div>
-            <h3>Explore London in 3D</h3>
-            <p>A model of central London you can move around, with every monorail line on its beam and pylons, built over the real buildings at their true heights from OpenStreetMap.</p>
+            <h3>The 3D scale map</h3>
+            <p>A scale model of central London you can move around, with every monorail line on its beam and pylons, built over the real buildings at their true heights from OpenStreetMap.</p>
             <button type="button" class="btn-red" id="load3d">Open the 3D model &rarr;</button>
             <a class="link-caps" href="3d.html">Full screen</a>
           </div>
@@ -302,7 +296,7 @@
           </ul>
         </div>
       </div>
-      <div class="plate-cap"><span>Plate 2. The network in three dimensions</span><span>Needs a recent browser</span></div>
+      <div class="plate-cap"><span>Plate 2. The network to scale, in three dimensions</span><span>Needs a recent browser</span></div>
     </div>
   </section>
 
@@ -371,7 +365,6 @@ document.getElementById('load3d').addEventListener('click', () => {
 });
 </script>
 <script src="data/lines.js?v=20261213"></script>
-<script src="vendor/leaflet/leaflet.js"></script>
 <script src="data/history.js?v=20261213"></script>
 <script>
 (function () {
@@ -398,7 +391,7 @@ document.getElementById('load3d').addEventListener('click', () => {
         <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name}</span></div>
       ${W ? `<p class="withdrawn-note">${W.note}</p>` : ''}<p>${l.blurb}</p>
       <details class="more"><summary>${l.stations.length} stations${W ? '' : ', clearance'} and history</summary>${W ? '' : st}${historyBox(l.id)}
-      <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><button type="button" data-stn="${s.id}">${s.name}</button>${lineCount[s.name] > 1 ? ' <span class="x">Interchange</span>' : ''}<span class="note">${s.note}</span></li>`).join('')}</ol></details>`;
+      <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><span class="stn">${s.name}</span>${lineCount[s.name] > 1 ? ' <span class="x">Interchange</span>' : ''}<span class="note">${s.note}</span></li>`).join('')}</ol></details>`;
     linesEl.appendChild(card);
   });
 
@@ -425,71 +418,21 @@ document.getElementById('load3d').addEventListener('click', () => {
     return m / 1000;
   }
 
-  // ---- map ----
-  if (!window.L) return;
-  const map = L.map('map', { scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 12 });
-  // Soft fence: only the centre is kept inside Zones 1 and 2, and only once a drag has finished, so fingers are never fought mid-swipe.
-  const FENCE = L.latLngBounds([[51.47, -0.22], [51.55, 0.0]]);
-  map.on('moveend', () => {
-    const c = map.getCenter();
-    if (FENCE.contains(c)) return;
-    const lat = Math.min(Math.max(c.lat, FENCE.getSouth()), FENCE.getNorth());
-    const lng = Math.min(Math.max(c.lng, FENCE.getWest()), FENCE.getEast());
-    map.panTo([lat, lng], { animate: true, duration: 0.6 });
-  });
-  const TILES = [
-    ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }],
-    ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' }],
-  ];
-  (function add(i) { if (i >= TILES.length) return; const t = L.tileLayer(...TILES[i]); let ok = 0, bad = 0;
-    t.on('tileload', () => ok++).on('tileerror', () => bad++).addTo(map);
-    setTimeout(() => { if (!ok && bad) { map.removeLayer(t); add(i + 1); } }, 4000); })(0);
-
-  const all = [], markers = {};
-  D.lines.forEach(l => {
-    const path = l.route.length ? l.route : l.stations.map(s => s.ll);
-    L.polyline(path, { color: '#fff', weight: 11, opacity: 0.9 }).addTo(map);
-    if (l.met) L.polyline(l.met, { color: '#6b7280', weight: 3, dashArray: '2 7', opacity: 0.9, interactive: false }).addTo(map);
-    if (l.abandoned) {
-      L.polyline(path, { color: l.color, weight: 5, opacity: 0.45, dashArray: '10 10' }).addTo(map);
-    } else {
-      L.polyline(path, { color: l.color, weight: 7, dashArray: l.route.length ? null : '1 12', lineCap: 'round' }).addTo(map);
-    }
-    l.stations.forEach((s, i) => {
-      const xchg = lineCount[s.name] > 1;
-      const m = L.marker(s.ll, { icon: L.divIcon({ className: '', html: `<div class="stn-pin${xchg ? ' xchg' : ''}${l.abandoned ? ' ghost' : ''}" style="--c:${l.color}"></div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), title: s.name, alt: s.name, zIndexOffset: xchg ? 500 : 0 })
-        .bindTooltip(s.name, { permanent: true, direction: i % 2 ? 'bottom' : 'top', offset: [0, i % 2 ? 8 : -8], className: 'stn-label' })
-        .bindPopup(`<strong>${s.name}</strong>${l.abandoned ? ' (never built)' : ''}<br>${s.note}`)
-        .addTo(map);
-      m.on('click', () => { const li = document.getElementById('stn-' + s.id); li.closest('details').open = true; li.scrollIntoView({ behavior: 'smooth', block: 'center' }); li.querySelector('button').focus({ preventScroll: true }); });
-      markers[s.id] = m; all.push(s.ll);
-    });
-  });
-  map.fitBounds(all, { padding: [30, 30] });
-  // Station names crowd each other when zoomed out, so show them from zoom 15 (tap a dot to see one).
-  const quiet = () => document.getElementById('map').classList.toggle('quiet', map.getZoom() < 15);
-  map.on('zoomend', quiet); quiet();
-  document.getElementById('key').innerHTML = D.lines.map(l => `<span><i style="background:${l.color}${l.abandoned ? ';opacity:.45' : ''}"></i>${l.short}: ${l.name}${l.abandoned ? ' (never built)' : ''}</span>`).join('') +
-    '<span><i style="background:repeating-linear-gradient(90deg,#6b7280 0 3px,transparent 3px 8px)"></i>The 1863 Met, underground</span>';
-
-  document.querySelectorAll('[data-stn]').forEach(b => b.addEventListener('click', () => {
-    const m = markers[b.dataset.stn]; if (!m) return;
-    document.getElementById('map-sec').scrollIntoView({ behavior: 'smooth' });
-    map.flyTo(m.getLatLng(), 16, { duration: 0.8 });
-  }));
 })();
 </script>
 <script>
 (() => { const big = document.querySelector('.pow'), mini = document.querySelector('.pow-mini');
-  // The 3D model needs WebGPU and a graphics adapter. Without them, don't send people to a page that can't draw.
+  // The 3D scale map is the headline feature, so it is always promoted. Where this browser can't draw it,
+  // say so in place of the button, rather than sending people to a page that stays blank.
   function no3d() {
-    if (big) big.remove(); if (mini) mini.remove();
-    document.querySelectorAll('a[href="/3d.html"]').forEach(a => a.remove());
-    const cta = document.querySelector('.three-cta');
-    if (cta) cta.innerHTML = '<div><h3>Explore London in 3D</h3><p>The 3D model needs WebGPU, which this browser or device can\'t run yet. Try a recent version of Chrome, Edge or Safari on a laptop or a recent phone.</p></div>';
+    const btn = document.getElementById('load3d'); if (!btn) return;
+    const note = document.createElement('p'); note.className = 'no3d';
+    note.innerHTML = '<b>This browser can\'t draw the 3D model yet.</b> It needs WebGPU: open this page in a recent Chrome, Edge or Safari on a laptop or a recent phone.';
+    const full = btn.parentNode.querySelector('a[href="3d.html"]'); if (full) full.remove();
+    btn.replaceWith(note);
   }
-  if (!navigator.gpu) { no3d(); return; }
-  navigator.gpu.requestAdapter().then(a => { if (!a) no3d(); }, no3d);
+  if (!navigator.gpu) no3d();
+  else navigator.gpu.requestAdapter().then(a => { if (!a) no3d(); }, no3d);
   if (big && mini && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => mini.classList.toggle('show', !e.isIntersecting)).observe(big); })();
 </script>
 </body>
