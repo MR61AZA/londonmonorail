@@ -176,13 +176,11 @@
     style: ({ properties: p }) => ({ bottom: p.b, top: p.t, color: p.c }),
     tooltip: ({ properties: p }) => p.n || name } });
 
-  // ---- Monorail: a raised beam on pylons ~30 m apart, coloured by clearance to the nearest building ----
-  function monorail(path, color, name, near) {
+  // ---- Monorail: a raised beam on pylons ~30 m apart, in the line's colour ----
+  function monorail(path, color, name) {
     const F = [], STEP = 12; let since = 0;   // 12 m pieces keep the whole network under the 3D engine's limit
     walk(path, STEP, (p, u) => {
-      const c = near ? near(p) : Infinity;
-      const col = c < 4 ? '#d7263d' : c < 10 ? '#f2a516' : color;
-      F.push(ribbon(p, u, STEP, 2.6, 0, { b: 6.5, t: 8.6, c: col, n: name + (isFinite(c) ? ' (' + Math.round(c) + ' m to the nearest building)' : '') }));
+      F.push(ribbon(p, u, STEP, 2.6, 0, { b: 6.5, t: 8.6, c: color, n: name }));
       since += STEP; if (since >= 30) { since = 0; F.push(box(p[0], p[1], 1.8, 1.8, { b: 0, t: 6.5, c: '#9aa1ad', n: name + ' pylon' })); }
     });
     return F;
@@ -197,24 +195,12 @@
     const ring = []; for (let i = 0; i < c.length; i += 2) ring.push([c[i + 1] / 1e5, (c[i] + 5150000) / 1e5]);
     return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { h, name: (name ? name + ', ' : '') + h + ' m' + (src === 'e' ? ' (estimated)' : '') } };
   });
-  // Distance to the nearest building corner, from a 25 m grid. Good enough for colouring the beam.
-  const grid = new Map(), CELL = 25;
-  bldFeatures.forEach(f => (f.geometry.coordinates[0] || []).forEach(([lo, la]) => {
-    const p = toM([la, lo]), key = Math.floor(p[0] / CELL) + ',' + Math.floor(p[1] / CELL);
-    if (!grid.has(key)) grid.set(key, []); grid.get(key).push(p);
-  }));
-  const samples = []; D.lines.forEach(l => (l.clearance || []).forEach(s => samples.push([toM([s[0], s[1]]), s[2]])));
-  const nearSample = samples.length ? (p => { let best = null, bd = Infinity; for (const [q, c] of samples) { const dd = dist(p, q); if (dd < bd) { bd = dd; best = c; } } return bd < 20 ? best : Infinity; }) : null;
-  const nearCorner = bldFeatures.length ? (p => { let best = Infinity; const gx = Math.floor(p[0] / CELL), gy = Math.floor(p[1] / CELL);
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) (grid.get((gx + dx) + ',' + (gy + dy)) || []).forEach(q => { best = Math.min(best, dist(p, q)); });
-    return best; }) : null;
-  const near = nearSample || nearCorner;
 
   const G = { lines: [], bld: [] }, B = { all: [] };
   const FLAT = { lines: [], bld: [] };
   D.lines.forEach(l => {
     const path = l.route.length ? l.route : l.stations.map(s => s.ll);
-    G.lines.push(...monorail(path, l.color, l.short + ': ' + l.name, near)); B.all.push(...path); B[l.id] = path;
+    G.lines.push(...monorail(path, l.color, l.short + ': ' + l.name)); B.all.push(...path); B[l.id] = path;
     FLAT.lines.push([path, l.color, !l.route.length]);
     l.stations.forEach(s => G.lines.push(station(s.ll, 60, 16, 12, '#f4f1ea', s.name + ' station')));
   });

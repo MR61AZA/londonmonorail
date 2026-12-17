@@ -192,6 +192,11 @@
   .photo figcaption b { color: var(--red); }
   .photo.wide { margin-bottom: 22px; }
   .photo.tall { max-width: 560px; margin-left: auto; margin-right: auto; }
+  .poster-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0 0 20px; }
+  .poster-strip a { display: block; color: inherit; text-decoration: none; background: var(--band); border: 1px solid var(--ink); padding: 6px; box-shadow: 3px 3px 0 var(--ink); }
+  .poster-strip img { display: block; width: 100%; height: auto; }
+  .poster-strip span { display: block; font: 500 12px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .04em; padding: 6px 2px 0; }
+  @media (max-width: 560px) { .poster-strip { gap: 8px; } .poster-strip a { padding: 4px; box-shadow: 2px 2px 0 var(--ink); } .poster-strip span { font-size: 10.5px; } }
   .report-thumb { display: block; text-decoration: none; }
   .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
   .trio.links { margin-top: 26px; }
@@ -276,7 +281,6 @@
   .linehead .sum { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; font: 12.5px var(--mono); color: var(--soft); }
   .minibar { display: flex; width: 120px; height: 8px; background: var(--line); }
   .minibar i { display: block; height: 100%; }
-  .sum .tight b { color: #8a5a00; } .sum .clash b { color: var(--red); }
   .line-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 20px; }
   .line-tools .jl { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
   .line-tools button { min-height: 36px; padding: 6px 12px; font: 600 14px var(--sans); color: var(--ink); background: var(--card); border: 1px solid var(--ink); border-radius: 18px; cursor: pointer; }
@@ -326,13 +330,12 @@
   <section class="chapter" id="explore" aria-labelledby="explore-h">
     <p class="year">Try it</p>
     <h2 id="explore-h">See the 1964 network in today's London</h2>
-    <p class="lede">What happens when you drop a 1960s elevated railway onto real, modern-day London? Fly around Zone 1, built from real OpenStreetMap building heights, to see where the tracks glide past Buckingham Palace and the Barbican, and where today's skyline gets in the way.</p>
+    <p class="lede">What happens when you drop a 1960s elevated railway onto real, modern-day London? Fly around Zone 1, built from real OpenStreetMap building heights, to see where the tracks glide past Buckingham Palace and the Barbican.</p>
         <div class="plate plate-3d" id="plate-3d">
       <div class="three-frame" id="three">
         <div class="three-bg"></div>
         <div class="three-cta">
           <div>
-            <span class="badge">New: collision test</span>
             <figure class="ride-clip">
               <video id="rideclip" src="media/ride-aldersgate.mp4" poster="media/ride-aldersgate.jpg" width="720" height="808" muted loop playsinline preload="none" aria-label="A short silent clip of the 3D map: the camera rides the beam up Aldersgate Street, past the Barbican towers"></video>
               <figcaption>Riding the beam up Aldersgate Street, past the Barbican. Recorded on an iPhone.</figcaption>
@@ -342,9 +345,8 @@
             <p class="best">Best on laptop or full-screen mobile</p>
           </div>
           <ul>
-            <li><b>Spot the clashes with today's skyline:</b> the beam turns <b class="amber">amber</b> where it squeezes within 10&nbsp;m of a real building, and <b class="red">red</b> where a 1964 route hits modern development.</li>
             <li><b>Ride a line:</b> pick one from "Ride a line" and the camera travels along the beam by itself. Touch the map to take over, or press Full screen.</li>
-            <li><b>Move around:</b> drag to pan, scroll or pinch to zoom, and use Turn or Flat / Tilted to inspect street-level clearances.</li>
+            <li><b>Move around:</b> drag to pan, scroll or pinch to zoom, and use Turn or Flat / Tilted to look at the streets up close.</li>
           </ul>
         </div>
       </div>
@@ -406,7 +408,13 @@
       <p>For its exhibition at the Barbican, the Board asked an artist to draw Barbican Central sixty years on: glass tube walkways, flying cars, a helipad on the roof and a robot carrying the post. The monorail came true. The flying cars did not.</p>
       <p>One line never left the drawing board. Line 4, out to the West India Docks, was kept in reserve for the day the docks closed. When that day came in the 1980s, the Docklands Light Railway got there first. It is still shown on the map, dashed.</p>
     </div>
-    <p><a class="link-caps" href="/gallery">See all the artists' impressions &rarr;</a></p>
+    <p class="year" style="margin-top:28px">The 1964 poster series</p>
+    <div class="poster-strip">
+      <a href="/gallery#palace"><img src="gallery/palace-plate-480.webp" width="480" height="640" alt="The monorail passing Buckingham Palace, from the 1964 poster series" loading="lazy"><span>Buckingham Palace</span></a>
+      <a href="/gallery#westminster"><img src="gallery/westminster-plate-480.webp" width="480" height="640" alt="The monorail along the river at Westminster, from the 1964 poster series" loading="lazy"><span>Westminster</span></a>
+      <a href="/gallery#bridge"><img src="gallery/bridge-plate-480.webp" width="480" height="640" alt="The monorail beside Tower Bridge, from the 1964 poster series" loading="lazy"><span>Pool of London</span></a>
+    </div>
+    <p><a class="link-caps" href="/gallery#posters">See all the artists' impressions &rarr;</a></p>
   </section>
 
   <section class="chapter" id="today" aria-labelledby="today-h">
