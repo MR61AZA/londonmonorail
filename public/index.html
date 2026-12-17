@@ -263,35 +263,17 @@
   .hero-cta .btn-red { font-size: 16px; padding: 16px 22px; }
   .see3d { margin: 0 0 12px; }
   #explore .plate-3d { margin-top: 18px; }
-  /* Navigation: where you are, and quick jumps to any line, era or station. */
+  /* Navigation: underline where you are. */
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .navbar nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--red); }
   .no-gpu .nav3d::after { content: "needs WebGPU"; margin-left: 6px; padding: 1px 5px; font: 500 10px/1.3 var(--mono); letter-spacing: .04em; color: var(--soft); border: 1px solid var(--soft); border-radius: 3px; vertical-align: 2px; text-decoration: none; display: inline-block; }
-  .jumpbar { position: absolute; left: 0; right: 0; top: 100%; display: flex; align-items: center; gap: 10px 22px; padding: 6px 28px; background: var(--paper); border-bottom: 1px solid var(--rule); box-shadow: 0 6px 14px rgba(0,0,0,.08); overflow-x: auto; scrollbar-width: none; visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .18s, transform .18s, visibility 0s .18s; }
-  .jumpbar::-webkit-scrollbar { display: none; }
-  .past-hero .jumpbar, .jumpbar:focus-within { visibility: visible; opacity: 1; transform: none; transition: opacity .18s, transform .18s; }
-  .jumpbar nav { display: flex; align-items: center; gap: 4px; flex: none; margin: 0; }
-  .jumpbar .jl { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin-right: 4px; }
-  #jump-lines { display: flex; gap: 4px; }
-  .jump-lines a { display: grid; place-items: center; width: 30px; height: 30px; background: color-mix(in srgb, var(--c) 75%, #000); color: #fff; font: 700 13px var(--mono); text-decoration: none; border: 2px solid transparent; }
-  .jump-lines a.ghost { background: transparent; color: var(--ink); border: 2px dashed color-mix(in srgb, var(--c) 75%, #000); }
-  .jump-lines a[aria-current] { outline: 3px solid var(--ink); outline-offset: 1px; }
-  .jump-eras a { padding: 6px 9px; font: 700 13px var(--sans); white-space: nowrap; text-decoration: none; border: 1px solid transparent; border-radius: 4px; }
-  .jump-eras a:hover { border-color: var(--rule); }
-  .jump-eras a[aria-current] { background: var(--ink); color: #fff; }
-  .stn-find { display: flex; flex: none; }
-  .stn-find input { width: 170px; height: 34px; padding: 4px 10px; font: 15px var(--sans); border: 1.5px solid var(--ink); border-right: 0; border-radius: 4px 0 0 4px; background: #fff; color: var(--ink); }
-  .stn-find button { width: 36px; height: 34px; border: 1.5px solid var(--ink); border-radius: 0 4px 4px 0; background: var(--ink); color: #fff; font: 700 16px var(--sans); cursor: pointer; }
-  .stn-find.miss input { border-color: var(--red); }
-  html { scroll-padding-top: 130px; }
-  .linecard { scroll-margin-top: 130px; }
-  ol.stops li { scroll-margin-top: 150px; }
+  html { scroll-padding-top: 70px; }
+  .linecard { scroll-margin-top: 70px; }
+  ol.stops li { scroll-margin-top: 90px; }
   @media (max-width: 600px) {
     .navbar { flex-wrap: nowrap; }
     .navbar nav { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
     .navbar nav::-webkit-scrollbar { display: none; }
-    .jumpbar { padding: 6px 14px; gap: 14px; }
-    .stn-find input { width: 136px; font-size: 16px; }
   }
 
   /* Line cards: the summary sits on top; stations open on demand. */
@@ -328,11 +310,6 @@
       <a href="#explore" data-spy="explore" class="nav3d">3D map</a><a href="#the-lines" data-spy="the-lines">Lines</a><a href="#idea" data-spy="history">History</a><a href="/ages/1979">Archive</a><a href="/report">Report</a><a href="/gallery">Gallery</a>
     </nav>
     <a class="pow-mini" href="#explore" aria-label="Launch the 3D map"><span>3D!</span></a>
-    <div class="jumpbar" id="jumpbar">
-      <form class="stn-find" id="stn-find" role="search"><label for="stn-q" class="vh">Find a station</label><input id="stn-q" list="stn-list" placeholder="Find a station" autocomplete="off" enterkeyhint="go"><datalist id="stn-list"></datalist><button type="submit" aria-label="Go to station">&rarr;</button></form>
-      <nav class="jump-lines" aria-label="Jump to a line"><span class="jl">Lines</span><span id="jump-lines"></span></nav>
-      <nav class="jump-eras" aria-label="Jump to an era"><span class="jl">Eras</span><a href="#idea" data-spy="idea">1964</a><a href="#opening" data-spy="opening">1973</a><a href="#years" data-spy="years">1977&ndash;2000</a><a href="#archive" data-spy="archive">Archive 1979&ndash;2004</a><a href="#imagined" data-spy="imagined">2026 vision</a></nav>
-    </div>
   </div>
   <div class="hero">
     <div class="hero-text">
@@ -402,7 +379,6 @@
   <section class="chapter" id="the-lines" aria-labelledby="lines-h">
     <p class="year">The lines</p>
     <h2 id="lines-h">Each one built above an old railway</h2>
-    <p class="lede">Nine lines, each over one of London's first underground railways. Pick one to jump to it.</p>
     <ul class="line-pills" id="line-pills" aria-label="The nine lines"></ul>
     <div class="line-tools" role="group" aria-label="Arrange the lines">
       <span class="jl">Order</span>
@@ -483,7 +459,6 @@ document.getElementById('load3d').addEventListener('click', () => {
 });
 </script>
 <script src="data/lines.js?v=20261216b"></script>
-<script src="data/history.js?v=20261213"></script>
 <script>
 (function () {
   const D = window.LM;
@@ -514,11 +489,10 @@ document.getElementById('load3d').addEventListener('click', () => {
       <div class="linehead"><span class="chip">${l.short} &middot; ${W ? 'Never built' : 'Opened ' + OPENED[l.id]}</span><h3>${l.name}</h3>${W ? `<div class="stamp" aria-hidden="true">Never<br>built</div>` : ''}
         <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name}</span>${sum}</div>
       ${W ? '' : `<p class="see3d"><a class="link-caps" href="3d.html?ride=${l.id}">Ride this line in 3D &rarr;</a></p>`}
-      <details class="more"><summary>${l.stations.length} stations${W ? '' : ', clearance'} and history</summary>${W ? '' : st}${historyBox(l.id)}
-      <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><span class="stn">${s.name}</span>${W ? '' : alsoLinks(l, s)}<span class="note">${s.note}</span></li>`).join('')}</ol></details>`;
+      <details class="more"><summary>${l.stations.length} stations${W ? '' : ' and clearance'}</summary>${W ? '' : st}
+      <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><span class="stn">${s.name}</span>${W ? '' : alsoLinks(l, s)}</li>`).join('')}</ol></details>`;
     linesEl.appendChild(card);
   });
-  document.getElementById('jump-lines').innerHTML = D.lines.map(l => `<a href="#line-${l.id}" data-spy="line-${l.id}" style="--c:${l.color}"${l.abandoned ? ' class="ghost"' : ''} title="${l.short}: ${l.name}${l.abandoned ? ' (never built)' : ''}">${l.short.replace(/\D/g, '')}</a>`).join('');
 
   // Order the cards by number, by how tight the beam is against buildings, or by opening year.
   document.querySelectorAll('.line-tools [data-sort]').forEach(b => b.addEventListener('click', () => {
@@ -551,26 +525,6 @@ document.getElementById('load3d').addEventListener('click', () => {
   const fromHash = () => { if (location.hash.startsWith('#stn-')) goStation(location.hash.slice(5)); };
   addEventListener('hashchange', fromHash); fromHash();
 
-  const names = Object.keys(served).sort();
-  D.lines.filter(l => l.abandoned).forEach(l => l.stations.forEach(s => { if (!served[s.name]) names.push(s.name); }));
-  document.getElementById('stn-list').innerHTML = names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">`).join('');
-  const find = document.getElementById('stn-find'), q = document.getElementById('stn-q');
-  const norm = t => t.toLowerCase().replace(/[^a-z]/g, '');
-  function lookup(t) {
-    const n = norm(t); if (!n) return null;
-    const all = D.lines.flatMap(l => l.stations.map(s => ({ l, s })));
-    const order = x => x.l.abandoned ? 1 : 0;
-    const hit = f => all.filter(f).sort((a, b) => order(a) - order(b))[0];
-    return hit(x => norm(x.s.name) === n) || hit(x => norm(x.s.name).startsWith(n)) || hit(x => norm(x.s.name).includes(n));
-  }
-  find.addEventListener('submit', e => {
-    e.preventDefault();
-    const h = lookup(q.value);
-    find.classList.toggle('miss', !h);
-    if (h) { q.value = h.s.name; q.blur(); goStation(h.s.id, true); }
-  });
-  q.addEventListener('change', () => { if (served[q.value]) find.requestSubmit(); });
-
   document.getElementById('line-pills').innerHTML = D.lines.map(l => `<li><a href="#line-${l.id}" style="--c:${l.color}"${l.abandoned ? ' class="ghost"' : ''}><i>${l.short.replace(/\D/g, '')}</i>${l.name}${l.abandoned ? ' (never built)' : ''}</a></li>`).join('');
 
   // "Also on Line 2, Line 8": each one jumps to the same station on that line.
@@ -582,15 +536,6 @@ document.getElementById('load3d').addEventListener('click', () => {
   // One row of the clearance table: a bar showing the share of the beam in each clearance band.
   function gauge(pct, col, label) {
     return `<div class="gauge" style="--gc:${col}"><b>${pct}%</b><span>${label}</span><div class="bar"><i style="width:${pct}%"></i></div></div>`;
-  }
-
-  function historyBox(id) {
-    const H = (window.LM_HISTORY || {})[id];
-    if (!H || !H.length) return '';
-    const item = h => `<div class="hist-item"><div class="yr">${h.year}</div><div><h4>${h.title}</h4><p>${h.text}</p></div></div>`;
-    const first = H.slice(0, 2).map(item).join(''), rest = H.slice(2);
-    return `<aside class="history" aria-label="Underground history"><p class="eyebrow">APPENDIX: NOTES FROM THE UNDERGROUND'S HISTORY</p>${first}` +
-      (rest.length ? `<details><summary>More history (${rest.length})</summary>${rest.map(item).join('')}</details>` : '') + `</aside>`;
   }
 
   function lengthKm(pts) {
@@ -621,11 +566,7 @@ document.getElementById('load3d').addEventListener('click', () => {
   else navigator.gpu.requestAdapter().then(a => { if (!a) no3d(); }, no3d);
   if (big && mini && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => mini.classList.toggle('show', !e.isIntersecting)).observe(big);
 
-  // Once the hero has scrolled away, show the quick-jump bar under the main bar.
-  const hero = document.querySelector('.hero');
-  if (hero && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => document.body.classList.toggle('past-hero', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(hero);
-
-  // Mark where the reader is: the main bar, the era links and the line numbers all follow the scroll.
+  // Mark where the reader is: the main bar follows the scroll.
   const bar = document.querySelector('.navbar');
   const sections = ['explore', 'idea', 'plan', 'the-lines', 'opening', 'years', 'archive', 'imagined', 'today'].map(id => document.getElementById(id)).filter(Boolean);
   const MAIN = { explore: 'explore', plan: 'the-lines', 'the-lines': 'the-lines', idea: 'history', opening: 'history', years: 'history', archive: 'history', imagined: 'history' };
@@ -636,9 +577,6 @@ document.getElementById('load3d').addEventListener('click', () => {
     const y = bar.getBoundingClientRect().bottom + 110;
     let cur = null; for (const s of sections) if (s.getBoundingClientRect().top <= y) cur = s.id;
     mark('.navbar > nav a', MAIN[cur]);
-    mark('.jump-eras a', cur);
-    let line = null; document.querySelectorAll('.linecard').forEach(c => { const r = c.getBoundingClientRect(); if (r.top <= y && r.bottom > y) line = c.id; });
-    mark('.jump-lines a', line);
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
   addEventListener('resize', spy); spy(); })();
