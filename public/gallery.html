@@ -367,10 +367,12 @@
   const links = [...document.querySelectorAll('.poster-grid a[data-full], .album-grid a[data-full]')], dlg = document.getElementById('lb');
   if (!links.length || !dlg.showModal) return;
   const img = document.getElementById('lb-img'), cap = document.getElementById('lb-cap');
-  let i = 0;
-  const show = n => { i = (n + links.length) % links.length; const a = links[i];
+  // Posters and album photos each loop on their own when swiping.
+  const posters = links.filter(a => a.closest('.poster-grid')), photos = links.filter(a => !a.closest('.poster-grid'));
+  let i = 0, set = links;
+  const show = n => { i = (n + set.length) % set.length; const a = set[i];
     img.src = a.getAttribute('href'); img.alt = a.querySelector('img').alt; cap.textContent = a.parentNode.querySelector('figcaption').textContent; };
-  links.forEach((a, n) => a.addEventListener('click', e => { e.preventDefault(); show(n); dlg.showModal(); }));
+  links.forEach(a => a.addEventListener('click', e => { e.preventDefault(); set = posters.includes(a) ? posters : photos; show(set.indexOf(a)); dlg.showModal(); }));
   dlg.querySelector('.x').onclick = () => dlg.close();
   dlg.querySelector('.prev').onclick = () => show(i - 1);
   dlg.querySelector('.next').onclick = () => show(i + 1);
