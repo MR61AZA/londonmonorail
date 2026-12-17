@@ -41,7 +41,6 @@
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px; }
   .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
   .brand img { width: 78px; height: 50px; }
-  .brand img.badge { width: 116px; height: 90px; margin: -8px 0; }
   .brand span { font: 700 21px/1.05 Jost, Futura, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #162447; }
   .brand span em { font-style: normal; font-weight: 500; color: #c8372d; letter-spacing: .25em; }
   .brand-group { display: flex; align-items: center; gap: 14px; }
@@ -54,7 +53,7 @@
   .navbar nav a { font: 700 13.5px var(--sans); font-stretch: 90%; font-variation-settings: 'wdth' 90; letter-spacing: .03em; text-transform: uppercase; text-decoration: none; }
   .navbar nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .btn-outline { font: 700 12.5px var(--sans); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; border: 1.5px solid var(--ink); border-radius: 6px; padding: 7px 12px; white-space: nowrap; }
-  @media (max-width: 560px) { .domain { font-size: 11.5px; padding: 8px 10px; } .brand span { font-size: 15px; } .brand img { width: 56px; height: 36px; } .brand img.badge { width: 82px; height: 64px; margin: -4px 0; } }
+  @media (max-width: 560px) { .domain { font-size: 11.5px; padding: 8px 10px; } .brand span { font-size: 15px; } .brand img { width: 56px; height: 36px; } }
   @media (max-width: 900px) { .navbar { flex-wrap: wrap; } .navbar nav { margin: 0; order: 3; flex-basis: 100%; } .navbar .btn-outline { margin-left: auto; } }
 
   .hero { display: grid; grid-template-columns: 1fr 1.08fr; border-bottom: 1px solid var(--rule); }
@@ -202,7 +201,7 @@
 <div class="sheet">
 <header>
   <div class="topbar">
-    <div class="brand-group"><a class="brand" href="./" aria-label="London Monorail, home"><img class="badge" src="/brand/badge-120.webp" srcset="/brand/badge-120.webp 1x, /brand/badge-240.webp 2x" width="116" height="90" alt="London Monorail"></a></div>
+    <div class="brand-group"><a class="brand" href="./" aria-label="London Monorail, home"><img src="/brand/logo.svg" width="78" height="50" alt=""><span>London<br><em>Monorail</em></span></a></div>
   </div>
 </header>
   <div class="navbar">
