@@ -31,8 +31,9 @@
   header h1 span { font-size: 12px; font-weight: 700; color: #fff; background: var(--purple); border-radius: 999px; padding: 2px 8px; vertical-align: 2px; margin-left: 4px; }
   header a { color: var(--purple); font-weight: 700; text-decoration: none; margin-left: auto; }
   .bar[hidden] { display: none; }
-  .bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 8px; }
-  .bar button, .bar label { font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .03em; border: 1.5px solid var(--purple); background: #f6f2e8; color: var(--ink); border-radius: 6px; padding: 5px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 14px 8px; }
+  @media (max-width: 700px) { .bar { gap: 5px; padding: 0 10px 6px; } .bar button, .bar label, .bar select { padding: 5px 8px; font-size: 11.5px; } .bar #fs { order: -2; margin-left: 0; padding: 6px 10px; font-size: 13px; } .bar #ride { order: -1; flex: 1 1 120px; min-width: 0; width: 0; } header > a { display: none; } }
+  .bar button, .bar label { white-space: nowrap; font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .03em; border: 1.5px solid var(--purple); background: #f6f2e8; color: var(--ink); border-radius: 6px; padding: 5px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
   .bar select { font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; text-transform: uppercase; border: 1.5px solid var(--purple); background: #fff; color: var(--ink); border-radius: 4px; padding: 5px 6px; }
   .bar #fs { margin-left: auto; background: var(--ink); color: #fff; border-color: var(--ink); font: 700 14px/1 Archivo, Arial, sans-serif; letter-spacing: .03em; padding: 9px 14px; display: inline-flex; align-items: center; gap: 7px; }
   .bar #fs .ic { font-size: 17px; line-height: 1; }
@@ -66,19 +67,14 @@
   <a href="/">Back to the home page</a>
 </header>
 <div class="bar" id="bar" hidden>
-  <label><input type="checkbox" data-g="lines" checked> Monorail</label>
-  <label><input type="checkbox" data-g="bld" checked> Buildings</label>
-  <span class="sep"></span>
+  <input type="checkbox" data-g="lines" checked hidden>
+  <select id="ride" aria-label="Ride along a line"><option value="">Ride a line &#9656;</option></select>
   <button type="button" data-go="all">Whole network</button>
   <button type="button" id="spin">Turn</button>
   <button type="button" id="tilt">Flat / tilted</button>
-  <select id="ride" aria-label="Ride along a line"><option value="">Ride a line &#9656;</option></select>
-  <button type="button" id="check" aria-pressed="false">Check the beam</button>
+  <select id="bg" aria-label="Background map"><option value="street">Map: street</option><option value="satellite">Map: satellite</option><option value="plain">Map: plain</option></select>
+  <label><input type="checkbox" data-g="bld" checked> Buildings</label>
   <button type="button" id="fs" aria-pressed="false"><span class="ic" aria-hidden="true">&#10530;</span> <span class="tx">Full screen</span></button>
-  <span class="sep"></span>
-  <button type="button" data-bg="street" aria-pressed="true">Street map</button>
-  <button type="button" data-bg="satellite">Satellite</button>
-  <button type="button" data-bg="plain">Plain</button>
 </div>
 <div id="map"></div>
 <p class="note" id="note"><span id="draftnote" hidden></span>3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> by Raruto (GPL-3.0). Map data and building heights &copy; OpenStreetMap contributors.</p>
@@ -134,12 +130,11 @@
     plain: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, maxZoom: 19, attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors' }],
   };
   const street = base;
-  document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => {
+  document.getElementById('bg').addEventListener('change', e => {
     if (base) map.removeLayer(base);
-    base = b.dataset.bg === 'street' ? street : L.tileLayer(...BG[b.dataset.bg]);
+    base = e.target.value === 'street' ? street : L.tileLayer(...BG[e.target.value]);
     base.addTo(map); if (base.bringToBack) base.bringToBack();
-    document.querySelectorAll('[data-bg]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  }));
+  });
 
   // ---- simple flat-earth maths, fine at city-centre scale ----
   const LAT0 = 51.52, LNG0 = -0.13, K = Math.cos(LAT0 * Math.PI / 180);
@@ -280,40 +275,6 @@
   if (Q.get('ride') && B[Q.get('ride').replace(/-r$/, '')]) { rideSel.value = Q.get('ride'); setTimeout(() => ride(Q.get('ride')), 1500); }
   window._ride3d = ride;
 
-  // Check the beam: marks every spot a real beam would struggle with. Red: a spike, where the beam
-  // turns back by more than 150 degrees. Amber: a curve tighter than 25 m radius, measured over 10 m.
-  // The same check runs on GitHub (tools/smooth.py --check) whenever the route data changes.
-  const checkBtn = document.getElementById('check');
-  let checkLayer = null;
-  function runCheck() {
-    const marks = [], found = { red: 0, amber: 0 };
-    D.lines.forEach(l => {
-      const LL = l.route.length ? l.route : l.stations.map(s => s.ll);
-      const P = LL.map(p => [p[1] * mLng(p[0]), p[0] * M_LAT]);
-      const ang = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - b[0], c[1] - b[1]], n = Math.hypot(...u) * Math.hypot(...v);
-        return n ? Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / n))) * 180 / Math.PI : 0; };
-      for (let i = 1; i < P.length - 1; i++) if (ang(P[i - 1], P[i], P[i + 1]) > 150) { marks.push([LL[i], '#d7263d', l.short + ': the beam doubles back here']); found.red++; }
-      // Resample every 5 m, then measure the radius through points 10 m apart.
-      const S = [P[0]], SL = [LL[0]];
-      for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5));
-        for (let k = 1; k <= n; k++) { S.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); SL.push([LL[i - 1][0] + (LL[i][0] - LL[i - 1][0]) * k / n, LL[i - 1][1] + (LL[i][1] - LL[i - 1][1]) * k / n]); } }
-      let lastMark = -99;
-      for (let i = 2; i < S.length - 2; i++) {
-        const a = S[i - 2], b = S[i], c = S[i + 2], ab = Math.hypot(b[0] - a[0], b[1] - a[1]), bc = Math.hypot(c[0] - b[0], c[1] - b[1]), ac = Math.hypot(c[0] - a[0], c[1] - a[1]);
-        const area = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2, r = area > 1e-9 ? ab * bc * ac / (4 * area) : Infinity;
-        if (r < 25 && i - lastMark > 6) { marks.push([SL[i], '#f2a516', l.short + ': tight curve, about ' + Math.round(r) + ' m radius']); found.amber++; lastMark = i; }
-      }
-    });
-    checkLayer = L.layerGroup(marks.map(([p, c, t]) => L.circleMarker(p, { radius: 9, color: '#1f2427', weight: 2, fillColor: c, fillOpacity: 0.9 }).bindTooltip(t))).addTo(map);
-    checkBtn.textContent = `Check: ${found.red} spikes, ${found.amber} tight curves`;
-    return found;
-  }
-  checkBtn.addEventListener('click', () => {
-    if (checkLayer) { map.removeLayer(checkLayer); checkLayer = null; checkBtn.textContent = 'Check the beam'; checkBtn.setAttribute('aria-pressed', 'false'); return; }
-    stopRide(); runCheck(); checkBtn.setAttribute('aria-pressed', 'true');
-    map.setPitch(0); fit('all');
-  });
-  if (Q.has('check')) checkBtn.click();
 
   // Full screen: the real thing where the browser allows it (inside the homepage embed too).
   // iPhone Safari has no full screen for pages, so there the embed opens the 3D page on its own,
