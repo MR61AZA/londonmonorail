@@ -213,6 +213,22 @@
   .navbar nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--red); }
   @media (max-width: 600px) { .navbar nav { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; } }
   @keyframes powpop { from { transform: rotate(10deg) scale(.2); } to { transform: rotate(10deg) scale(1); } }
+  .album { padding: 8px 0 34px; border-bottom: 1px solid var(--rule); margin-bottom: 26px; }
+  .album > p { max-width: 44em; color: var(--soft); margin: 0 0 18px; }
+  .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .album-grid figure { margin: 0; background: var(--card); border: 1px solid var(--rule); padding: 8px; }
+  .album-grid a { display: block; }
+  .album-grid img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3.4; object-fit: cover; background: var(--band); }
+  .album-grid figcaption { font: 400 12px/1.4 var(--mono); letter-spacing: .03em; text-transform: uppercase; padding: 8px 2px 2px; color: var(--soft); }
+  dialog.lb { padding: 0; border: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
+  dialog.lb::backdrop { background: rgba(10,12,12,.97); }
+  .lb-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 56px 12px 16px; box-sizing: border-box; }
+  .lb-wrap img { max-width: 100%; max-height: calc(100% - 60px); object-fit: contain; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .lb-cap { color: #efe9dc; font: 400 13px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .03em; text-align: center; margin-top: 12px; max-width: 60em; }
+  .lb button { position: absolute; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(239,233,220,.14); color: #fff; font: 700 24px/1 var(--sans); cursor: pointer; }
+  .lb button:hover, .lb button:focus-visible { background: rgba(239,233,220,.3); }
+  .lb .x { top: 8px; right: 10px; } .lb .prev { left: 10px; top: 50%; } .lb .next { right: 10px; top: 50%; }
+  @media (max-width: 600px) { .album-grid { grid-template-columns: 1fr 1fr; gap: 8px; } .album-grid figure { padding: 5px; } .album-grid figcaption { font-size: 10.5px; } .lb .prev, .lb .next { top: auto; bottom: 14px; } }
 </style>
 </head>
 <body>
@@ -232,10 +248,22 @@
     <section class="news-head">
     <p class="eyebrow">London Monorail Board &bull; Artists' impressions</p>
     <h1>The monorail, as they drew it.</h1>
-    <p class="intro">Paintings made for the Board to show the public how the monorail would sit among London's landmarks, and one artist's guess at London in 2026.</p>
+    <p class="intro">Press cuttings, drawings and photographs from the Board's archive, the paintings made to show the public how the monorail would sit among London's landmarks, and one artist's guess at London in 2026.</p>
   </section>
 
 <main class="stories">
+  <section class="album" id="press" aria-labelledby="press-h">
+    <h2 id="press-h">Press and early construction</h2>
+    <p>From the first newspaper story in 1960 to opening day in 1973: drawings, press cuttings and site photographs from the Board's archive. Tap any picture to see it full size.</p>
+    <div class="album-grid">
+      <figure><a href="gallery/album/1960-chronicle-1800.webp" data-full><img src="gallery/album/1960-chronicle-640.webp" width="480" height="640" alt="The London Chronicle front page, 17 October 1960: Space-age monorail proposed for Barbican, with ministers around a scale model" loading="lazy"></a><figcaption>Press. The London Chronicle, 17 October 1960</figcaption></figure>
+      <figure><a href="gallery/album/1960-blueprint-1800.webp" data-full><img src="gallery/album/1960-blueprint-640.webp" width="480" height="640" alt="Blueprint of the straddle-beam monorail at the Barbican podium: elevation, cross-section and elevated station" loading="lazy"></a><figcaption>Drawing LM/B/1960/042. Barbican straddle-beam scheme, November 1960</figcaption></figure>
+      <figure><a href="gallery/album/1969-beam-148-1800.webp" data-full><img src="gallery/album/1969-beam-148-640.webp" width="640" height="480" alt="Black and white photograph of workers in hard hats guiding a concrete beam onto a pier, Barbican towers under construction behind" loading="lazy"></a><figcaption>Construction. Barbican site no. 3, beam no. 148, 16 April 1969</figcaption></figure>
+      <figure><a href="gallery/album/poster-above-the-barbican-1800.webp" data-full><img src="gallery/album/poster-above-the-barbican-640.webp" width="480" height="640" alt="Travel poster: a white and orange monorail on a beam above Barbican highwalks, buses and taxis below" loading="lazy"></a><figcaption>Poster. Tomorrow's transit above the Barbican</figcaption></figure>
+      <figure><a href="gallery/album/1973-barbican-station-1800.webp" data-full><img src="gallery/album/1973-barbican-station-640.webp" width="640" height="480" alt="Black and white photograph of a monorail arriving at Barbican elevated station above a busy street, October 1973" loading="lazy"></a><figcaption>Opening. Barbican elevated station, October 1973</figcaption></figure>
+      <figure><a href="gallery/album/1973-timetable-tickets-1800.webp" data-full><img src="gallery/album/1973-timetable-tickets-640.webp" width="640" height="480" alt="Timetable booklet, fold-out network map, coloured card tickets, a staff badge and a ticket punch on a wooden desk" loading="lazy"></a><figcaption>Ephemera. Summer 1973 timetable, tickets and staff badge</figcaption></figure>
+    </div>
+  </section>
   <section class="gal" id="palace">
     <h2>Buckingham Palace</h2>
     <p>Line 6 passes before the Palace by the Victoria Memorial, then climbs Constitution Hill. The Board's artists were asked to show that the beam would stand no higher than the plane trees.</p>
@@ -285,6 +313,27 @@
 </footer>
 </div>
 <p class="fine">Fan fiction, written in 2026. The Board never existed. Not connected to, or endorsed by, Transport for London. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
+<dialog class="lb" id="lb" aria-label="Picture viewer"><div class="lb-wrap"><img id="lb-img" alt=""><p class="lb-cap" id="lb-cap"></p></div><button class="x" type="button" aria-label="Close">&times;</button><button class="prev" type="button" aria-label="Previous picture">&larr;</button><button class="next" type="button" aria-label="Next picture">&rarr;</button></dialog>
+<script>
+(() => {
+  // Album viewer: tap a picture to open it full size, then swipe, use the arrows or the keyboard.
+  const links = [...document.querySelectorAll('.album-grid a[data-full]')], dlg = document.getElementById('lb');
+  if (!links.length || !dlg.showModal) return;
+  const img = document.getElementById('lb-img'), cap = document.getElementById('lb-cap');
+  let i = 0;
+  const show = n => { i = (n + links.length) % links.length; const a = links[i];
+    img.src = a.getAttribute('href'); img.alt = a.querySelector('img').alt; cap.textContent = a.parentNode.querySelector('figcaption').textContent; };
+  links.forEach((a, n) => a.addEventListener('click', e => { e.preventDefault(); show(n); dlg.showModal(); }));
+  dlg.querySelector('.x').onclick = () => dlg.close();
+  dlg.querySelector('.prev').onclick = () => show(i - 1);
+  dlg.querySelector('.next').onclick = () => show(i + 1);
+  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.classList.contains('lb-wrap')) dlg.close(); });
+  dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(i - 1); if (e.key === 'ArrowRight') show(i + 1); });
+  let x0 = null;
+  dlg.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  dlg.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1)); });
+})();
+</script>
 
 </body>
 </html>
