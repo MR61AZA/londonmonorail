@@ -294,6 +294,7 @@
   @keyframes flash { 0%, 35% { background: #ffe58a; } 100% { background: transparent; } }
   .no-gpu .see3d a::after { content: " (needs WebGPU)"; font-weight: 400; color: var(--soft); text-transform: none; }
 </style>
+<link rel="stylesheet" href="/lightbox.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>
@@ -405,13 +406,13 @@
     <p class="year">What they imagined</p>
     <h2 id="imag-h">The poster series, 1964</h2>
     <p class="lede">Before a single beam went up, the Board paid artists to paint the monorail among London's landmarks. The posters went up on hoardings all over town.</p>
-    <div class="poster-strip">
-      <a href="/gallery#palace"><img src="gallery/palace-plate-480.webp" width="480" height="640" alt="The monorail passing Buckingham Palace, from the 1964 poster series" loading="lazy"><span>Buckingham Palace</span></a>
-      <a href="/gallery#westminster"><img src="gallery/westminster-plate-480.webp" width="480" height="640" alt="The monorail along the river at Westminster, from the 1964 poster series" loading="lazy"><span>Westminster</span></a>
-      <a href="/gallery#bridge"><img src="gallery/bridge-plate-480.webp" width="480" height="640" alt="The monorail beside Tower Bridge, from the 1964 poster series" loading="lazy"><span>Pool of London</span></a>
-      <a href="/gallery#stpauls"><img src="gallery/stpauls-plate-480.webp" width="480" height="640" alt="The monorail passing St Paul's, from the 1964 poster series" loading="lazy"><span>St Paul's</span></a>
-      <a href="/gallery#kingscross"><img src="gallery/kingscross-plate-480.webp" width="480" height="640" alt="The monorail at St Pancras and King's Cross, from the 1964 poster series" loading="lazy"><span>King's Cross</span></a>
-      <a href="/gallery#terminus"><img src="gallery/terminus-plate-480.webp" width="480" height="640" alt="The monorail at a main line terminus, from the 1964 poster series" loading="lazy"><span>The terminus</span></a>
+    <div class="poster-strip" data-lb-group="posters">
+      <a href="/gallery#palace"><img src="gallery/palace-plate-480.webp" data-full="gallery/palace-plate.jpg" width="480" height="640" alt="The monorail passing Buckingham Palace, from the 1964 poster series" loading="lazy"><span>Buckingham Palace</span></a>
+      <a href="/gallery#westminster"><img src="gallery/westminster-plate-480.webp" data-full="gallery/westminster-plate.jpg" width="480" height="640" alt="The monorail along the river at Westminster, from the 1964 poster series" loading="lazy"><span>Westminster</span></a>
+      <a href="/gallery#bridge"><img src="gallery/bridge-plate-480.webp" data-full="gallery/bridge-plate.jpg" width="480" height="640" alt="The monorail beside Tower Bridge, from the 1964 poster series" loading="lazy"><span>Pool of London</span></a>
+      <a href="/gallery#stpauls"><img src="gallery/stpauls-plate-480.webp" data-full="gallery/stpauls-plate.jpg" width="480" height="640" alt="The monorail passing St Paul's, from the 1964 poster series" loading="lazy"><span>St Paul's</span></a>
+      <a href="/gallery#kingscross"><img src="gallery/kingscross-plate-480.webp" data-full="gallery/kingscross-plate.jpg" width="480" height="640" alt="The monorail at St Pancras and King's Cross, from the 1964 poster series" loading="lazy"><span>King's Cross</span></a>
+      <a href="/gallery#terminus"><img src="gallery/terminus-plate-480.webp" data-full="gallery/terminus-plate.jpg" width="480" height="640" alt="The monorail at a main line terminus, from the 1964 poster series" loading="lazy"><span>The terminus</span></a>
     </div>
     <p><a class="link-caps" href="/gallery#posters">See the posters, and London in 2026 as they imagined it &rarr;</a></p>
   </section>
@@ -488,5 +489,6 @@ document.getElementById('load3d').addEventListener('click', () => {
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
   addEventListener('resize', spy); spy(); })();
 </script>
+<script src="/lightbox.js" defer></script>
 </body>
 </html>
