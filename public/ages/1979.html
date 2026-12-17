@@ -18,11 +18,6 @@
   canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; filter: blur(.35px) saturate(1.15); }
   .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(rgba(0,0,0,.28) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55)); }
-  .keypad { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
-  .keypad button { font: 22px/1 "VT323", monospace; width: 52px; height: 44px; border-radius: 8px; border: 0; background: linear-gradient(#e9e3d6, #bdb5a5); color: #222; box-shadow: 0 3px 0 #6d665b; cursor: pointer; }
-  .keypad button:active { transform: translateY(2px); box-shadow: 0 1px 0 #6d665b; }
-  .keypad button.wide { width: auto; padding: 0 14px; font-size: 18px; }
-  .hint { color: #a59d90; font-size: 13px; margin-top: 12px; text-align: center; }
   .brandplate { text-align: center; margin-top: 14px; font: 12px/1 "IBM Plex Mono", monospace; letter-spacing: .3em; color: #8d867b; text-transform: uppercase; }
 </style>
 <link rel="stylesheet" href="/ages/ages-nav.css">
@@ -31,11 +26,6 @@
 <h1 style="position:absolute;left:-9999px">London Monorail on Prestel, 1979</h1>
 <div class="tv">
   <div class="screen"><canvas id="tt" width="640" height="500" role="img" aria-label="A Prestel viewdata screen"></canvas></div>
-  <div class="keypad" id="keys">
-    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button>
-    <button type="button" data-k="0">0</button><button type="button" class="wide" data-k="#">#&nbsp;Index</button>
-  </div>
-  <p class="hint">Tap a key, or type the number on your keyboard.</p>
   <p class="brandplate">Viewdata receiver</p>
 </div>
 <div id="text" class="visually-hidden" style="position:absolute;left:-9999px" aria-live="polite"></div>
@@ -81,46 +71,12 @@
       header(240); picture(2);
       centre(13, 'LONDON MONORAIL', 'y', null, 1);
       centre(15, 'AN ELEVATED RAILWAY FOR CENTRAL LONDON', 'c');
-      put(17, 4, '1', 'y'); put(17, 6, 'THE PLAN', 'w'); put(17, 22, '3', 'y'); put(17, 24, 'NEWS', 'w');
-      put(18, 4, '2', 'y'); put(18, 6, 'ROUTES', 'w');   put(18, 22, '4', 'y'); put(18, 24, 'THE REPORT', 'w');
+      put(17, 4, 'TRAINS EVERY FOUR MINUTES', 'w');
+      put(18, 4, '7AM TO MIDNIGHT, SEVEN DAYS', 'w');
       put(20, 4, 'NOW OPEN: PADDINGTON TO TOWER HILL', 'g');
-      footer('KEY A NUMBER   OR # FOR THIS INDEX');
-    },
-    '241': () => {
-      header(241); band(2, 'r'); put(2, 1, 'THE PLAN', 'w', 'r'); put(2, 30, '1 OF 1', 'y', 'r');
-      let r = 4;
-      ['The Board proposes four elevated lines above the main roads of Central London, with a branch out east to the docks.',
-       'Lines 1, 2 and 5 together make a ring round the centre. The trains run on a single concrete beam, high above the traffic.',
-       'The first section, Farringdon to Moorgate by way of the Barbican, opened in 1973.'].forEach(p => { wrap(p.toUpperCase(), 38).forEach(l => put(r++, 1, l, 'w')); r++; });
-      footer('0 OR # FOR THE INDEX');
-    },
-    '242': () => {
-      header(242); band(2, 'm'); put(2, 1, 'ROUTES', 'w', 'm');
-      const L = [['1', 'THE 1863 LINE', 'PADDINGTON-TOWER HILL', 'c'], ['2', 'THE 1868 LINE', 'WESTMINSTER-TOWER HILL', 'g'], ['3', 'THE HIGHWALK LINE', 'BLACKFRIARS-OLD ST', 'm'], ['4', 'THE 1840 LINE', 'TOWER HILL-WEST INDIA DK', 'g'], ['5', 'THE 1884 LINE', 'PADDINGTON-WESTMINSTER', 'r']];
-      L.forEach((l, i) => { const r = 4 + i * 3; put(r, 1, 'LINE ' + l[0], 'y'); put(r, 9, l[1], l[3]); put(r + 1, 9, l[2], 'w'); });
-      put(20, 1, 'LINES 1 AND 3 OPEN. MORE TO FOLLOW.', 'c');
-      footer('0 OR # FOR THE INDEX');
-    },
-    '243': () => {
-      header(243); band(2, 'g'); put(2, 1, 'NEWS', 'k', 'g');
-      let r = 4;
-      [['1977', 'JUBILEE TRAIN RUNS ALL SUMMER IN A SPECIAL LIVERY. EXTRA TRAINS ON THE DAY.'],
-       ['1976', 'LAST OF THE THREE BARBICAN TOWERS IS FINISHED BESIDE THE LINE.'],
-       ['1973', 'CROWDS FILL THE HIGHWALKS AS THE FIRST TRAIN RUNS THROUGH THE BARBICAN.']].forEach(([y, t]) => { put(r, 1, y, 'y'); wrap(t, 32).forEach(l => put(r++, 7, l, 'w')); r++; });
-      footer('0 OR # FOR THE INDEX');
-    },
-    '244': () => {
-      header(244); band(2, 'c'); put(2, 1, 'THE REPORT', 'k', 'c');
-      let r = 4;
-      wrap('REPORT NO. 1 OF THE LONDON MONORAIL BOARD, PROPOSALS FOR THE PERIOD 1964 TO 1990, IS STILL AVAILABLE BY POST.', 38).forEach(l => put(r++, 1, l, 'w'));
-      r++; put(r++, 1, 'PRICE 2s 6d. WRITE TO:', 'y');
-      put(r++, 3, 'THE SECRETARY', 'w'); put(r++, 3, 'LONDON MONORAIL BOARD', 'w'); put(r++, 3, 'ALDERSGATE STREET', 'w'); put(r++, 3, 'LONDON EC1', 'w');
-      r++; put(r, 1, 'OR KEY 9 TO READ IT ON TODAY\'S WEBSITE', 'g');
-      footer('0 OR # FOR THE INDEX');
+      footer('LONDON MONORAIL BOARD   EC1');
     },
   };
-  const KEYMAP = { '1': '241', '2': '242', '3': '243', '4': '244', '0': '240', '#': '240' };
-
   function draw() {
     x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height);
     x.textBaseline = 'top';
@@ -145,15 +101,6 @@
     blank(); PAGES[page](); draw();
     document.getElementById('text').textContent = grid.map(r => r.map(c => c.ch || ' ').join('').trimEnd()).filter(Boolean).join('\n');
   }
-  function key(k) {
-    if (k === '9' && current === '244') { location.href = '/report-1964.pdf'; return; }
-    const p = KEYMAP[k]; if (!p) return;
-    blank(); header(p); put(0, 0, 'SEARCHING...         ', 'g'); draw();
-    current = p; setTimeout(() => show(p), 450);
-  }
-  let current = '240';
-  document.getElementById('keys').addEventListener('click', e => { const b = e.target.closest('button'); if (b) key(b.dataset.k); });
-  addEventListener('keydown', e => { if (/^[0-9#]$/.test(e.key)) key(e.key); });
   (document.fonts ? document.fonts.load('22px VT323') : Promise.resolve()).then(() => show('240'));
 })();
 </script>
