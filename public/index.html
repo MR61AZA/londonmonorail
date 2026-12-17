@@ -44,6 +44,7 @@
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px; }
   .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
   .brand img { width: 78px; height: 50px; }
+  .brand img.badge { width: 116px; height: 90px; margin: -8px 0; }
   .brand span { font: 700 21px/1.05 Jost, Futura, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #162447; }
   .brand span em { font-style: normal; font-weight: 500; color: #c8372d; letter-spacing: .25em; }
   .brand-group { display: flex; align-items: center; gap: 14px; flex: 1; }
@@ -56,7 +57,7 @@
   .navbar nav a { display: inline-block; padding: 6px 0; font: 700 13.5px var(--sans); font-stretch: 90%; font-variation-settings: 'wdth' 90; letter-spacing: .03em; text-transform: uppercase; text-decoration: none; }
   .navbar nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .btn-outline { font: 700 12.5px var(--sans); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; border: 1.5px solid var(--ink); border-radius: 6px; padding: 7px 12px; white-space: nowrap; }
-  @media (max-width: 560px) { .domain { font-size: 11.5px; padding: 8px 10px; } .brand span { font-size: 15px; } .brand img { width: 56px; height: 36px; } }
+  @media (max-width: 560px) { .domain { font-size: 11.5px; padding: 8px 10px; } .brand span { font-size: 15px; } .brand img { width: 56px; height: 36px; } .brand img.badge { width: 82px; height: 64px; margin: -4px 0; } }
   @media (max-width: 900px) { .navbar { flex-wrap: wrap; } .navbar nav { margin: 0; order: 3; flex-basis: 100%; } .navbar .btn-outline { margin-left: auto; } }
 
   .hero { display: grid; grid-template-columns: 1fr 1.08fr; border-bottom: 1px solid var(--rule); }
@@ -191,6 +192,7 @@
   .photo figcaption:not(.plate-label) { font-size: 15.5px; color: var(--soft); margin-top: 8px; }
   .photo figcaption b { color: var(--red); }
   .photo.wide { margin-bottom: 22px; }
+  .photo.tall { max-width: 560px; margin-left: auto; margin-right: auto; }
   .report-thumb { display: block; text-decoration: none; }
   .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
   .trio.links { margin-top: 26px; }
@@ -295,7 +297,7 @@
 <div class="sheet">
 <header>
   <div class="topbar">
-    <div class="brand-group"><a class="brand" href="./" aria-label="London Monorail, home"><img src="/brand/logo.svg" width="78" height="50" alt=""><span>London<br><em>Monorail</em></span></a>
+    <div class="brand-group"><a class="brand" href="./" aria-label="London Monorail, home"><img class="badge" src="/brand/badge-120.webp" srcset="/brand/badge-120.webp 1x, /brand/badge-240.webp 2x" width="116" height="90" alt="London Monorail"></a>
     <a class="pow" href="#explore"><span>Explore<br>London<br><em>in 3D!</em></span></a></div>
   </div>
 </header>
@@ -400,9 +402,9 @@
   <section class="chapter" id="imagined" aria-labelledby="imag-h">
     <p class="year">What they imagined</p>
     <h2 id="imag-h">London in 2026, as seen from 1964</h2>
-    <figure class="photo wide"><picture><source type="image/webp" srcset="gallery/london-2026-480.webp 480w, gallery/london-2026-960.webp 960w, gallery/london-2026-1440.webp 1440w" sizes="(max-width: 1100px) 100vw, 1100px"><img width="2224" height="1511" src="gallery/london-2026.jpg" alt="A painting of Aldersgate Street in 2026 as imagined in 1964: a silver monorail, glass tube walkways, cable cars, a flying double-decker bus and people in silver coats" loading="lazy"></picture><figcaption class="plate-label">Plate E.1. Aldersgate Street, 2026. From the Board's exhibition, 1964</figcaption></figure>
+    <figure class="photo wide tall"><picture><source type="image/webp" srcset="gallery/barbican-2026-480.webp 480w, gallery/barbican-2026-960.webp 960w, gallery/barbican-2026-1440.webp 1440w" sizes="(max-width: 600px) 100vw, 560px"><img width="1752" height="2336" src="gallery/barbican-2026.jpg" alt="Illustration of Barbican Central in 2026 as imagined in 1964: a red, white and blue monorail above the lake and fountains, glass tube walkways, flying cars, a rooftop helipad and St Paul's in the distance" loading="lazy"></picture><figcaption class="plate-label">Plate E.1. Barbican Central, 2026. From the Board's exhibition, 1964</figcaption></figure>
     <div class="cols">
-      <p>For its exhibition at the Barbican, the Board asked an artist to paint Aldersgate Street sixty years on: hoverbuses on cables, glass tube walkways, robot street sweepers and everyone in silver coats. The monorail came true. The flying buses did not.</p>
+      <p>For its exhibition at the Barbican, the Board asked an artist to draw Barbican Central sixty years on: glass tube walkways, flying cars, a helipad on the roof and a robot carrying the post. The monorail came true. The flying cars did not.</p>
       <p>One line never left the drawing board. Line 4, out to the West India Docks, was kept in reserve for the day the docks closed. When that day came in the 1980s, the Docklands Light Railway got there first. It is still shown on the map, dashed.</p>
     </div>
     <p><a class="link-caps" href="/gallery">See all the artists' impressions &rarr;</a></p>

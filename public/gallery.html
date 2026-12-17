@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gallery: artists' impressions | London Monorail</title>
-<meta name="description" content="Artists' impressions of the London Monorail at Buckingham Palace, Westminster, the Tower and Tower Bridge, and London in 2026 as imagined in 1964. A work of fiction.">
+<meta name="description" content="Artists' impressions of the London Monorail at Buckingham Palace, Westminster, the Tower and Tower Bridge, and Barbican Central in 2026 as imagined in 1964. A work of fiction.">
 <link rel="canonical" href="https://londonmonorail.co.uk/gallery">
 <meta name="theme-color" content="#d6e4ee">
 <meta property="og:title" content="London Monorail">
@@ -41,6 +41,7 @@
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px; }
   .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
   .brand img { width: 78px; height: 50px; }
+  .brand img.badge { width: 116px; height: 90px; margin: -8px 0; }
   .brand span { font: 700 21px/1.05 Jost, Futura, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #162447; }
   .brand span em { font-style: normal; font-weight: 500; color: #c8372d; letter-spacing: .25em; }
   .brand-group { display: flex; align-items: center; gap: 14px; }
@@ -53,7 +54,7 @@
   .navbar nav a { font: 700 13.5px var(--sans); font-stretch: 90%; font-variation-settings: 'wdth' 90; letter-spacing: .03em; text-transform: uppercase; text-decoration: none; }
   .navbar nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .btn-outline { font: 700 12.5px var(--sans); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; border: 1.5px solid var(--ink); border-radius: 6px; padding: 7px 12px; white-space: nowrap; }
-  @media (max-width: 560px) { .domain { font-size: 11.5px; padding: 8px 10px; } .brand span { font-size: 15px; } .brand img { width: 56px; height: 36px; } }
+  @media (max-width: 560px) { .domain { font-size: 11.5px; padding: 8px 10px; } .brand span { font-size: 15px; } .brand img { width: 56px; height: 36px; } .brand img.badge { width: 82px; height: 64px; margin: -4px 0; } }
   @media (max-width: 900px) { .navbar { flex-wrap: wrap; } .navbar nav { margin: 0; order: 3; flex-basis: 100%; } .navbar .btn-outline { margin-left: auto; } }
 
   .hero { display: grid; grid-template-columns: 1fr 1.08fr; border-bottom: 1px solid var(--rule); }
@@ -235,7 +236,7 @@
 <div class="sheet">
 <header>
   <div class="topbar">
-    <div class="brand-group"><a class="brand" href="./" aria-label="London Monorail, home"><img src="/brand/logo.svg" width="78" height="50" alt=""><span>London<br><em>Monorail</em></span></a></div>
+    <div class="brand-group"><a class="brand" href="./" aria-label="London Monorail, home"><img class="badge" src="/brand/badge-120.webp" srcset="/brand/badge-120.webp 1x, /brand/badge-240.webp 2x" width="116" height="90" alt="London Monorail"></a></div>
   </div>
 </header>
   <div class="navbar">
@@ -341,14 +342,14 @@
   <section class="future" id="london-2026" aria-labelledby="f-h">
     <p class="eyebrow">Appendix &bull; The city of tomorrow</p>
     <h2 id="f-h" style="font: 800 clamp(30px, 4.4vw, 52px)/1 var(--sans); font-stretch: 64%; font-variation-settings: 'wdth' 64; text-transform: uppercase; margin: 0 0 10px;">London in 2026, as imagined in 1964</h2>
-    <p style="max-width: 44em; margin: 0 0 20px;">For the Board's exhibition at the Barbican, an artist was asked to paint Aldersgate Street sixty years on. Some of it came true. Most of it did not.</p>
-    <figure style="margin:0"><div class="frame"><a href="gallery/london-2026.jpg"><img src="gallery/london-2026.jpg" alt="A painting of Aldersgate Street in 2026 as imagined in 1964: a silver monorail, glass tube walkways, cable cars, a flying double-decker bus, a robot street sweeper and people in silver coats" loading="lazy"></a></div>
-    <figcaption>Plate E.1. Aldersgate Street, 2026. From the Board's exhibition, 1964</figcaption></figure>
+    <p style="max-width: 44em; margin: 0 0 20px;">For the Board's exhibition at the Barbican, an artist was asked to draw Barbican Central sixty years on. Some of it came true. Most of it did not.</p>
+    <figure style="margin:0 auto; max-width: 640px"><div class="frame"><a href="gallery/barbican-2026.jpg"><picture><source type="image/webp" srcset="gallery/barbican-2026-480.webp 480w, gallery/barbican-2026-960.webp 960w, gallery/barbican-2026-1440.webp 1440w" sizes="(max-width: 660px) 100vw, 620px"><img src="gallery/barbican-2026.jpg" width="1752" height="2336" alt="Illustration of Barbican Central in 2026 as imagined in 1964: a red, white and blue monorail above the lake and fountains, glass tube walkways, flying cars, a rooftop helipad and St Paul's in the distance" loading="lazy"></picture></a></div>
+    <figcaption>Plate E.1. Barbican Central, 2026. From the Board's exhibition, 1964</figcaption></figure>
     <ul class="note">
-      <li><b>The hoverbus</b>A double-decker hung from a cable, gliding over the traffic. London got a cable car in 2012, but no flying buses.</li>
+      <li><b>Flying cars</b>Bubble-topped runabouts with four rotors, parked on the roofs. London got drones, but nobody commutes in one.</li>
       <li><b>Glass tube walkways</b>Heated, covered highwalks joining every building. The real Barbican highwalks are still open to the rain.</li>
-      <li><b>Robot street sweepers</b>Driverless machines cleaning the pavements by themselves. Not yet.</li>
-      <li><b>Silver coats</b>The artist was sure that by 2026 everyone would dress in metallic fabrics. Beige raincoats won.</li>
+      <li><b>Robot post carts</b>Little machines trundling parcels along the walkways by themselves. Delivery robots exist, just not here.</li>
+      <li><b>The monorail</b>Red, white and blue, gliding over the lake. The one thing the artist got right.</li>
     </ul>
   </section>
 </main>
