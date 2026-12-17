@@ -31,7 +31,8 @@
   .bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 8px; }
   .bar button, .bar label { font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .03em; border: 1.5px solid var(--purple); background: #f6f2e8; color: var(--ink); border-radius: 6px; padding: 5px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
   .bar select { font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; text-transform: uppercase; border: 1.5px solid var(--purple); background: #fff; color: var(--ink); border-radius: 4px; padding: 5px 6px; }
-  #fs { margin-left: auto; }
+  .bar #fs { margin-left: auto; background: var(--ink); color: #fff; border-color: var(--ink); font: 700 14px/1 Archivo, Arial, sans-serif; letter-spacing: .03em; padding: 9px 14px; display: inline-flex; align-items: center; gap: 7px; }
+  .bar #fs .ic { font-size: 17px; line-height: 1; }
   .immersive header, .immersive .note { display: none; }
   .immersive #map { min-height: 0; }
   .bar label input { margin: 0; accent-color: var(--purple); }
@@ -70,7 +71,7 @@
   <button type="button" id="tilt">Flat / tilted</button>
   <select id="ride" aria-label="Ride along a line"><option value="">Ride a line &#9656;</option></select>
   <button type="button" id="check" aria-pressed="false">Check the beam</button>
-  <button type="button" id="fs" aria-pressed="false">Full screen</button>
+  <button type="button" id="fs" aria-pressed="false"><span class="ic" aria-hidden="true">&#10530;</span> <span class="tx">Full screen</span></button>
   <span class="sep"></span>
   <button type="button" data-bg="street" aria-pressed="true">Street map</button>
   <button type="button" data-bg="satellite">Satellite</button>
@@ -343,7 +344,7 @@
       root.classList.toggle('immersive'); fsBtn.setAttribute('aria-pressed', root.classList.contains('immersive')); map.invalidateSize();
     }
   });
-  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { fsBtn.setAttribute('aria-pressed', isFS()); fsBtn.textContent = isFS() ? 'Exit full screen' : 'Full screen'; setTimeout(() => map.invalidateSize(), 200); }));
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { fsBtn.setAttribute('aria-pressed', isFS()); fsBtn.querySelector('.tx').textContent = isFS() ? 'Exit full screen' : 'Full screen'; fsBtn.querySelector('.ic').textContent = isFS() ? '\u2715' : '\u2922'; setTimeout(() => map.invalidateSize(), 200); }));
   if (Q.has('full') && !canFS) { root.classList.add('immersive'); fsBtn.setAttribute('aria-pressed', 'true'); setTimeout(() => map.invalidateSize(), 200); }
   // The 3D engine can finish loading after the first draw and then waits for the map to move before
   // showing the buildings and the beam. Nudge the map by a pixel a few times while it settles.

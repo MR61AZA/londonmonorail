@@ -231,6 +231,12 @@
   .three-cta .badge { display: inline-block; margin: 0 0 10px; padding: 4px 9px; font: 700 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: #b0362a; transform: rotate(-2deg); }
   .three-cta .collide { font-size: 17px; font-weight: 600; color: var(--ink); }
   .three-cta li b.amber, .three-cta li b.red { padding: 0 4px; }
+  .ride-clip { margin: 0 0 16px; }
+  .ride-clip video { display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 720 / 808; object-fit: cover; border: 1px solid var(--ink); background: var(--band); cursor: pointer; }
+  .ride-clip figcaption { margin-top: 6px; font: 500 12.5px/1.4 var(--mono); color: var(--soft); }
+  .btn-full { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border: 2px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); font: 700 15px/1 var(--sans); text-decoration: none; text-transform: uppercase; letter-spacing: .03em; vertical-align: middle; }
+  .btn-full span { font-size: 18px; }
+  .btn-full:hover, .btn-full:focus-visible { background: var(--ink); color: #fff; }
   .three-cta .best { margin: 10px 0 0; font-size: 14px; color: var(--soft); }
   .three-cta .amber { background: #f2a516; color: #1f2427; }
   .three-cta .red, #three .three-cta li b.red { background: #b0362a; color: #fff; }
@@ -296,8 +302,12 @@
         <div class="three-cta">
           <div>
             <span class="badge">New: collision test</span>
+            <figure class="ride-clip">
+              <video id="rideclip" src="media/ride-aldersgate.mp4" poster="media/ride-aldersgate.jpg" width="720" height="808" muted loop playsinline preload="none" aria-label="A short silent clip of the 3D map: the camera rides the beam up Aldersgate Street, past the Barbican towers"></video>
+              <figcaption>Riding the beam up Aldersgate Street, past the Barbican. Recorded on an iPhone.</figcaption>
+            </figure>
             <button type="button" class="btn-red" id="load3d">Explore London in 3D &rarr;</button>
-            <a class="link-caps" href="3d.html">Full screen</a>
+            <a class="btn-full" href="3d.html"><span aria-hidden="true">&#10530;</span> Full screen</a>
             <p class="best">Best on laptop or full-screen mobile</p>
           </div>
           <ul>
@@ -395,6 +405,12 @@
 <p class="fine">Fan fiction, written in 2026. The Board never existed. Not connected to, or endorsed by, Transport for London. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
 
 <script>
+// The ride clip plays only while it is on screen, and not at all for people who ask for less motion.
+(() => { const v = document.getElementById('rideclip'); if (!v) return;
+  v.addEventListener('click', () => { const b = document.getElementById('load3d'); if (b) b.click(); else v.paused ? v.play() : v.pause(); });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.controls = true; return; }
+  if (!('IntersectionObserver' in window)) { v.play().catch(() => {}); return; }
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.25 }).observe(v); })();
 document.getElementById('load3d').addEventListener('click', () => {
   const f = document.createElement('iframe');
   f.src = '3d.html?embed&tour'; f.title = 'London Monorail in 3D'; f.allow = 'fullscreen';
