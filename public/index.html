@@ -262,6 +262,54 @@
   .hero-cta .btn-red { font-size: 16px; padding: 16px 22px; }
   .see3d { margin: 0 0 12px; }
   #explore .plate-3d { margin-top: 18px; }
+  /* Navigation: where you are, and quick jumps to any line, era or station. */
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .navbar nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--red); }
+  .no-gpu .nav3d::after { content: "needs WebGPU"; margin-left: 6px; padding: 1px 5px; font: 500 10px/1.3 var(--mono); letter-spacing: .04em; color: var(--soft); border: 1px solid var(--soft); border-radius: 3px; vertical-align: 2px; text-decoration: none; display: inline-block; }
+  .jumpbar { position: absolute; left: 0; right: 0; top: 100%; display: flex; align-items: center; gap: 10px 22px; padding: 6px 28px; background: var(--paper); border-bottom: 1px solid var(--rule); box-shadow: 0 6px 14px rgba(0,0,0,.08); overflow-x: auto; scrollbar-width: none; visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .18s, transform .18s, visibility 0s .18s; }
+  .jumpbar::-webkit-scrollbar { display: none; }
+  .past-hero .jumpbar, .jumpbar:focus-within { visibility: visible; opacity: 1; transform: none; transition: opacity .18s, transform .18s; }
+  .jumpbar nav { display: flex; align-items: center; gap: 4px; flex: none; margin: 0; }
+  .jumpbar .jl { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin-right: 4px; }
+  #jump-lines { display: flex; gap: 4px; }
+  .jump-lines a { display: grid; place-items: center; width: 30px; height: 30px; background: color-mix(in srgb, var(--c) 75%, #000); color: #fff; font: 700 13px var(--mono); text-decoration: none; border: 2px solid transparent; }
+  .jump-lines a.ghost { background: transparent; color: var(--ink); border: 2px dashed color-mix(in srgb, var(--c) 75%, #000); }
+  .jump-lines a[aria-current] { outline: 3px solid var(--ink); outline-offset: 1px; }
+  .jump-eras a { padding: 6px 9px; font: 700 13px var(--sans); white-space: nowrap; text-decoration: none; border: 1px solid transparent; border-radius: 4px; }
+  .jump-eras a:hover { border-color: var(--rule); }
+  .jump-eras a[aria-current] { background: var(--ink); color: #fff; }
+  .stn-find { display: flex; flex: none; }
+  .stn-find input { width: 170px; height: 34px; padding: 4px 10px; font: 15px var(--sans); border: 1.5px solid var(--ink); border-right: 0; border-radius: 4px 0 0 4px; background: #fff; color: var(--ink); }
+  .stn-find button { width: 36px; height: 34px; border: 1.5px solid var(--ink); border-radius: 0 4px 4px 0; background: var(--ink); color: #fff; font: 700 16px var(--sans); cursor: pointer; }
+  .stn-find.miss input { border-color: var(--red); }
+  html { scroll-padding-top: 130px; }
+  .linecard { scroll-margin-top: 130px; }
+  ol.stops li { scroll-margin-top: 150px; }
+  @media (max-width: 600px) {
+    .navbar { flex-wrap: nowrap; }
+    .navbar nav { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .navbar nav::-webkit-scrollbar { display: none; }
+    .jumpbar { padding: 6px 14px; gap: 14px; }
+    .stn-find input { width: 136px; font-size: 16px; }
+  }
+
+  /* Line cards: the summary sits on top; stations open on demand. */
+  .linehead .sum { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; font: 12.5px var(--mono); color: var(--soft); }
+  .minibar { display: flex; width: 120px; height: 8px; background: var(--line); }
+  .minibar i { display: block; height: 100%; }
+  .sum .tight b { color: #8a5a00; } .sum .clash b { color: var(--red); }
+  .line-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 20px; }
+  .line-tools .jl { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+  .line-tools button { min-height: 36px; padding: 6px 12px; font: 600 14px var(--sans); color: var(--ink); background: var(--card); border: 1px solid var(--ink); border-radius: 18px; cursor: pointer; }
+  .line-tools button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .line-tools .all { margin-left: auto; border-radius: 4px; }
+  @media (max-width: 600px) { .line-tools .all { margin-left: 0; } }
+  ol.stops .also { display: block; margin: 2px 0 2px; font: 13px var(--mono); color: var(--soft); }
+  ol.stops .also a { display: inline-block; margin: 2px 4px 0 0; padding: 1px 7px; color: #fff; background: color-mix(in srgb, var(--lc) 75%, #000); text-decoration: none; font-weight: 600; }
+  ol.stops .also a:hover, ol.stops .also a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+  ol.stops li.flash { animation: flash 2.4s ease-out; }
+  @keyframes flash { 0%, 35% { background: #ffe58a; } 100% { background: transparent; } }
+  .no-gpu .see3d a::after { content: " (needs WebGPU)"; font-weight: 400; color: var(--soft); text-transform: none; }
 </style>
 </head>
 <body>
@@ -276,9 +324,14 @@
   <div class="navbar">
     <span class="est">Est. 1964 &middot; London Monorail Board</span>
     <nav aria-label="Main">
-      <a href="/#plan">The plan</a><a href="/#the-lines">The lines</a><a href="/gallery">Gallery</a><a href="/report">Report</a>
+      <a href="#explore" data-spy="explore" class="nav3d">3D map</a><a href="#the-lines" data-spy="the-lines">Lines</a><a href="#idea" data-spy="history">History</a><a href="/ages/1979">Archive</a><a href="/report">Report</a><a href="/gallery">Gallery</a>
     </nav>
     <a class="pow-mini" href="#explore" aria-label="Launch the 3D map"><span>3D!</span></a>
+    <div class="jumpbar" id="jumpbar">
+      <form class="stn-find" id="stn-find" role="search"><label for="stn-q" class="vh">Find a station</label><input id="stn-q" list="stn-list" placeholder="Find a station" autocomplete="off" enterkeyhint="go"><datalist id="stn-list"></datalist><button type="submit" aria-label="Go to station">&rarr;</button></form>
+      <nav class="jump-lines" aria-label="Jump to a line"><span class="jl">Lines</span><span id="jump-lines"></span></nav>
+      <nav class="jump-eras" aria-label="Jump to an era"><span class="jl">Eras</span><a href="#idea" data-spy="idea">1964</a><a href="#opening" data-spy="opening">1973</a><a href="#years" data-spy="years">1977&ndash;2000</a><a href="#archive" data-spy="archive">Archive 1979&ndash;2004</a><a href="#imagined" data-spy="imagined">2026 vision</a></nav>
+    </div>
   </div>
   <div class="hero">
     <div class="hero-text">
@@ -321,7 +374,7 @@
           </ul>
         </div>
       </div>
-      <div class="plate-cap"><span>Plate 2. The network to scale, in three dimensions</span><span>Needs a recent browser</span></div>
+      <div class="plate-cap"><span>Plate 2. The network to scale, in three dimensions</span><span id="gpu-cap">Needs WebGPU. Everything else on this site works in any browser.</span></div>
     </div>
   </section>
 
@@ -350,6 +403,13 @@
     <h2 id="lines-h">Each one built above an old railway</h2>
     <p class="lede">Nine lines, each over one of London's first underground railways. Pick one to jump to it.</p>
     <ul class="line-pills" id="line-pills" aria-label="The nine lines"></ul>
+    <div class="line-tools" role="group" aria-label="Arrange the lines">
+      <span class="jl">Order</span>
+      <button type="button" data-sort="num" aria-pressed="true">Line number</button>
+      <button type="button" data-sort="tight" aria-pressed="false">Tightest clearance first</button>
+      <button type="button" data-sort="open" aria-pressed="false">Opening year</button>
+      <button type="button" id="toggle-all" class="all">Open all station lists</button>
+    </div>
     <div id="lines"></div>
   </section>
 
@@ -373,7 +433,7 @@
       <figure class="photo"><picture><source type="image/webp" srcset="news/1985-everyday-service-480.webp 480w, news/1985-everyday-service-960.webp 960w" sizes="(max-width: 760px) 100vw, 33vw"><img width="1135" height="608" src="news/1985-everyday-service.jpg" alt="A weekday morning on Aldersgate Street, with commuters below and a monorail train above" loading="lazy"></picture><figcaption><b>1985.</b> Just part of the daily commute. In twelve years the beam was never once closed by a traffic jam below.</figcaption></figure>
       <figure class="photo"><picture><source type="image/webp" srcset="news/2000-millennium-480.webp 480w, news/2000-millennium-960.webp 960w" sizes="(max-width: 760px) 100vw, 33vw"><img width="1134" height="608" src="news/2000-millennium.jpg" alt="A new deeper blue monorail train at the Barbican, with Millennium flags" loading="lazy"></picture><figcaption><b>2000.</b> New trains in a deeper blue for the Millennium, the same year Line 8 crossed the river to the South Bank.</figcaption></figure>
     </div>
-    <a class="ages-teaser" href="/ages/1979">
+    <a class="ages-teaser" id="archive" href="/ages/1979">
       <div class="thumbs"><img src="ages/thumb-1979.jpg" width="560" height="380" alt="" loading="lazy"><img src="ages/thumb-1996.jpg" width="560" height="380" alt="" loading="lazy"><img src="ages/thumb-2004.jpg" width="560" height="380" alt="" loading="lazy"></div>
       <div><b>The Board online, 1979 to 2004</b><span>See our pages as they looked at the time: on Prestel teletext in 1979, then on the web in 1996 and 2004.</span><br><em>Step back to 1979 &rarr;</em></div>
     </a>
@@ -431,8 +491,9 @@ document.getElementById('load3d').addEventListener('click', () => {
   const drafts = D.lines.filter(l => !l.survey);
   if (drafts.length) { const el = document.getElementById('draft'); el.hidden = false;
     el.querySelector('.wrap').innerHTML = `🚧 <strong>Draft:</strong> ${drafts.map(l => l.short).join(' and ')} ${drafts.length > 1 ? 'are' : 'is'} drawn station to station for now. The street-by-street route and building heights are being surveyed.`; }
-  // Stations served by more than one line are interchanges.
-  const lineCount = {}; D.lines.filter(l => !l.abandoned).forEach(l => l.stations.forEach(s => { lineCount[s.name] = (lineCount[s.name] || 0) + 1; }));
+  // Stations served by more than one line are interchanges: name -> every line and station id that serves it.
+  const served = {}; D.lines.filter(l => !l.abandoned).forEach(l => l.stations.forEach(s => (served[s.name] = served[s.name] || []).push({ l, s })));
+  const alsoOn = (l, s) => (served[s.name] || []).filter(o => o.l !== l);
 
   // ---- line cards ----
   const linesEl = document.getElementById('lines');
@@ -442,16 +503,80 @@ document.getElementById('load3d').addEventListener('click', () => {
     card.className = 'linecard' + (W ? ' withdrawn' : ''); card.id = 'line-' + l.id;
     card.style.setProperty('--c', l.color);
     const km = lengthKm(l.route.length ? l.route : l.stations.map(s => s.ll));
+    const S = l.stats;
+    const sum = S && !W ? `<span class="sum"><span class="minibar" aria-hidden="true"><i style="width:${S.clear}%;background:${l.color}"></i><i style="width:${S.amber}%;background:#f2a516"></i><i style="width:${S.red}%;background:#d7263d"></i></span><span>${S.km} km &middot; ${l.stations.length} stations</span><span class="tight"><b>${S.amber}%</b> tight</span><span class="clash"><b>${S.red}%</b> clash</span></span>` : `<span class="sum"><span>${S ? S.km + ' km &middot; ' : ''}${l.stations.length} stations, as drawn in 1964</span></span>`;
+    card.dataset.num = l.short.replace(/\D/g, '');
+    card.dataset.tight = W ? -1 : S ? S.amber + S.red * 2 : 0;
+    card.dataset.open = W ? 9999 : OPENED[l.id];
     const st = l.stats ? `<div class="gauges">${gauge(l.stats.clear, l.color, '10 m or more to spare')}${gauge(l.stats.amber, '#f2a516', 'within 10 m of buildings')}${gauge(l.stats.red, '#d7263d', 'within 4 m or through buildings')}</div>` : '';
     card.innerHTML = `
       <div class="linehead"><span class="chip">${l.short} &middot; ${W ? 'Never built' : 'Opened ' + OPENED[l.id]}</span><h3>${l.name}</h3>${W ? `<div class="stamp" aria-hidden="true">Never<br>built</div>` : ''}
-        <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name}</span></div>
+        <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name}</span>${sum}</div>
       ${W ? '' : `<p class="see3d"><a class="link-caps" href="3d.html?ride=${l.id}">Ride this line in 3D &rarr;</a></p>`}
       <details class="more"><summary>${l.stations.length} stations${W ? '' : ', clearance'} and history</summary>${W ? '' : st}${historyBox(l.id)}
-      <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><span class="stn">${s.name}</span>${lineCount[s.name] > 1 ? ' <span class="x">Interchange</span>' : ''}<span class="note">${s.note}</span></li>`).join('')}</ol></details>`;
+      <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><span class="stn">${s.name}</span>${W ? '' : alsoLinks(l, s)}<span class="note">${s.note}</span></li>`).join('')}</ol></details>`;
     linesEl.appendChild(card);
   });
+  document.getElementById('jump-lines').innerHTML = D.lines.map(l => `<a href="#line-${l.id}" data-spy="line-${l.id}" style="--c:${l.color}"${l.abandoned ? ' class="ghost"' : ''} title="${l.short}: ${l.name}${l.abandoned ? ' (never built)' : ''}">${l.short.replace(/\D/g, '')}</a>`).join('');
+
+  // Order the cards by number, by how tight the beam is against buildings, or by opening year.
+  document.querySelectorAll('.line-tools [data-sort]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.sort;
+    document.querySelectorAll('.line-tools [data-sort]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const cards = [...linesEl.children];
+    cards.sort((a, c) => k === 'tight' ? c.dataset.tight - a.dataset.tight : k === 'open' ? a.dataset.open - c.dataset.open || a.dataset.num - c.dataset.num : a.dataset.num - c.dataset.num);
+    cards.forEach(c => linesEl.appendChild(c));
+  }));
+  const allBtn = document.getElementById('toggle-all');
+  allBtn.addEventListener('click', () => {
+    const open = allBtn.textContent.startsWith('Open');
+    linesEl.querySelectorAll('details.more').forEach(d => d.open = open);
+    allBtn.textContent = open ? 'Close all station lists' : 'Open all station lists';
+  });
+
+  // Jump to a station: open its line's station list, scroll to it and flash it.
+  function goStation(id, push) {
+    const li = document.getElementById('stn-' + id); if (!li) return false;
+    for (let d = li.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    li.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash');
+    if (push) history.pushState(null, '', '#stn-' + id);
+    return true;
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#stn-"]'); if (!a) return;
+    if (goStation(a.getAttribute('href').slice(5), true)) e.preventDefault();
+  });
+  const fromHash = () => { if (location.hash.startsWith('#stn-')) goStation(location.hash.slice(5)); };
+  addEventListener('hashchange', fromHash); fromHash();
+
+  const names = Object.keys(served).sort();
+  D.lines.filter(l => l.abandoned).forEach(l => l.stations.forEach(s => { if (!served[s.name]) names.push(s.name); }));
+  document.getElementById('stn-list').innerHTML = names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">`).join('');
+  const find = document.getElementById('stn-find'), q = document.getElementById('stn-q');
+  const norm = t => t.toLowerCase().replace(/[^a-z]/g, '');
+  function lookup(t) {
+    const n = norm(t); if (!n) return null;
+    const all = D.lines.flatMap(l => l.stations.map(s => ({ l, s })));
+    const order = x => x.l.abandoned ? 1 : 0;
+    const hit = f => all.filter(f).sort((a, b) => order(a) - order(b))[0];
+    return hit(x => norm(x.s.name) === n) || hit(x => norm(x.s.name).startsWith(n)) || hit(x => norm(x.s.name).includes(n));
+  }
+  find.addEventListener('submit', e => {
+    e.preventDefault();
+    const h = lookup(q.value);
+    find.classList.toggle('miss', !h);
+    if (h) { q.value = h.s.name; q.blur(); goStation(h.s.id, true); }
+  });
+  q.addEventListener('change', () => { if (served[q.value]) find.requestSubmit(); });
+
   document.getElementById('line-pills').innerHTML = D.lines.map(l => `<li><a href="#line-${l.id}" style="--c:${l.color}"${l.abandoned ? ' class="ghost"' : ''}><i>${l.short.replace(/\D/g, '')}</i>${l.name}${l.abandoned ? ' (never built)' : ''}</a></li>`).join('');
+
+  // "Also on Line 2, Line 8": each one jumps to the same station on that line.
+  function alsoLinks(l, s) {
+    const o = alsoOn(l, s); if (!o.length) return '';
+    return ` <span class="x">Interchange</span><span class="also">Also on ${o.map(({ l: ol, s: os }) => `<a href="#stn-${os.id}" style="--lc:${ol.color}">${ol.short}</a>`).join('')}</span>`;
+  }
 
   // One row of the clearance table: a bar showing the share of the beam in each clearance band.
   function gauge(pct, col, label) {
@@ -488,10 +613,34 @@ document.getElementById('load3d').addEventListener('click', () => {
     note.innerHTML = '<b>This browser can\'t draw the 3D model yet.</b> It needs WebGPU: open this page in a recent Chrome, Edge or Safari on a laptop or a recent phone.';
     const full = btn.parentNode.querySelector('a[href="3d.html"]'); if (full) full.remove();
     btn.replaceWith(note);
+    document.documentElement.classList.add('no-gpu');
+    const cap = document.getElementById('gpu-cap'); if (cap) cap.textContent = 'This browser can\'t draw it. Everything else on this site works here.';
   }
   if (!navigator.gpu) no3d();
   else navigator.gpu.requestAdapter().then(a => { if (!a) no3d(); }, no3d);
-  if (big && mini && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => mini.classList.toggle('show', !e.isIntersecting)).observe(big); })();
+  if (big && mini && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => mini.classList.toggle('show', !e.isIntersecting)).observe(big);
+
+  // Once the hero has scrolled away, show the quick-jump bar under the main bar.
+  const hero = document.querySelector('.hero');
+  if (hero && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => document.body.classList.toggle('past-hero', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(hero);
+
+  // Mark where the reader is: the main bar, the era links and the line numbers all follow the scroll.
+  const bar = document.querySelector('.navbar');
+  const sections = ['explore', 'idea', 'plan', 'the-lines', 'opening', 'years', 'archive', 'imagined', 'today'].map(id => document.getElementById(id)).filter(Boolean);
+  const MAIN = { explore: 'explore', plan: 'the-lines', 'the-lines': 'the-lines', idea: 'history', opening: 'history', years: 'history', archive: 'history', imagined: 'history' };
+  const mark = (sel, key) => document.querySelectorAll(sel).forEach(a => a.dataset.spy === key ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+  let ticking = false;
+  function spy() {
+    ticking = false;
+    const y = bar.getBoundingClientRect().bottom + 110;
+    let cur = null; for (const s of sections) if (s.getBoundingClientRect().top <= y) cur = s.id;
+    mark('.navbar > nav a', MAIN[cur]);
+    mark('.jump-eras a', cur);
+    let line = null; document.querySelectorAll('.linecard').forEach(c => { const r = c.getBoundingClientRect(); if (r.top <= y && r.bottom > y) line = c.id; });
+    mark('.jump-lines a', line);
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
+  addEventListener('resize', spy); spy(); })();
 </script>
 </body>
 </html>
