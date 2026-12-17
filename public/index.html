@@ -245,11 +245,6 @@
   .three-cta .best { margin: 10px 0 0; font-size: 14px; color: var(--soft); }
   .three-cta .amber { background: #f2a516; color: #1f2427; }
   .three-cta .red, #three .three-cta li b.red { background: #b0362a; color: #fff; }
-  .line-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
-  .line-pills a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px 4px 4px; border: 1px solid var(--ink); background: var(--card); color: var(--ink); text-decoration: none; font: 700 14px var(--sans); }
-  .line-pills a i { display: grid; place-items: center; min-width: 28px; height: 28px; background: color-mix(in srgb, var(--c) 75%, #000); color: #fff; font: 700 13px var(--mono); font-style: normal; }
-  .line-pills a.ghost { opacity: .7; border-style: dashed; }
-  .line-pills a:hover, .line-pills a:focus-visible { background: var(--paper); text-decoration: underline; }
   .linecard { scroll-margin-top: 70px; }
   .ages-teaser { display: grid; grid-template-columns: 1fr 1.4fr; gap: 22px; align-items: center; margin-top: 30px; padding: 18px; border: 1px solid var(--ink); background: var(--card); box-shadow: 3px 3px 0 var(--ink); color: var(--ink); text-decoration: none; }
   .ages-teaser .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -276,7 +271,7 @@
     .navbar nav::-webkit-scrollbar { display: none; }
   }
 
-  /* Line cards: the summary sits on top; stations open on demand. */
+  /* (Line cards removed 2026-12-17.) */
   .linehead .sum { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; font: 12.5px var(--mono); color: var(--soft); }
   .minibar { display: flex; width: 120px; height: 8px; background: var(--line); }
   .minibar i { display: block; height: 100%; }
@@ -307,7 +302,7 @@
   <div class="navbar">
     <span class="est">Est. 1964 &middot; London Monorail Board</span>
     <nav aria-label="Main">
-      <a href="#explore" data-spy="explore" class="nav3d">3D map</a><a href="#the-lines" data-spy="the-lines">Lines</a><a href="#idea" data-spy="history">History</a><a href="/ages/1979">Archive</a><a href="/report">Report</a><a href="/gallery">Gallery</a>
+      <a href="#explore" data-spy="explore" class="nav3d">3D map</a><a href="#idea" data-spy="history">History</a><a href="/ages/1979">Archive</a><a href="/report">Report</a><a href="/gallery">Gallery</a>
     </nav>
     <a class="pow-mini" href="#explore" aria-label="Launch the 3D map"><span>3D!</span></a>
   </div>
@@ -374,20 +369,6 @@
     <h2 id="plan-h">Nine lines over the city</h2>
     <p class="lede">A ring round the Circle, and lines across the West End, the City and the South Bank, one of them past the front of Buckingham Palace. The Board drew the plan as a diagram. To see it at true scale, over the real streets and buildings, <a href="#explore">open the 3D map</a>.</p>
     <div class="plate" id="map-sec"><a class="drawn-map" href="/report#p-06" aria-label="Plate 1, the proposed network. Open it in the 1964 report"><picture><source type="image/webp" srcset="brand/plate-001-network-640.webp 640w, brand/plate-001-network-1187.webp 1187w" sizes="(max-width: 1000px) 100vw, 960px"><img src="brand/plate-001-network.jpg" width="1187" height="805" loading="lazy" alt="The Board's diagram of the proposed network. Nine coloured lines: a loop through Paddington, Baker Street, King's Cross, Barbican, Aldgate and Tower Hill; lines across the West End, the City and the South Bank through Victoria, Westminster, Charing Cross, Bank and London Bridge; and a dashed line out to West India Docks, reserved for the 1980s."></picture></a><div class="plate-cap"><span>Plate 1. The proposed network, not to scale</span><span>Drawn by the Board, 1964</span></div></div>
-  </section>
-
-  <section class="chapter" id="the-lines" aria-labelledby="lines-h">
-    <p class="year">The lines</p>
-    <h2 id="lines-h">Each one built above an old railway</h2>
-    <ul class="line-pills" id="line-pills" aria-label="The nine lines"></ul>
-    <div class="line-tools" role="group" aria-label="Arrange the lines">
-      <span class="jl">Order</span>
-      <button type="button" data-sort="num" aria-pressed="true">Line number</button>
-      <button type="button" data-sort="tight" aria-pressed="false">Tightest clearance first</button>
-      <button type="button" data-sort="open" aria-pressed="false">Opening year</button>
-      <button type="button" id="toggle-all" class="all">Open all station lists</button>
-    </div>
-    <div id="lines"></div>
   </section>
 
   <section class="chapter" id="opening" aria-labelledby="open-h">
@@ -462,91 +443,9 @@ document.getElementById('load3d').addEventListener('click', () => {
 <script>
 (function () {
   const D = window.LM;
-  // The year each line opened, in the story the site tells.
-  const OPENED = { l1: '1973', l2: '1981', l3: '1977', l5: '1984', l6: '1990', l7: '1994', l8: '2000', l9: '2003' };
   const drafts = D.lines.filter(l => !l.survey);
   if (drafts.length) { const el = document.getElementById('draft'); el.hidden = false;
     el.querySelector('.wrap').innerHTML = `🚧 <strong>Draft:</strong> ${drafts.map(l => l.short).join(' and ')} ${drafts.length > 1 ? 'are' : 'is'} drawn station to station for now. The street-by-street route and building heights are being surveyed.`; }
-  // Stations served by more than one line are interchanges: name -> every line and station id that serves it.
-  const served = {}; D.lines.filter(l => !l.abandoned).forEach(l => l.stations.forEach(s => (served[s.name] = served[s.name] || []).push({ l, s })));
-  const alsoOn = (l, s) => (served[s.name] || []).filter(o => o.l !== l);
-
-  // ---- line cards ----
-  const linesEl = document.getElementById('lines');
-  D.lines.forEach(l => {
-    const card = document.createElement('article');
-    const W = l.abandoned;
-    card.className = 'linecard' + (W ? ' withdrawn' : ''); card.id = 'line-' + l.id;
-    card.style.setProperty('--c', l.color);
-    const km = lengthKm(l.route.length ? l.route : l.stations.map(s => s.ll));
-    const S = l.stats;
-    const sum = S && !W ? `<span class="sum"><span class="minibar" aria-hidden="true"><i style="width:${S.clear}%;background:${l.color}"></i><i style="width:${S.amber}%;background:#f2a516"></i><i style="width:${S.red}%;background:#d7263d"></i></span><span>${S.km} km &middot; ${l.stations.length} stations</span><span class="tight"><b>${S.amber}%</b> tight</span><span class="clash"><b>${S.red}%</b> clash</span></span>` : `<span class="sum"><span>${S ? S.km + ' km &middot; ' : ''}${l.stations.length} stations, as drawn in 1964</span></span>`;
-    card.dataset.num = l.short.replace(/\D/g, '');
-    card.dataset.tight = W ? -1 : S ? S.amber + S.red * 2 : 0;
-    card.dataset.open = W ? 9999 : OPENED[l.id];
-    const st = l.stats ? `<div class="gauges">${gauge(l.stats.clear, l.color, '10 m or more to spare')}${gauge(l.stats.amber, '#f2a516', 'within 10 m of buildings')}${gauge(l.stats.red, '#d7263d', 'within 4 m or through buildings')}</div>` : '';
-    card.innerHTML = `
-      <div class="linehead"><span class="chip">${l.short} &middot; ${W ? 'Never built' : 'Opened ' + OPENED[l.id]}</span><h3>${l.name}</h3>${W ? `<div class="stamp" aria-hidden="true">Never<br>built</div>` : ''}
-        <span class="meta">${l.stations[0].name} to ${l.stations[l.stations.length - 1].name}</span>${sum}</div>
-      ${W ? '' : `<p class="see3d"><a class="link-caps" href="3d.html?ride=${l.id}">Ride this line in 3D &rarr;</a></p>`}
-      <details class="more"><summary>${l.stations.length} stations${W ? '' : ' and clearance'}</summary>${W ? '' : st}
-      <ol class="stops">${l.stations.map(s => `<li id="stn-${s.id}"><span class="stn">${s.name}</span>${W ? '' : alsoLinks(l, s)}</li>`).join('')}</ol></details>`;
-    linesEl.appendChild(card);
-  });
-
-  // Order the cards by number, by how tight the beam is against buildings, or by opening year.
-  document.querySelectorAll('.line-tools [data-sort]').forEach(b => b.addEventListener('click', () => {
-    const k = b.dataset.sort;
-    document.querySelectorAll('.line-tools [data-sort]').forEach(x => x.setAttribute('aria-pressed', x === b));
-    const cards = [...linesEl.children];
-    cards.sort((a, c) => k === 'tight' ? c.dataset.tight - a.dataset.tight : k === 'open' ? a.dataset.open - c.dataset.open || a.dataset.num - c.dataset.num : a.dataset.num - c.dataset.num);
-    cards.forEach(c => linesEl.appendChild(c));
-  }));
-  const allBtn = document.getElementById('toggle-all');
-  allBtn.addEventListener('click', () => {
-    const open = allBtn.textContent.startsWith('Open');
-    linesEl.querySelectorAll('details.more').forEach(d => d.open = open);
-    allBtn.textContent = open ? 'Close all station lists' : 'Open all station lists';
-  });
-
-  // Jump to a station: open its line's station list, scroll to it and flash it.
-  function goStation(id, push) {
-    const li = document.getElementById('stn-' + id); if (!li) return false;
-    for (let d = li.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
-    li.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash');
-    if (push) history.pushState(null, '', '#stn-' + id);
-    return true;
-  }
-  document.addEventListener('click', e => {
-    const a = e.target.closest('a[href^="#stn-"]'); if (!a) return;
-    if (goStation(a.getAttribute('href').slice(5), true)) e.preventDefault();
-  });
-  const fromHash = () => { if (location.hash.startsWith('#stn-')) goStation(location.hash.slice(5)); };
-  addEventListener('hashchange', fromHash); fromHash();
-
-  document.getElementById('line-pills').innerHTML = D.lines.map(l => `<li><a href="#line-${l.id}" style="--c:${l.color}"${l.abandoned ? ' class="ghost"' : ''}><i>${l.short.replace(/\D/g, '')}</i>${l.name}${l.abandoned ? ' (never built)' : ''}</a></li>`).join('');
-
-  // "Also on Line 2, Line 8": each one jumps to the same station on that line.
-  function alsoLinks(l, s) {
-    const o = alsoOn(l, s); if (!o.length) return '';
-    return ` <span class="x">Interchange</span><span class="also">Also on ${o.map(({ l: ol, s: os }) => `<a href="#stn-${os.id}" style="--lc:${ol.color}">${ol.short}</a>`).join('')}</span>`;
-  }
-
-  // One row of the clearance table: a bar showing the share of the beam in each clearance band.
-  function gauge(pct, col, label) {
-    return `<div class="gauge" style="--gc:${col}"><b>${pct}%</b><span>${label}</span><div class="bar"><i style="width:${pct}%"></i></div></div>`;
-  }
-
-  function lengthKm(pts) {
-    let m = 0;
-    for (let i = 1; i < pts.length; i++) {
-      const [a, b] = [pts[i - 1], pts[i]], k = Math.cos(a[0] * Math.PI / 180);
-      m += Math.hypot((b[1] - a[1]) * k * 111320, (b[0] - a[0]) * 110540);
-    }
-    return m / 1000;
-  }
-
 })();
 </script>
 <script>
@@ -568,9 +467,9 @@ document.getElementById('load3d').addEventListener('click', () => {
 
   // Mark where the reader is: the main bar follows the scroll.
   const bar = document.querySelector('.navbar');
-  const sections = ['explore', 'idea', 'plan', 'the-lines', 'opening', 'years', 'archive', 'imagined', 'today'].map(id => document.getElementById(id)).filter(Boolean);
-  const MAIN = { explore: 'explore', plan: 'the-lines', 'the-lines': 'the-lines', idea: 'history', opening: 'history', years: 'history', archive: 'history', imagined: 'history' };
-  const mark = (sel, key) => document.querySelectorAll(sel).forEach(a => a.dataset.spy === key ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+  const sections = ['explore', 'idea', 'plan', 'opening', 'years', 'archive', 'imagined', 'today'].map(id => document.getElementById(id)).filter(Boolean);
+  const MAIN = { explore: 'explore', plan: 'history', idea: 'history', opening: 'history', years: 'history', archive: 'history', imagined: 'history' };
+  const mark = (sel, key) => document.querySelectorAll(sel).forEach(a => key && a.dataset.spy === key ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
   let ticking = false;
   function spy() {
     ticking = false;
