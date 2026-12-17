@@ -38,9 +38,8 @@
   .new { color: #c00; font-weight: bold; }
   #foot { clear: both; border-top: 1px solid #c9d7e8; background: #f2f6fb; text-align: center; padding: 8px; color: #666; }
   @media (max-width: 640px) { #cols { flex-direction: column; } #side { width: auto; border-right: 0; } #banner { display: none; } #main .pic { float: none; margin: 0 0 10px; } }
-  .ages { position: fixed; left: 0; right: 0; bottom: 0; background: #111; color: #ccc; font: 13px/1.3 Arial, sans-serif; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; }
-  .ages a { color: #fff; } .ages b { color: #f6d55c; }
 </style>
+<link rel="stylesheet" href="/ages/ages-nav.css">
 </head>
 <body>
 <div id="page">
@@ -80,6 +79,6 @@
   </div>
   <div id="foot">&copy; 2004 London Monorail Board. All rights reserved. | <a href="mailto:info@londonmonorail.co.uk">info@londonmonorail.co.uk</a> | Hosted on early broadband</div>
 </div>
-<nav class="ages" aria-label="Through the ages"><span>Our website through the ages:</span><a href="1979.html">1979</a><a href="1996.html">1996</a><b>2004</b><a href="/">Today</a></nav>
+<nav class="ages" aria-label="Our website through the ages"><p class="ages-label"><strong>Time travel</strong>Tap a year to see our website then</p><div class="ages-row"><a href="/ages/1979"><b>1979</b><small>Prestel</small></a><a href="/ages/1996"><b>1996</b><small>Home page</small></a><span aria-current="page"><b>2004</b><small>Broadband</small></span><a href="/"><b>Today</b><small>Live site</small></a></div></nav>
 </body>
 </html>

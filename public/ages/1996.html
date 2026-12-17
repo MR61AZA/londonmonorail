@@ -25,9 +25,8 @@
   hr { border: 0; border-top: 2px groove #fff; }
   img { max-width: 100%; height: auto; }
   .small { font-size: 13px; }
-  .ages { position: fixed; left: 0; right: 0; bottom: 0; background: #111; color: #ccc; font: 13px/1.3 Arial, sans-serif; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; }
-  .ages a { color: #fff; } .ages b { color: #f6d55c; }
 </style>
+<link rel="stylesheet" href="/ages/ages-nav.css">
 </head>
 <body>
 <marquee scrollamount="4">*** NEW! Photos of the 1977 Jubilee train now online *** Line 1 now runs all the way to Tower Hill *** Sign our guestbook! ***</marquee>
@@ -60,7 +59,7 @@ This page was last updated on 14 March 1996.<br>
 &copy; 1996 London Monorail Board. All rights reserved.</p>
 <p><a href="mailto:info@londonmonorail.co.uk">info@londonmonorail.co.uk</a></p>
 </center>
-<nav class="ages" aria-label="Through the ages"><span>Our website through the ages:</span><a href="1979.html">1979</a><b>1996</b><a href="2004.html">2004</a><a href="/">Today</a></nav>
+<nav class="ages" aria-label="Our website through the ages"><p class="ages-label"><strong>Time travel</strong>Tap a year to see our website then</p><div class="ages-row"><a href="/ages/1979"><b>1979</b><small>Prestel</small></a><span aria-current="page"><b>1996</b><small>Home page</small></span><a href="/ages/2004"><b>2004</b><small>Broadband</small></a><a href="/"><b>Today</b><small>Live site</small></a></div></nav>
 <script>
   // The counter goes up by one each time you visit, as they always did.
   try { const n = (+localStorage.getItem('lm96') || 4128) + 1; localStorage.setItem('lm96', n); document.getElementById('count').textContent = String(n).padStart(7, '0'); } catch (e) {}
