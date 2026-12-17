@@ -14,3 +14,5 @@ body { padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px)) !important
 .ages .ages-row b { font-size: 18px; font-weight: 700; line-height: 1; }
 .ages .ages-row small { font-size: 11px; line-height: 1.1; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 @media (max-width: 360px) { .ages .ages-row small { display: none; } }
+.ages .ages-row a.exit { background: #b0362a; border-color: #e05a4c; }
+.ages .ages-row a.exit:hover { background: #c8443a; }
