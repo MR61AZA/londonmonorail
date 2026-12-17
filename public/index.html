@@ -2,6 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>London Monorail: a 1964 monorail in today's London, in 3D</title>
 <meta name="description" content="A 1964 monorail, threading through today's London. Explore nine imagined elevated lines in a true-scale 3D model of central London, and read the story of the Board that never was. Fan fiction.">
@@ -46,6 +47,9 @@
   .brand span { font: 700 21px/1.05 Jost, Futura, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #162447; }
   .brand span em { font-style: normal; font-weight: 500; color: #c8372d; letter-spacing: .25em; }
   .brand-group { display: flex; align-items: center; gap: 14px; flex: 1; }
+  .brand-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .dash-link { font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; }
+  .dash-link:hover { color: var(--red); }
   .seal { width: 92px; height: 92px; margin: -10px 0; }
   @media (max-width: 560px) { .seal { width: 58px; height: 58px; margin: -4px 0; } }
   .domain { font: 700 15px/1 var(--sans); font-stretch: 90%; font-variation-settings: 'wdth' 90; letter-spacing: .02em; text-transform: uppercase; text-decoration: none; border: 2px solid var(--ink); border-radius: 9px; padding: 10px 16px; box-shadow: 2px 2px 0 var(--ink); background: var(--card); }
@@ -317,7 +321,8 @@
 <div class="sheet">
 <header>
   <div class="topbar">
-    <div class="brand-group"><a class="brand" href="./" aria-label="London Monorail, home"><img src="/brand/logo.svg" width="78" height="50" alt=""><span>London<br><em>Monorail</em></span></a>
+    <div class="brand-group"><div class="brand-stack"><a class="brand" href="./" aria-label="London Monorail, home"><img src="/brand/logo.svg" width="78" height="50" alt=""><span>London<br><em>Monorail</em></span></a>
+    <a class="dash-link" href="https://railway-operations-board.nj4y8wjsw9.workers.dev/">Live train times &rarr;</a></div>
     <a class="pow" href="#explore"><span>Explore<br>London<br><em>in 3D!</em></span></a></div>
   </div>
 </header>
