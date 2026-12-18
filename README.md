@@ -6,8 +6,10 @@ Live at https://londonmonorail.co.uk
 
 ![London Monorail share image](docs/share-image.png)
 
-- `public/index.html`: the map and the lines
-- `public/3d.html`: the 3D view (WebGPU, via leaflet-city-mapper)
+- `public/index.html`: the home page, in five parts: the hook (Buckingham Palace), three ways into the 3D model, the story with a year-by-year timeline, the four archive collections, and the poster series
+- `public/3d.html`: the 3D view (WebGPU, via leaflet-city-mapper). Without WebGPU it draws the same lines on a flat Leaflet map, so rides and stations still work (`?flat` forces this). Takes `?ride=l6` (or `l6-r` the other way), `?line=l6`, `?station=bar` and `?tour`. Rides show a journey panel: next stop, progress, the Board's note at each station, pause and resume
+- `public/lines.html`: the nine lines, one card each (built in the browser from `data/lines.js` and `data/history.js`; the short "serves" lines are written by hand in the page)
+- `public/archive.html`: the archive, in four collections (A the original proposal, B the golden years, C the digital years, D posters and illustrations). Records are numbered by year, for example Archive record 1973/001, and the same numbers appear on the news page
 - `public/news.html`: News from the line, archive photographs 1973 to 2000 (pictures in `public/news/`, painted with Google Gemini)
 - `public/gallery.html`: artists' impressions at Buckingham Palace, Westminster, the Tower and Tower Bridge, and London in 2026 as imagined in 1964 (pictures in `public/gallery/`, painted with Google Gemini)
 - `public/ages/`: the website through the ages, as working pages: Prestel viewdata (1979, drawn on a canvas in real teletext block graphics), a 1996 home page and a 2004 one
