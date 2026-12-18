@@ -76,26 +76,37 @@
   @media (max-width: 480px) { .recs { grid-template-columns: 1fr 1fr; gap: 10px; } .rec { padding: 5px 5px 9px; box-shadow: 2px 2px 0 var(--ink); } .rec b { font-size: 16px; } .rec .d { display: none; } .chead .letter { width: 46px; height: 46px; font-size: 26px; } }
   main { padding-bottom: 50px; }
 </style>
+<link rel="stylesheet" href="/masthead.css">
 </head>
 <body>
 <div class="sheet">
 <header>
-  <div class="topbar"><a class="brand" href="/" aria-label="London Monorail, home"><img src="/brand/logo.svg" width="78" height="50" alt=""><span>London<br><em>Monorail</em></span></a></div>
+  <div class="topbar masthead">
+    <span class="issue">Series II &middot; 1964</span>
+    <div class="brand-group"><a class="brand" href="/" aria-label="London Monorail, home"><img src="/brand/logo.svg" width="78" height="50" alt=""><span>London<br><em>Monorail</em></span></a></div>
+    <span class="issue issue-r">Archive ref. LMB-MR-1964</span>
+  </div>
+  <div class="double-rule" aria-hidden="true"></div>
 </header>
   <div class="navbar">
     <span class="est">Est. 1964 &middot; London Monorail Board</span>
     <nav aria-label="Main">
       <a href="/#explore">3D map</a><a href="/lines">The lines</a><a href="/#story">The story</a><a href="/archive" aria-current="page">The archive</a><a href="/gallery">Posters</a>
     </nav>
+    <a class="pow-mini" href="/3d" aria-label="Explore London in 3D"><span>3D!</span></a>
   </div>
 
+  <section class="gal-band">
+    <img class="beam-train" src="/brand/beam-train-1150.webp" srcset="/brand/beam-train-1150.webp 1150w, /brand/beam-train-2300.webp 2300w" sizes="(max-width: 1280px) 100vw, 1224px" width="1150" height="106" alt="" data-nolb>
+    <div class="band-text">
+      <p class="eyebrow">The London Monorail Archive &middot; 25 records</p>
+      <h1>Documents from an alternative London.</h1>
+      <p class="intro">Papers, photographs, publicity and websites kept by the London Monorail Board since 1960, sorted into four collections. Each record is numbered by the year it was made.</p>
+      <p class="intro soft">Want the story in order? Follow <a href="/#story">the record, year by year</a>.</p>
+    </div>
+  </section>
+
 <main class="wrap">
-  <div class="head">
-    <p class="eyebrow">The London Monorail Archive &middot; 25 records</p>
-    <h1>Documents from an alternative London.</h1>
-    <p class="intro">Papers, photographs, publicity and websites kept by the London Monorail Board since 1960, sorted into four collections. Each record is numbered by the year it was made.</p>
-    <p class="intro soft">Want the story in order? Follow <a href="/#story">the record, year by year</a>.</p>
-  </div>
   <nav class="jump" aria-label="Collections"><a href="#proposal"><b>A</b>The original proposal</a><a href="#golden"><b>B</b>The golden years</a><a href="#digital"><b>C</b>The digital years</a><a href="#posters"><b>D</b>Posters and illustrations</a></nav>
   <section class="coll" id="proposal" aria-labelledby="proposal-h">
     <div class="chead"><span class="letter">A</span><div><p class="eyebrow">Collection A &middot; 1960 to 1964</p><h2 id="proposal-h">The original proposal</h2><p class="lede">The idea, the drawings and the report that set it all out.</p></div></div>

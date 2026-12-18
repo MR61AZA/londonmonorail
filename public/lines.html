@@ -104,26 +104,37 @@
   .fine { max-width: 1280px; margin: 0 auto; padding: 14px 28px 26px; font: 13px/1.5 var(--sans); color: #c4cbbf; }
   .fine a { color: inherit; }
 </style>
+<link rel="stylesheet" href="/masthead.css">
 </head>
 <body>
 <div class="sheet">
 <header>
-  <div class="topbar"><a class="brand" href="/" aria-label="London Monorail, home"><img src="/brand/logo.svg" width="78" height="50" alt=""><span>London<br><em>Monorail</em></span></a></div>
+  <div class="topbar masthead">
+    <span class="issue">Series II &middot; 1964</span>
+    <div class="brand-group"><a class="brand" href="/" aria-label="London Monorail, home"><img src="/brand/logo.svg" width="78" height="50" alt=""><span>London<br><em>Monorail</em></span></a></div>
+    <span class="issue issue-r">Schedule of routes</span>
+  </div>
+  <div class="double-rule" aria-hidden="true"></div>
 </header>
   <div class="navbar">
     <span class="est">Est. 1964 &middot; London Monorail Board</span>
     <nav aria-label="Main">
       <a href="/#explore">3D map</a><a href="/lines" aria-current="page">The lines</a><a href="/#story">The story</a><a href="/archive">The archive</a><a href="/gallery">Posters</a>
     </nav>
+    <a class="pow-mini" href="/3d" aria-label="Explore London in 3D"><span>3D!</span></a>
   </div>
 
+  <section class="gal-band">
+    <img class="beam-train" src="/brand/beam-train-1150.webp" srcset="/brand/beam-train-1150.webp 1150w, /brand/beam-train-2300.webp 2300w" sizes="(max-width: 1280px) 100vw, 1224px" width="1150" height="106" alt="" data-nolb>
+    <div class="band-text">
+      <p class="eyebrow">London Monorail Board &middot; Schedule of routes</p>
+      <h1>Nine lines over the city.</h1>
+      <p class="intro">Every line follows one of London's first underground railways, and takes its name from the year that railway opened. The beam runs above the main roads; the old tunnels run below.</p>
+      <p class="intro soft">Ride any line in the 3D model, or tap a station to fly straight to it.</p>
+    </div>
+  </section>
+
 <main class="wrap">
-  <div class="head">
-    <p class="eyebrow">London Monorail Board &middot; Schedule of routes</p>
-    <h1>Nine lines over the city.</h1>
-    <p class="intro">Every line follows one of London's first underground railways, and takes its name from the year that railway opened. The beam runs above the main roads; the old tunnels run below.</p>
-    <p class="intro soft">Ride any line in the 3D model, or tap a station to fly straight to it.</p>
-  </div>
   <nav class="signs" id="signs" aria-label="Jump to a line"></nav>
   <div id="lines"><noscript><p>The line cards need JavaScript. The <a href="/report">1964 report</a> lists every route.</p></noscript></div>
 </main>
