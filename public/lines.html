@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The lines | London Monorail</title>
+<meta name="description" content="Nine imagined monorail lines over central London, each following one of the Underground's first railways: their routes, stations and stories, with a ride in 3D. Fan fiction.">
+<link rel="canonical" href="https://londonmonorail.co.uk/lines">
+<meta name="theme-color" content="#d6e4ee">
+<meta property="og:title" content="The lines | London Monorail">
+<meta property="og:description" content="Nine imagined monorail lines over central London, and the Underground railways they follow.">
+<meta property="og:image" content="https://londonmonorail.co.uk/og-image.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root { --outer: #1b231e; --paper: #efe9dc; --band: #e6dfcf; --card: #f6f2e8; --ink: #1f2427; --soft: #4f5559; --rule: #cbc2ae; --red: #b0362a; --line: #d6cfbd;
+    --sans: "Archivo Var", Archivo, "Helvetica Neue", Arial, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; --type: "Courier Prime", "Courier New", monospace;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .17 0 0 0 0 .1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 120px; }
+  body { margin: 0; background: var(--outer); color: var(--ink); font: 17px/1.55 var(--sans); }
+  a { color: inherit; }
+  .sheet { max-width: 1280px; margin: 28px auto 0; background: var(--paper) var(--grain); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  @media (max-width: 1320px) { .sheet { margin: 0; } }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+  .eyebrow { font: 500 12.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin: 0 0 10px; }
+  header { position: relative; z-index: 1200; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+  .brand img { width: 78px; height: 50px; }
+  .brand span { font: 700 21px/1.05 Jost, Futura, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #162447; }
+  .brand span em { font-style: normal; font-weight: 500; color: #c8372d; letter-spacing: .25em; }
+  .navbar { position: sticky; top: 0; z-index: 1100; display: flex; align-items: center; gap: 18px; padding: 10px 28px; background: var(--band); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .navbar .est { font: 400 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--soft); white-space: nowrap; }
+  .navbar nav { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 auto; }
+  .navbar nav a { display: inline-block; padding: 6px 0; font: 700 13.5px var(--sans); font-stretch: 90%; font-variation-settings: 'wdth' 90; letter-spacing: .03em; text-transform: uppercase; text-decoration: none; }
+  .navbar nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .navbar nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--red); }
+  @media (max-width: 560px) { .brand span { font-size: 15px; } .brand img { width: 56px; height: 36px; } }
+  @media (max-width: 900px) { .navbar { flex-wrap: wrap; } .navbar nav { margin: 0; order: 3; flex-basis: 100%; } }
+  @media (max-width: 600px) { .navbar { flex-wrap: nowrap; padding: 8px 14px; gap: 8px; } .navbar .est { display: none; } .navbar nav { order: 0; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; gap: 10px; overflow-x: auto; scrollbar-width: none; } .navbar nav::-webkit-scrollbar { display: none; } .navbar nav a { font-size: 11px; letter-spacing: .01em; white-space: nowrap; } .wrap { padding: 0 16px; } }
+
+  .head { padding: 36px 0 10px; }
+  h1 { margin: 4px 0 14px; font: 800 clamp(40px, 6vw, 72px)/.94 var(--sans); font-stretch: 64%; font-variation-settings: 'wdth' 64; text-transform: uppercase; }
+  .intro { max-width: 40em; margin: 0 0 8px; font-size: 18.5px; }
+  .intro.soft { color: var(--soft); font-size: 16.5px; }
+
+  /* Line signs: the jump bar, and the same sign on every card */
+  .signs { position: sticky; top: 52px; z-index: 1000; display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 10px 0; background: var(--paper); border-bottom: 1px solid var(--rule); }
+  @media (max-width: 600px) { .signs { top: 44px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .signs::-webkit-scrollbar { display: none; } }
+  .sign { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 4px 9px 4px 4px; font: 600 13px/1 var(--mono); text-transform: uppercase; letter-spacing: .03em; text-decoration: none; background: var(--card); border: 1.5px solid var(--c); }
+  .sign i { display: grid; place-items: center; width: 24px; height: 24px; font: 800 15px/1 var(--sans); font-style: normal; color: #fff; background: var(--c); }
+  .sign.gone { border-style: dashed; color: var(--soft); }
+  .sign.gone i { background: repeating-linear-gradient(135deg, var(--c) 0 4px, color-mix(in srgb, var(--c) 55%, #fff) 4px 8px); }
+  .sign:hover, .sign:focus-visible { background: var(--c); color: #fff; }
+
+  #lines { display: grid; gap: 26px; padding: 26px 0 50px; }
+  .line { position: relative; background: var(--card); border: 1px solid var(--rule); border-left: 12px solid var(--c); padding: 22px 24px 14px; scroll-margin-top: 120px; }
+  .line.gone { border-left-style: dashed; }
+  .lhead { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; align-items: center; }
+  .lhead .num { grid-row: span 3; display: grid; place-items: center; width: 64px; height: 64px; font: 800 38px/1 var(--sans); color: #fff; background: var(--c); }
+  .lhead .serves { font: 500 12.5px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 70%, #000); }
+  .lhead h2 { margin: 0; font: 800 clamp(28px, 3.6vw, 38px)/1 var(--sans); font-stretch: 66%; font-variation-settings: 'wdth' 66; text-transform: uppercase; }
+  .lhead .ends { font: 14px var(--mono); color: var(--soft); }
+  .body { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px 34px; margin-top: 16px; }
+  @media (max-width: 820px) { .body { grid-template-columns: 1fr; } }
+  .body p { margin: 0 0 14px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 4px 0 16px; }
+  .btn-red { display: inline-block; background: var(--red); color: #fff; font: 700 14px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; padding: 12px 15px; border-radius: 4px; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .btn-red:hover { filter: brightness(1.08); }
+  .link-caps { font: 700 13.5px var(--sans); letter-spacing: .03em; text-transform: uppercase; text-decoration: none; }
+  .link-caps:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .clear { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 16px; font: 12.5px var(--mono); color: var(--soft); text-transform: uppercase; letter-spacing: .03em; }
+  .minibar { display: flex; width: 140px; height: 8px; background: var(--line); }
+  .minibar i { display: block; height: 100%; }
+  ol.stops { list-style: none; margin: 0; padding: 0 0 6px; position: relative; }
+  ol.stops::before { content: ""; position: absolute; left: 10px; top: 14px; bottom: 22px; width: 8px; background: var(--c); }
+  .gone ol.stops::before { background: repeating-linear-gradient(var(--c) 0 10px, transparent 10px 18px); }
+  ol.stops li { position: relative; padding: 5px 0 8px 40px; }
+  ol.stops li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 5px solid var(--c); box-sizing: border-box; }
+  ol.stops li.x::before { border-color: var(--ink); }
+  ol.stops .stn { font: 700 16.5px var(--sans); text-decoration: none; }
+  ol.stops a.stn:hover, ol.stops a.stn:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+  ol.stops .chg { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: 2px; }
+  ol.stops .chg a { padding: 1px 5px; font: 600 10.5px var(--mono); color: #fff; background: var(--lc); text-decoration: none; }
+  ol.stops .note { display: block; color: var(--soft); font-size: 14.5px; line-height: 1.4; }
+  .history { margin: 0 0 16px; background: #fffef8; border: 1px solid #b9c3cc; padding: 12px 14px 4px; font-family: var(--type); }
+  .history summary { cursor: pointer; font: 700 14px var(--type); color: var(--red); padding: 0 0 8px; list-style: none; }
+  .history summary::-webkit-details-marker { display: none; }
+  .history summary::before { content: "[+] "; } .history[open] summary::before { content: "[\2212] "; }
+  .hist-item { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 0 0 12px; }
+  .hist-item .yr { font: 700 15px/1.3 var(--type); color: var(--red); }
+  .hist-item h4 { margin: 0 0 2px; font: 700 14.5px/1.3 var(--type); text-transform: uppercase; }
+  .hist-item p { margin: 0; color: #33405a; font: 14.5px/1.5 var(--type); }
+  .stamp { position: absolute; right: 22px; top: 22px; font: 700 13px/1.15 var(--type); color: var(--red); border: 2.5px solid var(--red); border-radius: 4px; padding: 5px 9px; text-transform: uppercase; letter-spacing: .06em; transform: rotate(-5deg); text-align: center; background: rgba(246,242,232,.85); }
+  @media (max-width: 600px) { .line { padding: 16px 14px 8px; border-left-width: 8px; } .lhead .num { width: 48px; height: 48px; font-size: 28px; } .stamp { position: static; display: inline-block; margin: 0 0 12px; } }
+
+  .footbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding: 14px 28px; border-top: 1px solid var(--rule); background: var(--band); font: 400 12px/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--soft); }
+  .footbar a { text-decoration: none; } .footbar a:hover { text-decoration: underline; }
+  .fine { max-width: 1280px; margin: 0 auto; padding: 14px 28px 26px; font: 13px/1.5 var(--sans); color: #c4cbbf; }
+  .fine a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="sheet">
+<header>
+  <div class="topbar"><a class="brand" href="/" aria-label="London Monorail, home"><img src="/brand/logo.svg" width="78" height="50" alt=""><span>London<br><em>Monorail</em></span></a></div>
+</header>
+  <div class="navbar">
+    <span class="est">Est. 1964 &middot; London Monorail Board</span>
+    <nav aria-label="Main">
+      <a href="/#explore">3D map</a><a href="/lines" aria-current="page">The lines</a><a href="/#story">The story</a><a href="/archive">The archive</a><a href="/gallery">Posters</a>
+    </nav>
+  </div>
+
+<main class="wrap">
+  <div class="head">
+    <p class="eyebrow">London Monorail Board &middot; Schedule of routes</p>
+    <h1>Nine lines over the city.</h1>
+    <p class="intro">Every line follows one of London's first underground railways, and takes its name from the year that railway opened. The beam runs above the main roads; the old tunnels run below.</p>
+    <p class="intro soft">Ride any line in the 3D model, or tap a station to fly straight to it.</p>
+  </div>
+  <nav class="signs" id="signs" aria-label="Jump to a line"></nav>
+  <div id="lines"><noscript><p>The line cards need JavaScript. The <a href="/report">1964 report</a> lists every route.</p></noscript></div>
+</main>
+
+<footer class="footbar">
+  <span>London Monorail Board 1964-2026 &middot; londonmonorail.co.uk &middot; Archival restoration</span>
+  <span>Write to <a href="mailto:info@londonmonorail.co.uk">info@londonmonorail.co.uk</a> &middot; Archive reference LMB-MR-1964</span>
+</footer>
+</div>
+<p class="fine">Fan fiction, written in 2026. The Board never existed. Not connected to, or endorsed by, Transport for London. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
+
+<script src="data/lines.js?v=20261216b"></script>
+<script src="data/history.js"></script>
+<script>
+(() => {
+  // Built from the same data as the 3D model, so the cards never fall out of step with the survey.
+  const D = window.LM, H = window.LM_HISTORY || {};
+  // What each line is for, in a few words: hand-written.
+  const SERVES = {
+    l1: "Marylebone Road, King's Cross and the City", l2: 'The Embankment and the river', l3: "Ludgate Hill, St Paul's and the Barbican",
+    l4: 'Limehouse and the old docks', l5: 'Kensington, Chelsea and Victoria', l6: 'The Palace, Piccadilly and the West End',
+    l7: 'Oxford Street, Holborn and Cheapside', l8: 'Waterloo, the South Bank and Borough', l9: 'Tottenham Court Road and Charing Cross Road' };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const num = l => l.short.replace(/\D/g, '');
+  const byName = {}; D.lines.forEach(l => l.stations.forEach(s => (byName[s.name] = byName[s.name] || []).push(l)));
+
+  document.getElementById('signs').innerHTML = D.lines.map(l =>
+    `<a class="sign${l.abandoned ? ' gone' : ''}" href="#${l.id}" style="--c:${l.color}"><i>${num(l)}</i>${esc(l.name.replace(/^The | Line$/g, ''))}</a>`).join('');
+
+  document.getElementById('lines').innerHTML = D.lines.map(l => {
+    const a = l.stations[0].name, z = l.stations[l.stations.length - 1].name, st = l.stats || {};
+    const stops = l.stations.map(s => {
+      const others = (byName[s.name] || []).filter(o => o !== l && !o.abandoned);
+      const chg = others.length ? `<span class="chg">${others.map(o => `<a href="#${o.id}" style="--lc:${o.color}" title="Change for ${esc(o.short)}">${num(o)}</a>`).join('')}</span>` : '';
+      const name = l.abandoned ? `<span class="stn">${esc(s.name)}</span>` : `<a class="stn" href="/3d?station=${s.id}" title="See ${esc(s.name)} in 3D">${esc(s.name)}</a>`;
+      return `<li${others.length ? ' class="x"' : ''}>${name}${chg}${s.note ? `<span class="note">${esc(s.note)}</span>` : ''}</li>`;
+    }).join('');
+    const hist = (H[l.id] || []).length ? `<details class="history"><summary>From the Underground's history</summary>${H[l.id].map(h =>
+      `<div class="hist-item"><span class="yr">${esc(h.year)}</span><div><h4>${esc(h.title)}</h4><p>${esc(h.text)}</p></div></div>`).join('')}</details>` : '';
+    const clear = st.clear != null && !l.abandoned ? `<p class="clear"><span class="minibar" aria-hidden="true"><i style="width:${st.clear}%;background:#2f8f4e"></i><i style="width:${st.amber}%;background:#f2a516"></i><i style="width:${st.red}%;background:#b0362a"></i></span>${st.clear}% clear of buildings, ${st.red}% a tight squeeze</p>` : '';
+    const acts = l.abandoned
+      ? `<p class="clear">Never built, so it is not in the 3D model.</p>`
+      : `<p class="acts"><a class="btn-red" href="/3d?ride=${l.id}">Ride it in 3D &rarr;</a><a class="link-caps" href="/3d?ride=${l.id}-r">Ride it the other way</a><a class="link-caps" href="/3d?line=${l.id}">See it from above</a></p>`;
+    const gone = l.abandoned ? `<p class="stamp">Withdrawn<br>${esc(l.abandoned.year)}</p>` : '';
+    const goneNote = l.abandoned ? `<p><b>What happened:</b> ${esc(l.abandoned.note)}</p>` : '';
+    return `<article class="line${l.abandoned ? ' gone' : ''}" id="${l.id}" style="--c:${l.color}" aria-labelledby="${l.id}-h">${gone}
+      <div class="lhead"><span class="num" aria-hidden="true">${num(l)}</span><span class="serves">${esc(l.short)} &middot; ${esc(SERVES[l.id] || '')}</span>
+        <h2 id="${l.id}-h">${esc(l.name)}</h2><span class="ends">${esc(a)} to ${esc(z)} &middot; ${l.stations.length} stations${st.km ? ' &middot; ' + st.km.toFixed(1) + ' km' : ''}</span></div>
+      <div class="body"><div><p>${esc(l.blurb)}</p>${goneNote}${acts}${clear}${hist}</div><ol class="stops" aria-label="Stations on ${esc(l.short)}">${stops}</ol></div></article>`;
+  }).join('');
+  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+})();
+</script>
+<script src="/secret.js" defer></script>
+</body>
+</html>

@@ -30,7 +30,7 @@
   header h1 img { border-radius: 0; }
   header h1 span { font-size: 12px; font-weight: 700; color: #fff; background: var(--purple); border-radius: 999px; padding: 2px 8px; vertical-align: 2px; margin-left: 4px; }
   header a { color: var(--purple); font-weight: 700; text-decoration: none; margin-left: auto; }
-  .bar[hidden] { display: none; }
+  .bar[hidden], .bar [hidden] { display: none !important; }
   .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 14px 8px; }
   @media (max-width: 700px) { .bar { gap: 5px; padding: 0 10px 6px; } .bar button, .bar label, .bar select { padding: 5px 8px; font-size: 11.5px; } .bar #fs { order: -2; margin-left: 0; padding: 6px 10px; font-size: 13px; } .bar #ride { order: -1; flex: 1 1 120px; min-width: 0; width: 0; } header > a { display: none; } }
   .bar button, .bar label { white-space: nowrap; font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .03em; border: 1.5px solid var(--purple); background: #f6f2e8; color: var(--ink); border-radius: 6px; padding: 5px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
@@ -46,7 +46,41 @@
   /* Colour wash over the map for the time of day, since the street map itself isn't lit by the sun */
   .tod { position: absolute; inset: 0; z-index: 450; pointer-events: none; mix-blend-mode: multiply; transition: background-color .8s ease, opacity .8s ease; }
   .tod.stars { mix-blend-mode: screen; background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 33% 8%, #fff, transparent), radial-gradient(1.5px 1.5px at 58% 14%, #fff, transparent), radial-gradient(1px 1px at 78% 6%, #fff, transparent), radial-gradient(1px 1px at 90% 22%, #fff, transparent), radial-gradient(1px 1px at 24% 30%, #fff, transparent); opacity: 0; }
+  .stage { flex: 1; min-height: 60vh; position: relative; display: flex; }
   #map { flex: 1; min-height: 60vh; }
+  .immersive .stage, .embed .stage { min-height: 0; }
+  .flatnote { margin: 0 14px 8px; padding: 8px 12px; border-left: 4px solid #c8372d; background: #f6f2e8; font-size: 14px; }
+  .flatnote span { color: #4f5559; font-size: 12.5px; }
+  .embed .flatnote, .immersive .flatnote { display: none !important; }
+  /* Journey panel, station card and the first-visit hint all sit over the map. */
+  .hud, .card, .hint { position: absolute; z-index: 1000; background: rgba(246,242,232,.96); border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); font-size: 14px; }
+  .hud[hidden], .card[hidden], .hint[hidden] { display: none; }
+  .hud { left: 12px; top: 12px; width: min(330px, calc(100% - 24px)); padding: 10px 12px 10px; border-top: 7px solid var(--c, var(--ink)); }
+  .hud p { margin: 0; }
+  .hud .top { display: flex; align-items: baseline; gap: 8px; }
+  .hud .chip { font: 700 11.5px 'IBM Plex Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--c); padding: 2px 6px; }
+  .hud .nm { font: 800 19px/1 "Archivo Var", Archivo, sans-serif; font-stretch: 70%; font-variation-settings: 'wdth' 70; text-transform: uppercase; }
+  .hud .ends { margin-top: 3px; font: 12px 'IBM Plex Mono', monospace; text-transform: uppercase; color: #4f5559; }
+  .hud .track { position: relative; height: 6px; margin: 12px 4px 10px; background: #d6cfbd; }
+  .hud .track .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--c); }
+  .hud .track b { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #fff; border: 2.5px solid var(--c); box-sizing: border-box; }
+  .hud .now { font: 700 17px/1.2 "Archivo Var", Archivo, sans-serif; }
+  .hud .now small { display: block; font: 500 11px 'IBM Plex Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: #4f5559; }
+  .hud .say { margin-top: 4px; min-height: 1.2em; font: 13.5px/1.4 "Courier Prime", monospace; color: #33405a; }
+  .hud .btns { display: flex; gap: 6px; margin-top: 8px; }
+  .hud button, .hint button, .card .x { font: 600 12px 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .03em; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+  .hud #pause { background: var(--ink); color: #fff; }
+  .hud.paused #pause { background: var(--red); border-color: var(--red); }
+  .card { left: 12px; bottom: 28px; width: min(330px, calc(100% - 24px)); padding: 12px 14px; }
+  .card h2 { margin: 2px 0 4px; font: 800 22px/1 "Archivo Var", Archivo, sans-serif; font-stretch: 70%; font-variation-settings: 'wdth' 70; text-transform: uppercase; }
+  .card p { margin: 4px 0; } .card a { font-weight: 700; color: var(--ink); }
+  .card .lines i { display: inline-block; margin-right: 4px; padding: 1px 6px; font: 600 11px 'IBM Plex Mono', monospace; font-style: normal; text-transform: uppercase; color: #fff; background: var(--c); }
+  .card .x { position: absolute; right: 8px; top: 8px; padding: 2px 8px; font-size: 15px; }
+  .hint { right: 12px; top: 12px; width: min(320px, calc(100% - 24px)); padding: 12px 14px; }
+  .hint h2 { margin: 0 0 6px; font: 800 18px/1 "Archivo Var", Archivo, sans-serif; font-stretch: 70%; font-variation-settings: 'wdth' 70; text-transform: uppercase; }
+  .hint ul { margin: 0 0 10px; padding-left: 1.1em; } .hint li { margin: 3px 0; }
+  .d2 { display: none; } .flat .d2 { display: inline; } .flat .d3 { display: none; }
+  @media (max-width: 700px) { .leaflet-control-zoom { display: none; } .hud { top: auto; bottom: 8px; left: 8px; width: calc(100% - 16px); padding: 8px 10px; } .hud .say { display: none; } .hint { right: 8px; top: 8px; } .card { left: 8px; bottom: 8px; width: calc(100% - 16px); } }
   .note { padding: 8px 14px 12px; font-size: 12.5px; color: #4f5559; }
   .unsupported { margin: 18px 14px; padding: 16px; border: 2px solid var(--purple); border-radius: 14px; background: #fff; }
   .unsupported a { color: var(--ink, #1f2427); font-weight: 700; }
@@ -64,7 +98,7 @@
 <body>
 <header>
   <h1><a href="/" class="home" aria-label="London Monorail, home"><img src="brand/logo.svg" width="47" height="30" alt=""></a>London Monorail in 3D</h1>
-  <a href="/">Back to the home page</a>
+  <a href="/lines">The lines</a><a href="/" style="margin-left:14px">Back to the home page</a>
 </header>
 <div class="bar" id="bar" hidden>
   <input type="checkbox" data-g="lines" checked hidden>
@@ -76,7 +110,28 @@
   <label><input type="checkbox" data-g="bld" checked> Buildings</label>
   <button type="button" id="fs" aria-pressed="false"><span class="ic" aria-hidden="true">&#10530;</span> <span class="tx">Full screen</span></button>
 </div>
-<div id="map"></div>
+<p class="flatnote" id="flatnote" hidden><b>Flat map.</b> This browser can't draw the 3D model, which needs WebGPU (recent Chrome, Edge or Safari). You can still ride every line and tap any station. <span></span></p>
+<div class="stage">
+  <div id="map"></div>
+  <section class="hud" id="hud" hidden aria-live="polite" aria-label="Your journey">
+    <p class="top"><span class="chip"></span><span class="nm"></span></p>
+    <p class="ends"></p>
+    <div class="track" aria-hidden="true"></div>
+    <p class="now"></p>
+    <p class="say"></p>
+    <p class="btns"><button type="button" id="pause" aria-pressed="false">Pause</button><button type="button" id="stopride">End ride</button></p>
+  </section>
+  <section class="card" id="card" hidden aria-live="polite"><button type="button" class="x" aria-label="Close">&times;</button><div class="body"></div></section>
+  <section class="hint" id="hint" hidden aria-label="How to move around">
+    <h2>How to move around</h2>
+    <ul>
+      <li><b>Look:</b> drag to move, pinch or scroll to zoom<span class="d3">, two fingers (or right-drag) to tilt and turn</span>.</li>
+      <li><b>Ride:</b> pick a journey from <i>Ride a line</i> and sit back. Touch the map to pause and look around.</li>
+      <li><b>Stations:</b> <span class="d3">hover over a station for its name</span><span class="d2">tap a station for its story</span>.</li>
+    </ul>
+    <button type="button" id="hintok">Got it</button>
+  </section>
+</div>
 <p class="note" id="note"><span id="draftnote" hidden></span>3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> by Raruto (GPL-3.0). Map data and building heights &copy; OpenStreetMap contributors.</p>
 
 <script src="vendor/leaflet/leaflet.js"></script>
@@ -84,23 +139,27 @@
 <script src="data/buildings.js"></script>
 <script>
 (async function () {
-  const mapEl = document.getElementById('map');
-  function unsupported(why) {
-    mapEl.outerHTML = `<div class="unsupported"><h2>Your browser can't show the 3D view yet</h2>
-      <p>It needs WebGPU, which is in recent versions of Safari, Chrome and Edge. ${why ? '(' + why + ')' : ''}</p>
-      <p><a href="/">Back to the home page</a>, with the Board's drawn map.</p></div>`;
-    document.getElementById('note').hidden = true;
+  // Without WebGPU the page still works: it draws the same lines on a flat map, and rides still run.
+  // ?flat forces the flat map (handy for testing).
+  let FLATMODE = '';
+  if (new URLSearchParams(location.search).has('flat')) FLATMODE = 'You asked for the flat map.';
+  else if (!navigator.gpu) FLATMODE = 'No WebGPU in this browser.';
+  else { try { if (!(await navigator.gpu.requestAdapter())) FLATMODE = 'No graphics adapter available.'; } catch (e) { FLATMODE = 'The graphics adapter could not start.'; } }
+  if (!FLATMODE) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'vendor/city-mapper/leaflet-city-mapper.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); })
+    .catch(() => { FLATMODE = 'The 3D engine did not load.'; });
+  if (!FLATMODE && !L.Map.prototype.setPitch) FLATMODE = 'The 3D engine did not start.';
+  if (FLATMODE) {
+    document.documentElement.classList.add('flat');
+    document.querySelector('header h1').lastChild.textContent = 'London Monorail: flat map';
+    const fn = document.getElementById('flatnote'); fn.hidden = false;
+    fn.querySelector('span').textContent = FLATMODE;
+    // Plain Leaflet has no camera tilt or turn: give it harmless stand-ins so the ride code runs unchanged.
+    L.Map.include({ setPitch() { return this; }, getPitch() { return 0; }, setBearing() { return this; }, getBearing() { return 0; } });
   }
-  if (!navigator.gpu) return unsupported('No WebGPU in this browser.');
-  try { if (!(await navigator.gpu.requestAdapter())) return unsupported('No graphics adapter available.'); }
-  catch (e) { return unsupported('The graphics adapter could not start.'); }
-  await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'vendor/city-mapper/leaflet-city-mapper.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); })
-    .catch(() => unsupported('The 3D engine did not load.'));
-  if (!L.Map.prototype.setPitch) return;
 
   const D = { ...window.LM, lines: window.LM.lines.filter(l => !l.abandoned) }; // Withdrawn lines were never built, so the 3D view leaves them out.
   // Kept to roughly Zones 1 and 2, so there is less to load and nowhere to get lost.
-  const map = L.map('map', { pitch: 60, bearing: 70, touchPitch: true, touchRotate: true, zoomSnap: 0.25 });
+  const map = FLATMODE ? L.map('map', { zoomSnap: 0.25 }) : L.map('map', { pitch: 60, bearing: 70, touchPitch: true, touchRotate: true, zoomSnap: 0.25 });
   // Soft fence: only the centre is kept inside Zones 1 and 2, and only once a drag has finished, so fingers are never fought mid-swipe.
   const FENCE = L.latLngBounds([[51.47, -0.22], [51.55, 0.0]]);
   // A minZoom option stops the 3D engine drawing, so the zoom-out limit is applied after the move instead.
@@ -113,6 +172,7 @@
     map.panTo([lat, lng], { animate: true, duration: 0.6 });
   });
   window._map3d = map;
+  if (map.zoomControl) map.zoomControl.setPosition('bottomright');
   map.setView([51.5203, -0.0958], 16.2);   // open over the Barbican, Aldersgate Street
 
   // Same tile servers as the main map, with fallbacks.
@@ -206,11 +266,27 @@
   const fit = k => { const b = L.latLngBounds(B[k]); map.flyTo(b.getCenter(), Math.min(17, map.getBoundsZoom(b, false, [20, 20]) + 0.75)); };
   const layers = {}; window._layers3d = layers; window._G3d = G; window._map3d = map;
   Object.keys(G).forEach(k => {
-    const flat = FLAT[k].map(([p, c, dashed]) => L.polyline(p, { color: c, weight: 3, opacity: 0.75, dashArray: dashed ? '8 8' : null, interactive: false }));
+    const flat = FLAT[k].map(([p, c, dashed]) => L.polyline(p, { color: c, weight: FLATMODE ? 6 : 3, opacity: FLATMODE ? 0.9 : 0.75, dashArray: dashed ? '8 8' : null, interactive: false }));
     // Buildings and beam pieces go in batches of 100, so one awkward outline can't stop the rest from drawing.
-    const parts = []; const step = k === 'bld' ? 100 : 1e9; for (let i = 0; i < G[k].length; i += step) parts.push(layer3d(G[k].slice(i, i + step), k));
+    const parts = []; const step = k === 'bld' ? 100 : 1e9;
+    if (!FLATMODE) for (let i = 0; i < G[k].length; i += step) parts.push(layer3d(G[k].slice(i, i + step), k));
     layers[k] = L.layerGroup([...parts, ...flat]);
   });
+  // Stations: one record per place, listing every line that calls there.
+  const STN = {};
+  D.lines.forEach(l => l.stations.forEach(s => {
+    const key = s.name; const o = STN[key] || (STN[key] = { name: s.name, ll: s.ll, ids: [], lines: [], note: s.note });
+    o.ids.push(s.id); o.lines.push(l);
+  }));
+  const stnById = id => Object.values(STN).find(o => o.ids.includes(id));
+  if (FLATMODE) {
+    const pins = Object.values(STN).map(o => L.circleMarker(o.ll, { radius: o.lines.length > 1 ? 7 : 5, color: '#1f2427', weight: 2.5, fillColor: '#fff', fillOpacity: 1 })
+      .bindTooltip(o.name, { direction: 'top', offset: [0, -6] })
+      .on('click', () => showCard(o)));
+    layers.lines.addLayer(L.layerGroup(pins));
+    document.querySelector('[data-g=bld]').closest('label').hidden = true;
+    ['spin', 'tilt'].forEach(id => document.getElementById(id).hidden = true);
+  }
   document.querySelectorAll('[data-g]').forEach(box => {
     const k = box.dataset.g; if (box.checked) layers[k].addTo(map);
     box.addEventListener('change', () => {
@@ -222,10 +298,24 @@
   document.getElementById('spin').addEventListener('click', () => map.setBearing((map.getBearing() + 45) % 360, { animate: true }));
   document.getElementById('tilt').addEventListener('click', () => map.setPitch(map.getPitch() > 5 ? 0 : 58, { animate: true }));
   document.getElementById('bar').hidden = false;
+  // First visit: a short note on how to move, once the visitor is already looking at the map.
+  const hint = document.getElementById('hint');
+  let seen = false; try { seen = localStorage.getItem('lm-hint') === '1'; } catch (e) {}
+  if (!seen) hint.hidden = false;
+  document.getElementById('hintok').addEventListener('click', () => { hint.hidden = true; try { localStorage.setItem('lm-hint', '1'); } catch (e) {} });
   // ?line=l6 opens on one line (from the line cards on the home page). ?tour turns the view slowly
   // until the visitor touches it, so the embed shows the heights before anyone has to learn the controls.
   const Q = new URLSearchParams(location.search), want = Q.get('line');
   if (want && B[want]) setTimeout(() => fit(want), 600);
+  // ?station=bar flies to one station (from the station links on the lines page).
+  const wantStn = Q.get('station') && stnById(Q.get('station'));
+  if (wantStn) setTimeout(() => { map.flyTo(wantStn.ll, FLATMODE ? 17 : 17.4); showCard(wantStn); }, 700);
+  // A small card over the map for one station: name, lines, the Board's note.
+  function showCard(o) {
+    const c = document.getElementById('card'); c.hidden = false;
+    c.querySelector('.body').innerHTML = `<p class="lines">${o.lines.map(l => `<i style="--c:${l.color}">${l.short}</i>`).join('')}</p><h2>${o.name}</h2>${o.note ? `<p>${o.note}</p>` : ''}<p><a href="/lines#${o.lines[0].id}">About ${o.lines[0].short}, ${o.lines[0].name} &rarr;</a></p>`;
+  }
+  document.querySelector('#card .x').addEventListener('click', () => { document.getElementById('card').hidden = true; });
   let touring = false;
   if (Q.has('tour')) {
     map.setPitch(58);
@@ -245,33 +335,59 @@
   const M_LAT = 110540, mLng = lat => 111320 * Math.cos(lat * Math.PI / 180);
   const rideM = (a, b) => Math.hypot((b[0] - a[0]) * M_LAT, (b[1] - a[1]) * mLng(a[0]));
   const head = (a, b) => (Math.atan2((b[1] - a[1]) * mLng(a[0]), (b[0] - a[0]) * M_LAT) * 180 / Math.PI + 360) % 360;
-  let riding = 0;
-  function stopRide() { riding = 0; rideSel.value = ''; }
+  // The journey panel: which line, where you are, the next stop, and the Board's note for each station
+  // as the train calls there. Touching the map pauses the ride so you can look around; Resume carries on.
+  const hud = document.getElementById('hud'), hudBar = hud.querySelector('.track'), pauseBtn = document.getElementById('pause');
+  let riding = 0, R = null;
+  function stopRide() { riding = 0; R = null; rideSel.value = ''; hud.hidden = true; }
+  function setPaused(p) { if (!R) return; R.paused = p; R.last = 0; pauseBtn.textContent = p ? 'Resume ride \u25B6' : 'Pause'; pauseBtn.setAttribute('aria-pressed', String(p)); hud.classList.toggle('paused', p);
+    if (!p) { map.setPitch(60); map.setView(R.at(R.d), R.ZOOM, { animate: false }); requestAnimationFrame(R.step); } }
   function ride(id) {
     const back = /-r$/.test(id), base = id.replace(/-r$/, '');
     const P = B[base] && (back ? [...B[base]].reverse() : B[base]); if (!P || P.length < 2) return;
+    const line = D.lines.find(l => l.id === base); const stops = back ? [...line.stations].reverse() : line.stations;
     touring = false; const run = ++riding;
     const cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + rideM(P[i - 1], P[i]));
     const total = cum[cum.length - 1];
     const at = d => { d = Math.max(0, Math.min(total, d)); let i = 1; while (i < cum.length - 1 && cum[i] < d) i++;
       const t = (d - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1), a = P[i - 1], b = P[i]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
-    const SPEED = 70, AHEAD = 140, ZOOM = 17.6;   // metres per second of the camera, metres to look ahead
-    let d = 0, last = 0, bear = head(at(0), at(AHEAD));
-    map.setPitch(60); map.setView(at(0), ZOOM, { animate: false }); map.setBearing(BEAR_SIGN * bear);
-    const step = now => {
-      if (run !== riding) return;
-      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now; d += SPEED * dt;
-      if (d >= total) return stopRide();
-      const want = head(at(d), at(d + AHEAD)); let diff = ((want - bear + 540) % 360) - 180;
-      bear = (bear + diff * Math.min(1, dt * 1.5) + 360) % 360;
-      map.setView(at(d), ZOOM, { animate: false }); map.setBearing(BEAR_SIGN * bear);
+    // Where each station falls along the beam: the nearest point of the route, never earlier than the last stop.
+    let from = 0; const sd = stops.map(s => { let bi = from, bm = Infinity; for (let i = from; i < P.length; i++) { const m = rideM(P[i], s.ll); if (m < bm) { bm = m; bi = i; } } from = bi; return cum[bi]; });
+    const SPEED = 70, AHEAD = 140, ZOOM = FLATMODE ? 17 : 17.6;   // metres per second of the camera, metres to look ahead
+    // Fill the panel.
+    hud.hidden = false; hud.style.setProperty('--c', line.color); hud.classList.remove('paused');
+    hud.querySelector('.chip').textContent = line.short; hud.querySelector('.nm').textContent = line.name;
+    hud.querySelector('.ends').textContent = stops[0].name + ' to ' + stops[stops.length - 1].name;
+    hudBar.innerHTML = '<i class="fill"></i>' + sd.map((v, i) => `<b style="left:${(v / total * 100).toFixed(2)}%" title="${stops[i].name}"></b>`).join('');
+    pauseBtn.textContent = 'Pause'; pauseBtn.setAttribute('aria-pressed', 'false');
+    const fill = hudBar.querySelector('.fill'), now = hud.querySelector('.now'), say = hud.querySelector('.say');
+    let shown = -1;
+    R = { d: 0, last: 0, paused: false, at, ZOOM, bear: head(at(0), at(AHEAD)) };
+    map.setPitch(60); map.setView(at(0), ZOOM, { animate: false }); map.setBearing(BEAR_SIGN * R.bear);
+    const step = t => {
+      if (run !== riding || R.paused) return;
+      const dt = R.last ? Math.min(0.1, (t - R.last) / 1000) : 0; R.last = t; R.d += SPEED * dt;
+      const d = Math.min(R.d, total);
+      // Calling at a station: within 90 m of it. Otherwise show the next one.
+      let k = sd.findIndex(v => v >= d - 90); if (k < 0) k = sd.length - 1;
+      const at_ = Math.abs(sd[k] - d) < 90;
+      now.innerHTML = (at_ ? '<small>Now calling at</small>' : '<small>Next stop</small>') + stops[k].name;
+      if (at_ && k !== shown) { shown = k; say.textContent = stops[k].note ? stops[k].name + ': ' + stops[k].note : ''; }
+      fill.style.width = (d / total * 100).toFixed(2) + '%';
+      if (R.d >= total) { now.innerHTML = '<small>Journey\u2019s end</small>' + stops[stops.length - 1].name; pauseBtn.textContent = 'Ride again'; riding = 0; R.done = id; return; }
+      const want = head(at(d), at(d + AHEAD)); let diff = ((want - R.bear + 540) % 360) - 180;
+      R.bear = (R.bear + diff * Math.min(1, dt * 1.5) + 360) % 360;
+      map.setView(at(d), ZOOM, { animate: false }); map.setBearing(BEAR_SIGN * R.bear);
       requestAnimationFrame(step);
     };
+    R.step = step; say.textContent = '';
     setTimeout(() => requestAnimationFrame(step), 400);
   }
   const BEAR_SIGN = -1;
   rideSel.addEventListener('change', () => rideSel.value ? ride(rideSel.value) : stopRide());
-  ['pointerdown', 'wheel', 'touchstart'].forEach(ev => map.getContainer().addEventListener(ev, () => { if (riding) stopRide(); }, { passive: true }));
+  pauseBtn.addEventListener('click', () => { if (R && R.done) return ride(R.done); setPaused(!R.paused); });
+  document.getElementById('stopride').addEventListener('click', stopRide);
+  ['pointerdown', 'wheel', 'touchstart'].forEach(ev => map.getContainer().addEventListener(ev, () => { if (riding && R && !R.paused) setPaused(true); }, { passive: true }));
   if (Q.get('ride') && B[Q.get('ride').replace(/-r$/, '')]) { rideSel.value = Q.get('ride'); setTimeout(() => ride(Q.get('ride')), 1500); }
   window._ride3d = ride;
 
