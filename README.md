@@ -13,6 +13,7 @@ Live at https://londonmonorail.co.uk
 - `public/news.html`: News from the line, archive photographs 1973 to 2000 (pictures in `public/news/`, painted with Google Gemini)
 - `public/gallery.html`: artists' impressions at Buckingham Palace, Westminster, the Tower and Tower Bridge, and London in 2026 as imagined in 1964 (pictures in `public/gallery/`, painted with Google Gemini)
 - `public/ages/`: the website through the ages, as working pages: Prestel viewdata (1979, drawn on a canvas in real teletext block graphics), a 1996 home page and a 2004 one
+- `public/masthead.css`: the shared top of every main page (masthead with issue stamps, double rule, main bar with the 3D! burst, and the monorail on its beam above the page title)
 - `public/data/lines.js`: stations, routes and, once surveyed, building heights
 - `public/data/history.js`: the "From the Underground's history" boxes on each line card (written by hand)
 - `public/report-1964.pdf`: the printable Report No. 1, typewritten. Rebuild with `tools/report.py` (needs reportlab and the site fonts as TTF)
