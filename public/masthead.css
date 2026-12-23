@@ -1,6 +1,6 @@
 /* Shared top of every page: the masthead with issue stamps, the broadsheet double
-   rule, the main bar with the "3D!" burst, and the buff band with the monorail
-   running along its beam above the page title. Loaded after each page's own styles. */
+   rule, the monorail on its beam, the main bar with
+   the "3D!" burst, and the buff band holding the page title. Loaded after each page's own styles. */
 
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
@@ -31,19 +31,20 @@
 
 .gal-band { margin: 18px 28px 0; padding: 26px 0 30px; background: #e8dfcc; border-bottom: 0; text-align: center; }
 .gal-band + * { border-top: 1px solid var(--ink); margin-top: 18px; }
-.gal-band .beam-train { display: block; width: 100%; height: auto; }
+.beam-strip { margin: 8px 28px 0; }
+.beam-strip .beam-train { display: block; width: 100%; height: auto; }
 .gal-band .band-text { padding: 16px 28px 0; }
 .gal-band .eyebrow { color: var(--ink); margin: 0 0 10px; }
 .gal-band h1 { margin: 6px 0 12px; font: 800 clamp(40px, 6.6vw, 84px)/.96 var(--sans); font-stretch: 64%; font-variation-settings: 'wdth' 64; letter-spacing: -.005em; text-transform: uppercase; }
 .gal-band p.intro { margin: 0 auto; max-width: 30em; font-size: clamp(17px, 1.9vw, 22px); }
 .gal-band p.intro + p.intro { margin-top: 10px; font-size: clamp(15px, 1.6vw, 18px); color: var(--soft); }
-.gal-band.train-only { padding-bottom: 26px; }
 
 @media (max-width: 900px) { .pow-mini { margin-left: auto; } }
 @media (max-width: 600px) {
   .brand span { font-size: 15px; } .brand img { width: 56px; height: 36px; }
   .masthead { grid-template-columns: 1fr; justify-items: center; } .masthead .issue { display: none; }
   .double-rule { margin: 0 14px; }
+  .beam-strip { margin: 6px 14px 0; }
   .navbar { flex-wrap: nowrap; padding: 8px 14px; gap: 8px; } .navbar .est { display: none; }
   .navbar nav { order: 0; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; gap: 10px; overflow-x: auto; scrollbar-width: none; }
   .navbar nav::-webkit-scrollbar { display: none; }
@@ -52,3 +53,21 @@
   .gal-band { margin: 12px 14px 0; padding: 16px 0 20px; } .gal-band .band-text { padding: 10px 14px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .pow-mini { animation: none; } }
+
+/* Phones: larger small print. "html body" outranks the page's own rules. */
+@media (max-width: 600px) {
+  html body .navbar { padding-left: 10px; padding-right: 10px; gap: 6px; }
+  html body .navbar nav { gap: clamp(6px, 1.8vw, 12px); }
+  html body .navbar nav a { font-size: clamp(12px, 3.2vw, 14px); }
+  html body .pow-mini { width: 42px; height: 42px; }
+  html body :is(.eyebrow, .fiction-note, .plate-label, .plate-label a, .tag, .plate-cap, .way .no, .rec .ref, .serves, .clear, .date, .ref, .source, .footbar, .footbar a, figcaption, figcaption b, small) { font-size: 14px; }
+  html body :is(.way .go, .fine, .fine a, .signs .sign, .stamp, .tile .num, .tile .num b) { font-size: 14.5px; }
+  html body :is(.link-caps, .btn-red, .btn-full, summary) { font-size: 15.5px; }
+  html body :is(.door span, .history h4, .history p, .note, .tile .cap) { font-size: 16px; }
+  html body .chg a { font-size: 13px; }
+  html body :is(.future .note b, .poster-grid figcaption b) { font-size: 14px; }
+  html body :is(.poster-strip span, .album-grid figcaption) { font-size: 12.5px; }
+  /* The picture and its caption stack, so a two-line caption is never covered. */
+  html body .hero-fig { aspect-ratio: auto; }
+  html body .hero-fig img { position: static; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+}
