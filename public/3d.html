@@ -313,7 +313,7 @@
   // A small card over the map for one station: name, lines, the Board's note.
   function showCard(o) {
     const c = document.getElementById('card'); c.hidden = false;
-    c.querySelector('.body').innerHTML = `<p class="lines">${o.lines.map(l => `<i style="--c:${l.color}">${l.short}</i>`).join('')}</p><h2>${o.name}</h2>${o.note ? `<p>${o.note}</p>` : ''}<p><a href="/lines#${o.lines[0].id}">About ${o.lines[0].short}, ${o.lines[0].name} &rarr;</a></p>`;
+    c.querySelector('.body').innerHTML = `<p class="lines">${o.lines.map(l => `<i style="--c:${l.color}">${l.short}</i>`).join('')}</p><h2>${o.name}</h2>${o.note ? `<p>${o.note}</p>` : ''}<p><a href="/lines#${o.lines[0].id}">About ${o.lines[0].short}, ${o.lines[0].name}</a></p>`;
   }
   document.querySelector('#card .x').addEventListener('click', () => { document.getElementById('card').hidden = true; });
   let touring = false;
