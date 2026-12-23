@@ -67,7 +67,4 @@
   html body .chg a { font-size: 13px; }
   html body :is(.future .note b, .poster-grid figcaption b) { font-size: 14px; }
   html body :is(.poster-strip span, .album-grid figcaption) { font-size: 12.5px; }
-  /* The picture and its caption stack, so a two-line caption is never covered. */
-  html body .hero-fig { aspect-ratio: auto; }
-  html body .hero-fig img { position: static; width: 100%; height: auto; aspect-ratio: 4 / 3; }
 }
