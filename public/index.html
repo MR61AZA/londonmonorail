@@ -94,11 +94,19 @@
   .door.primary span { color: #fbe9e6; border-top-color: rgba(255,255,255,.35); }
   .door:hover b, .door:focus-visible b { text-decoration: underline; text-underline-offset: 4px; }
   .fiction-note { margin: auto 0 0; padding-top: 14px; font: 500 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--soft); }
-  .hero-fig { margin: 0; position: relative; border-left: 1px solid var(--rule); padding: 10px; background: var(--band); min-height: 520px; display: flex; flex-direction: column; justify-content: flex-end; }
-  .hero-fig img { position: absolute; inset: 10px 10px 48px; width: calc(100% - 20px); height: calc(100% - 58px); object-fit: cover; object-position: 50% 32%; border: 1px solid var(--rule); background: var(--card); }
+  .hero-fig { position: relative; min-width: 0; border-left: 1px solid var(--rule); padding: 10px 10px 0; background: var(--band); min-height: 520px; display: flex; flex-direction: column; }
+  .slides { flex: 1; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .slides::-webkit-scrollbar { display: none; }
+  .slide { flex: 0 0 100%; margin: 0; display: flex; flex-direction: column; scroll-snap-align: start; scroll-snap-stop: always; }
+  .slide picture { flex: 1; position: relative; display: block; min-height: 0; }
+  .slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; border: 1px solid var(--rule); background: var(--card); }
+  .dots { display: flex; justify-content: center; min-height: 36px; }
+  .dots button { width: 32px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .dots button::before { content: ""; display: block; width: 9px; height: 9px; margin: auto; border: 1.5px solid var(--ink); border-radius: 50%; }
+  .dots button[aria-current="true"]::before { background: var(--ink); }
   .plate-label { display: block; margin-top: 8px; width: fit-content; max-width: 100%; font: 400 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; background: var(--card); border: 1px solid var(--ink); padding: 5px 10px; }
   .plate-label a { text-decoration: none; } .plate-label a:hover { text-decoration: underline; }
-  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } .hero-fig { order: -1; border-left: 0; border-bottom: 1px solid var(--rule); min-height: 0; aspect-ratio: 4 / 3.3; } }
+  @media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); } .hero-fig { order: -1; border-left: 0; border-bottom: 1px solid var(--rule); min-height: 0; } .slide picture { flex: none; aspect-ratio: 4 / 3.3; } }
   @media (max-width: 480px) { .doors { grid-template-columns: 1fr; } }
 
   /* Chapters */
@@ -211,10 +219,35 @@
       </div>
       <p class="fiction-note">An alternative history. The Board never existed; the buildings in the 3D model are real.</p>
     </div>
-    <figure class="hero-fig">
-      <picture><source type="image/webp" srcset="gallery/palace-plate-480.webp 480w, gallery/palace-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img fetchpriority="high" src="gallery/palace-plate.jpg" width="1752" height="2336" alt="Illustration: a red, cream and blue monorail on its beam in front of Buckingham Palace and the Victoria Memorial, with a red bus, a taxi and families watching from the park"></picture>
-      <figcaption class="plate-label"><a href="/gallery#palace">Plate A.1. Buckingham Palace, Line 6. Poster series, 1964</a></figcaption>
-    </figure>
+    <div class="hero-fig">
+      <div class="slides" tabindex="0" role="region" aria-label="The 1964 poster series. Swipe to see all six">
+        <figure class="slide">
+          <picture><source type="image/webp" srcset="gallery/palace-plate-480.webp 480w, gallery/palace-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img fetchpriority="high" src="gallery/palace-plate.jpg" width="1752" height="2336" alt="Illustration: a red, cream and blue monorail on its beam in front of Buckingham Palace and the Victoria Memorial, with a bus, taxis, guardsmen and families watching from the park"></picture>
+          <figcaption class="plate-label"><a href="/gallery#palace">Plate A.1. Buckingham Palace, Line 6. Poster series, 1964</a></figcaption>
+        </figure>
+        <figure class="slide">
+          <picture><source type="image/webp" srcset="gallery/westminster-plate-480.webp 480w, gallery/westminster-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img loading="lazy" src="gallery/westminster-plate.jpg" width="1752" height="2336" alt="Illustration: the monorail running along the Thames past the Houses of Parliament and Big Ben, with Westminster Bridge, river boats and a Westminster Bridge station sign"></picture>
+          <figcaption class="plate-label"><a href="/gallery#westminster">Plate B.1. Westminster. Poster series, 1964</a></figcaption>
+        </figure>
+        <figure class="slide">
+          <picture><source type="image/webp" srcset="gallery/bridge-plate-480.webp 480w, gallery/bridge-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img loading="lazy" src="gallery/bridge-plate.jpg" width="1752" height="2336" alt="Illustration: the monorail crossing the Pool of London beside Tower Bridge, with a tug, a steamer and a pleasure boat below and a policeman chatting on the riverside walk"></picture>
+          <figcaption class="plate-label"><a href="/gallery#bridge">Plate D.1. The Pool of London. Poster series, 1964</a></figcaption>
+        </figure>
+        <figure class="slide">
+          <picture><source type="image/webp" srcset="gallery/stpauls-plate-480.webp 480w, gallery/stpauls-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img loading="lazy" src="gallery/stpauls-plate.jpg" width="1752" height="2336" alt="Illustration: the monorail passing St Paul's Cathedral above a busy street, with families watching from a balustrade and a City Loop signpost"></picture>
+          <figcaption class="plate-label"><a href="/gallery#stpauls">Plate F.1. St Paul's. Poster series, 1964</a></figcaption>
+        </figure>
+        <figure class="slide">
+          <picture><source type="image/webp" srcset="gallery/kingscross-plate-480.webp 480w, gallery/kingscross-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img loading="lazy" src="gallery/kingscross-plate.jpg" width="1752" height="2336" alt="Illustration: the monorail running past St Pancras and King's Cross, with an interchange footbridge, buses and a school party"></picture>
+          <figcaption class="plate-label"><a href="/gallery#kingscross">Plate G.1. St Pancras and King's Cross. Poster series, 1964</a></figcaption>
+        </figure>
+        <figure class="slide">
+          <picture><source type="image/webp" srcset="gallery/terminus-plate-480.webp 480w, gallery/terminus-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img loading="lazy" src="gallery/terminus-plate.jpg" width="1752" height="2336" alt="Illustration: a monorail stopping under a glass canopy outside a red brick terminus with a clock tower, a steam engine and a diesel below"></picture>
+          <figcaption class="plate-label"><a href="/gallery#terminus">Plate H.1. The main line terminus. Poster series, 1964</a></figcaption>
+        </figure>
+      </div>
+      <div class="dots"></div>
+    </div>
   </div>
 
 <main class="wrap">
@@ -328,6 +361,22 @@
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
   addEventListener('resize', spy); spy();
 })();
+</script>
+<script>
+  // The poster set at the top: swipe it, or tap a dot. It never moves by itself.
+  (() => {
+    const box = document.querySelector('.hero-fig .slides'), bar = document.querySelector('.hero-fig .dots');
+    const slides = [...box.children];
+    const step = () => slides[1].offsetLeft - slides[0].offsetLeft;
+    const dots = slides.map((sl, i) => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.setAttribute('aria-label', 'Poster ' + (i + 1) + ' of ' + slides.length);
+      b.onclick = () => box.scrollTo({ left: i * step(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return bar.appendChild(b);
+    });
+    const mark = () => { const n = Math.round(box.scrollLeft / step()); dots.forEach((d, i) => d.setAttribute('aria-current', String(i === n))); };
+    box.addEventListener('scroll', mark, { passive: true }); mark();
+  })();
 </script>
 <script src="/lightbox.js" defer></script>
 <script src="/secret.js" defer></script>
