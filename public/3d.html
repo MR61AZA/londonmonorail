@@ -361,6 +361,22 @@
     return L.marker([lat, lng], { pane: FLATMODE ? 'ug' : 'markerPane', keyboard: false, icon: L.divIcon({ className: 'ug', html: div.innerHTML, iconSize: [22, 18] }) })
       .on('click', () => showUG(name, on));
   });
+  // Hidden way in: five quick taps on Barbican's Underground roundel open the real Underground in 3D (/underground).
+  // The monorail's own Barbican pin sits almost on top of it, so the taps are counted by place, not by which mark
+  // caught them. One tap still opens the usual card, and quick taps here never zoom the map. Same in 3D and flat.
+  {
+    const door = ug[(window.LM_UG || []).findIndex(s => s[0] === 'Barbican')]; let taps = 0, last = 0;
+    const here = e => {
+      const el = door && map.hasLayer(door) && door.getElement(); if (!el || !box3.contains(e.target) || e.target.closest('button, a, label')) return false;
+      const r = el.querySelector('i').getBoundingClientRect(); return r.width > 0 && Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2) < 26;
+    };
+    document.addEventListener('click', e => {
+      if (!here(e)) return;
+      const now = Date.now(); taps = now - last < 700 ? taps + 1 : 1; last = now;
+      if (taps >= 5) { taps = 0; window.top.location.href = '/underground'; }
+    }, true);
+    document.addEventListener('dblclick', e => { if (here(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  }
   // Landmarks: names on the map to find your way by. Each shows only where there is room, the best known first.
   const lmkOn = document.getElementById('lmk'), wide = t => t.length * 7.6 + 18;
   const marks = (window.LM_MARKS || []).map(([name, lat, lng]) => {
