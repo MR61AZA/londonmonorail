@@ -1,5 +1,6 @@
 // The real London Underground in 3D, for /underground. Data from tools/tube3d.py.
-// One unit is one metre: x east, y up, z south. Without WebGL the same network is drawn on a flat map.
+// Live trains: underground-live.js. One unit is one metre: x east, y up, z south. Without WebGL the same network is drawn on a flat map.
+import { railway, FEED } from './underground-live.js';
 const D = window.LM_TUBE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const PAPER = '#efe9dc', INK = '#1f2427';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,8 +26,8 @@ function open(id) {
   $$('.sheet').forEach(s => s.hidden = s.id !== id);
   row.querySelectorAll('[aria-expanded]').forEach(b => b.setAttribute('aria-expanded', b.getAttribute('aria-controls') === id));
 }
-row.addEventListener('click', e => { const id = e.target.getAttribute('aria-controls'); if (id) open($('#' + id).hidden ? id : null); });
-$('.dock').addEventListener('click', e => { if (e.target.classList.contains('close')) { open(null); api?.mark(null); } });
+row.addEventListener('click', e => { const id = e.target.getAttribute('aria-controls'); if (id) pickTrain(null); if (id) open($('#' + id).hidden ? id : null); });
+$('.dock').addEventListener('click', e => { if (e.target.classList.contains('close')) { open(null); api?.mark(null); pickTrain(null); } });
 $('#lines').innerHTML = D.lines.map(([, name, c], i) => `<li><button data-l="${i}" aria-pressed="false" style="--c:${c}"><i></i>${name}</button></li>`).join('')
   + '<li><button data-l="-1" aria-pressed="true" style="--c:transparent">All lines</button></li>';
 $('#lines').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.l); });
@@ -38,7 +39,7 @@ $('#find').addEventListener('input', e => {
   card(s); api.go(s);
 });
 function choose(i) {
-  chosen = i;
+  chosen = i; pickTrain(null);
   $$('#lines button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.l === i));
   api.line(i);
   if (i < 0) { open(null); return; }
@@ -59,13 +60,49 @@ function card(s) {
     return `<li style="--c:${D.lines[k.line][2]}"><i></i><span>${D.lines[k.line][1]}</span><b>${say(Math.max(a, b))}</b>`
       + (k.part || split ? `<small>${[k.part, split ? `${w[0]} ${metres(a)}, ${w[1].toLowerCase()} ${metres(b)}` : ''].filter(Boolean).join('. ')}</small>` : '') + '</li>';
   }).join('') + `</ul><p class="fine">From the street to the rails. The street here is ${metres(s.y)} above sea level.</p>`;
-  open('card'); api.mark(s);
+  pickTrain(null); open('card'); api.mark(s);
 }
+
+// ---------- live trains ----------
+const R = railway(D), trains = new Map(); let picked = null, lastGood = 0, tries = 0;
+const said = () => Date.now() - lastGood < 120000;
+const lineName = l => D.lines[l][1] + (/(City|District|Circle)$/.test(D.lines[l][1]) ? '' : ' line');
+function headline() {
+  const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'numeric' }).format(new Date());
+  $('#sub').textContent = trains.size && said() ? `${trains.size} trains running now` : day === '25/12' ? 'No trains today: closed for Christmas' : lastGood && said() ? 'No trains running just now' : tries ? 'Live trains are not available' : '272 stations at their real depths';
+}
+async function refresh() {
+  if (document.hidden) return;
+  try {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
+    const reply = await fetch(FEED, { signal: stop.signal }); clearTimeout(timer);
+    if (!reply.ok) throw new Error('TfL answered ' + reply.status);
+    const rows = await reply.json(), now = Date.now(), fresh = rows.length ? R.read(rows, now) : [];
+    lastGood = now; const old = new Map(trains); trains.clear();
+    for (const t of fresh) { t.was = old.get(t.key); trains.set(t.key, t); }
+    api?.moved?.(now); for (const t of trains.values()) delete t.was;
+    if (picked) trains.has(picked) ? trainCard(trains.get(picked)) : pickTrain(null, true);
+  } catch (e) { tries++; if (!said()) { trains.clear(); api?.moved?.(Date.now()); if (picked) pickTrain(null, true); } }
+  headline();
+}
+function pickTrain(key, shut) { picked = key; if (shut && !$('#card').hidden) open(null); api?.follow?.(false); }
+function trainCard(t) {
+  const now = Date.now(), tidy = n => plain(n.replace(/ Underground Station/, '')), to = tidy(t.dest || (/check front/i.test(t.towards) ? '' : t.towards));
+  const following = $('#follow')?.getAttribute('aria-pressed') === 'true';
+  $('#card').innerHTML = `<button class="close" aria-label="Close">×</button><h2 style="border-left:10px solid ${D.lines[t.l][2]};padding-left:10px">${to ? 'To ' + to : lineName(t.l)}</h2>
+    <p>${lineName(t.l)} train.${to ? '' : ' TfL has not said where it is going.'}</p><ul class="stops">` + R.next(t, now).slice(0, 4).map(s => {
+      const m = Math.round((s.at - now) / 60000); return `<li><span>${stations[s.n].label}</span><b>${m < 1 ? 'Due' : m + ' min'}</b></li>`; }).join('') + `</ul>${api.follow ? `<button class="act${following ? ' quiet' : ''}" id="follow" aria-pressed="${following}">${following ? 'Stop following' : 'Follow it'}</button>` : ''}`;
+  open('card');
+  $('#follow')?.addEventListener('click', e => { const on = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', on); api.follow(on); trainCard(trains.get(picked) || t); });
+}
+function chooseTrain(t) { api.mark(null); pickTrain(null); $('#follow')?.remove(); picked = t.key; trainCard(t); }
 
 // ---------- which map ----------
 const flatAsked = new URLSearchParams(location.search).has('flat');
 const gl = flatAsked ? null : document.createElement('canvas').getContext('webgl2');
-(gl ? solid() : flat()).catch(e => { console.error(e); if (gl) { $('#view').replaceChildren(); flat(); } });
+(gl ? solid() : flat()).catch(e => { console.error(e); if (gl) { $('#view').replaceChildren(); return flat(); } }).then(() => {
+  refresh(); setInterval(refresh, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastGood > 25000) refresh(); });
+});
 
 async function flat() {
   await new Promise((ok, no) => {
@@ -74,7 +111,6 @@ async function flat() {
   });
   $('#wait').remove(); $('#flat').hidden = false; $('#labels').hidden = true;
   $$('[data-3d]').forEach(b => b.remove());
-  $('#sub').textContent = 'Flat map. The 3D view needs WebGL.';
   const el = document.createElement('div'); $('#flat').append(el);
   const kx = 111320 * Math.cos(D.origin[0] * Math.PI / 180), ky = 111220;
   const map = L.map(el, { zoomControl: false, preferCanvas: true }).setView(D.origin, 12);
@@ -85,7 +121,15 @@ async function flat() {
   });
   const icon = L.icon({ iconUrl: 'brand/underground.svg', iconSize: [20, 16] });
   const pins = stations.map(s => L.marker([s.lat, s.lng], { icon, title: s.label, alt: s.label }).addTo(map).on('click', () => card(s)));
-  api = { mark() {}, go(s) { map.setView([s.lat, s.lng], 15); }, line(i) {
+  const ink = L.svg({ pane: 'markerPane' }), dots = new Map(), spot = t => { const p = R.where(t, Date.now()), k = Math.min(p.t.len - 1, Math.max(0, Math.round(p.i))) * 3; return [D.origin[0] - p.t.xyz[k + 2] / ky, D.origin[1] + p.t.xyz[k] / kx]; };
+  const step = () => {
+    for (const [k, d] of dots) if (!trains.has(k)) { d.remove(); dots.delete(k); }
+    for (const [k, t] of trains) { const on = chosen < 0 || t.l === chosen;
+      if (!dots.has(k)) dots.set(k, L.circleMarker(spot(t), { renderer: ink, radius: 6, weight: 3, color: INK, fillColor: '#fff', fillOpacity: 1 }).addTo(map).on('click', () => trains.has(k) && chooseTrain(trains.get(k))));
+      dots.get(k).setLatLng(spot(t)).setStyle({ opacity: on ? 1 : 0, fillOpacity: on ? 1 : 0 }); }
+  };
+  setInterval(step, 1000);
+  api = { moved: step, mark() {}, go(s) { map.setView([s.lat, s.lng], 15); }, line(i) {
     drawn.forEach(([l, p]) => p.setStyle({ opacity: i < 0 || l === i ? 1 : .12 }));
     pins.forEach((p, k) => p.setOpacity(i < 0 || stations[k].calls.some(c => c.line === i) ? 1 : .15));
     if (i >= 0) map.fitBounds(L.featureGroup(drawn.filter(d => d[0] === i).map(d => d[1])).getBounds().pad(.1));
@@ -100,10 +144,26 @@ async function solid() {
   let sharp = Math.min(devicePixelRatio, 3); renderer.setPixelRatio(sharp); renderer.outputColorSpace = T.LinearSRGBColorSpace; renderer.setClearColor(PAPER); box.append(renderer.domElement);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, 10, 200000);
   const world = new T.Group(); scene.add(world);          // everything drawn at true height, stretched by world.scale.y
-  const U = { uX: { value: 12 }, uPx: { value: 1 }, uTime: { value: 0 }, uFog: { value: 1 }, uOn: { value: new Float32Array(11).fill(1) },
-    uPaper: { value: new T.Color(PAPER) }, uCol: { value: D.lines.map(l => new T.Color(l[2])) }, uTrains: { value: calm ? 0 : 1 }, uS: { value: sharp }, uB: { value: 3 } };
+  const U = { uX: { value: 12 }, uPx: { value: 1 }, uFog: { value: 1 }, uOn: { value: new Float32Array(11).fill(1) },
+    uPaper: { value: new T.Color(PAPER) }, uCol: { value: D.lines.map(l => new T.Color(l[2])) }, uS: { value: sharp }, uB: { value: 3 } };
 
   // ---------- the lines: a tube round every track, never thinner than a few pixels ----------
+  // side: the level direction across the track, and an angle round it. extra: place among lines sharing the
+  // track, line number, size. The trains are drawn with the same shader, a little fatter.
+  const tube = (own = {}, also = {}) => new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...U, uFat: { value: 1 }, uInk: { value: new T.Vector4(0, 0, 0, 0) }, ...own },
+    vertexShader: `attribute vec3 side; attribute vec4 extra; uniform float uX, uPx, uFat; uniform float uOn[11]; uniform vec3 uCol[11];
+      varying vec3 vC; varying vec3 vN; varying float vD, vOn;
+      void main() { int l = int(extra.y + .5); vec3 c = vec3(position.x, position.y * uX, position.z);
+        float d = length(cameraPosition - c), on = uOn[l], r = max(2.6, d * uPx * mix(1.1, 2.5, on));
+        vec3 s = vec3(side.x, 0., side.y); c += s * extra.x * r * 2.;
+        vN = s * cos(side.z) + vec3(0., sin(side.z), 0.);
+        vC = uCol[l]; vD = d; vOn = on;
+        gl_Position = projectionMatrix * viewMatrix * vec4(c + vN * r * uFat * (1. - .08 * extra.w) * extra.z, 1.); }`,
+    fragmentShader: `uniform vec3 uPaper; uniform vec4 uInk; uniform float uFog; varying vec3 vC; varying vec3 vN; varying float vD, vOn;
+      void main() { vec3 n = normalize(vN); vec3 c = mix(vC, uInk.rgb, uInk.a); c = mix(c * (.80 + .2 * n.y) + .05 * max(n.y, 0.), uInk.rgb, uInk.a);
+        c = mix(uPaper, c, mix(.16, 1., vOn));
+        c = mix(c, uPaper, .72 * smoothstep(uFog, uFog * 3.2, vD));
+        gl_FragColor = vec4(c, 1.); }`, ...also });
   {
     const SIDES = 6, total = D.tracks.reduce((n, t) => n + t.len, 0);
     const pos = new Float32Array(total * SIDES * 3), side = new Float32Array(total * SIDES * 3), extra = new Float32Array(total * SIDES * 4), idx = [];
@@ -115,30 +175,46 @@ async function solid() {
         for (let k = 0; k < SIDES; k++, v++) {
           pos.set([p[i * 3], p[i * 3 + 1], p[i * 3 + 2]], v * 3);
           side.set([dz / l, -dx / l, k / SIDES * Math.PI * 2], v * 3);
-          extra.set([t.n[i] / 4, t.l, (t.w ? t.len - i : i) * D.step + t.l * 700 + t.b * 1300, t.w], v * 4);
+          extra.set([t.n[i] / 4, t.l, 1, t.w], v * 4);
           if (i < t.len - 1) { const c = v - k + (k + 1) % SIDES; idx.push(v, v + SIDES, c, c, v + SIDES, c + SIDES); }
         }
       }
     }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('side', new T.BufferAttribute(side, 3)); g.setAttribute('extra', new T.BufferAttribute(extra, 4)); g.setIndex(idx);
-    const mesh = new T.Mesh(g, new T.ShaderMaterial({ uniforms: U, side: T.DoubleSide,
-      vertexShader: `attribute vec3 side; attribute vec4 extra; uniform float uX, uPx, uTime; uniform float uOn[11]; uniform vec3 uCol[11];
-        varying vec3 vC; varying vec3 vN; varying float vS, vD, vOn, vW;
-        void main() { int l = int(extra.y + .5); vec3 c = vec3(position.x, position.y * uX, position.z);
-          float d = length(cameraPosition - c), on = uOn[l], r = max(2.6, d * uPx * mix(1.1, 2.5, on)) * (1. - .08 * extra.w);
-          vec3 s = vec3(side.x, 0., side.y); c += s * extra.x * r * 2.;
-          vN = s * cos(side.z) + vec3(0., sin(side.z), 0.);
-          vC = uCol[l]; vS = extra.z - uTime * 130.; vD = d; vOn = on; vW = extra.w;
-          gl_Position = projectionMatrix * viewMatrix * vec4(c + vN * r, 1.); }`,
-      fragmentShader: `uniform vec3 uPaper; uniform float uFog, uTrains; varying vec3 vC; varying vec3 vN; varying float vS, vD, vOn, vW;
-        void main() { vec3 n = normalize(vN); vec3 c = vC * (.80 + .2 * n.y) + .05 * max(n.y, 0.);
-          float m = mod(vS, 2600.), len = clamp(vD * .012, 130., 420.);
-          if (uTrains > .5 && m < len && vOn > .5 && (vW < .5 || vD < 3500.)) c = mix(c, vec3(1.), .85);
-          c = mix(uPaper, c, mix(.16, 1., vOn));
-          c = mix(c, uPaper, .72 * smoothstep(uFog, uFog * 3.2, vD));
-          gl_FragColor = vec4(c, 1.); }` }));
+    const mesh = new T.Mesh(g, tube());
     mesh.frustumCulled = false; mesh.renderOrder = 2; scene.add(mesh);
+  }
+
+  // ---------- the trains: white, outlined, true length close to and never too short to see ----------
+  const TR = { most: 700, ring: 8, cuts: [[-.5, .5], [-.43, 1], [-.15, 1], [.15, 1], [.43, 1], [.5, .5]], at: new Map() };
+  {
+    const n = TR.most * TR.cuts.length * TR.ring, idx = [], g = TR.g = new T.BufferGeometry();
+    for (const [k, c] of [['position', 3], ['side', 3], ['extra', 4]]) g.setAttribute(k, new T.BufferAttribute(new Float32Array(n * c), c).setUsage(T.DynamicDrawUsage));
+    for (let t = 0; t < TR.most; t++) for (let c = 0; c + 1 < TR.cuts.length; c++) for (let k = 0; k < TR.ring; k++) {
+      const a = (t * TR.cuts.length + c) * TR.ring + k, b = a - k + (k + 1) % TR.ring; idx.push(a, a + TR.ring, b, b, a + TR.ring, b + TR.ring); }
+    g.setIndex(idx); g.setDrawRange(0, 0);
+    const rgba = (c, a) => ({ value: new T.Vector4(...new T.Color(c).toArray(), a) });
+    const shell = new T.Mesh(g, tube({ uFat: { value: 2.0 }, uInk: rgba(INK, 1) }, { depthTest: false, depthWrite: false })), body = new T.Mesh(g, tube({ uFat: { value: 1.45 }, uInk: rgba('#ffffff', 1) }, { depthTest: false, depthWrite: false }));
+    shell.renderOrder = 2.4; body.renderOrder = 2.5; shell.frustumCulled = body.frustumCulled = false; scene.add(shell, body);
+  }
+  const spotAt = (t, i, out) => { const f = Math.min(t.len - 1.001, Math.max(0, i)), k = Math.floor(f), a = f - k, p = t.xyz, q = k * 3;
+    out.x = p[q] + (p[q + 3] - p[q]) * a; out.y = p[q + 1] + (p[q + 4] - p[q + 1]) * a; out.z = p[q + 2] + (p[q + 5] - p[q + 2]) * a;
+    const dx = p[q + 3] - p[q], dz = p[q + 5] - p[q + 2], l = Math.hypot(dx, dz) || 1; out.sx = dz / l; out.sz = -dx / l; out.lane = (t.n[k] + (t.n[k + 1] - t.n[k]) * a) / 4; return out; };
+  const here = {}, cut = {};
+  function run(now) {
+    const pos = TR.g.attributes.position, side = TR.g.attributes.side, extra = TR.g.attributes.extra; let n = 0, v = 0; TR.at.clear();
+    for (const t of trains.values()) {
+      const w = R.where(t, now); spotAt(w.t, w.i, here);
+      const fade = t.off ? Math.exp(-(now - t.since) / 2500) : 0, ox = fade && t.off.x * fade, oy = fade && t.off.y * fade, oz = fade && t.off.z * fade;
+      const at = { x: here.x + ox, y: here.y + oy, z: here.z + oz, t }; TR.at.set(t.key, at);
+      if (U.uOn.value[t.l] < .5 || n >= TR.most) continue;
+      const d = Math.hypot(camera.position.x - at.x, camera.position.y - at.y * U.uX.value, camera.position.z - at.z), long = Math.max(125, d * U.uPx.value * (t.key === picked ? 24 : 15));
+      for (const [f, fat] of TR.cuts) { spotAt(w.t, w.i + f * long / D.step, cut);
+        for (let k = 0; k < TR.ring; k++, v++) { pos.setXYZ(v, cut.x + ox, cut.y + oy, cut.z + oz); side.setXYZ(v, cut.sx, cut.sz, k / TR.ring * Math.PI * 2); extra.setXYZW(v, cut.lane, t.l, fat, 0); } }
+      n++;
+    }
+    pos.needsUpdate = side.needsUpdate = extra.needsUpdate = true; TR.g.setDrawRange(0, n * (TR.cuts.length - 1) * TR.ring * 6);
   }
 
   // ---------- the ground: a kilometre grid laid over the hills, the river, lakes and parks ----------
@@ -231,14 +307,14 @@ async function solid() {
 
   // ---------- stations: a roundel at the street, a stem down to each platform ----------
   const sprite = draw => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.scale(128 / 96, 128 / 96); draw(g); const t = new T.CanvasTexture(c); return t; };
-  const points = (list, tex, near, far, order) => {
+  const points = (list, tex, near, far, order, gone = 42000) => {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(list.flatMap(p => [p.x, p.y, p.z]), 3));
     const on = new T.Float32BufferAttribute(list.map(() => 1), 1); g.setAttribute('on', on);
     const m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false,
       uniforms: { uX: U.uX, uT: { value: tex }, uS: U.uS, uR: { value: new T.Vector2(near, far) } },
       vertexShader: `attribute float on; uniform float uX, uS; uniform vec2 uR; varying float vA;
         void main() { vec3 c = vec3(position.x, position.y * uX, position.z); float d = length(cameraPosition - c);
-          gl_PointSize = uS * mix(uR.x, uR.y, smoothstep(2500., 42000., d)) * mix(.55, 1., on); vA = on < .5 ? .25 : 1.;
+          gl_PointSize = uS * mix(uR.x, uR.y, smoothstep(2500., ${gone}., d)) * mix(.55, 1., on); vA = on < .5 ? .25 : 1.;
           gl_Position = projectionMatrix * viewMatrix * vec4(c, 1.); }`,
       fragmentShader: `uniform sampler2D uT; varying float vA; void main() { vec4 c = texture2D(uT, gl_PointCoord); if (c.a < .02) discard; gl_FragColor = vec4(c.rgb, c.a * vA); }` }));
     m.frustumCulled = false; m.renderOrder = order; scene.add(m); return on;
@@ -246,7 +322,7 @@ async function solid() {
   // two discs where a pair of platforms lies well apart, one between them where it does not
   const platforms = stations.flatMap(s => s.calls.flatMap(k => { const [a, b] = k.at, far = Math.hypot(a.x - b.x, a.z - b.z) > 45 || Math.abs(a.y - b.y) > 2;
     return (far ? [a, b] : [{ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }]).map(p => ({ ...p, line: k.line, s })); }));
-  const platOn = points(platforms, sprite(c => { c.beginPath(); c.arc(48, 48, 34, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 14; c.strokeStyle = INK; c.stroke(); }), 13, 2.5, 5);
+  const platOn = points(platforms, sprite(c => { c.beginPath(); c.arc(48, 48, 34, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 14; c.strokeStyle = INK; c.stroke(); }), 13, 2.5, 5, 14000);
   const stnOn = points(stations, sprite(c => {
     c.beginPath(); c.arc(48, 48, 30, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 14; c.strokeStyle = '#dc241f'; c.stroke(); c.fillStyle = '#0019a8'; c.fillRect(1, 40, 94, 16); }), 27, 7, 6);
   { const p = []; for (const k of platforms) p.push(k.s.x, k.s.y, k.s.z, k.x, k.y, k.z);
@@ -309,6 +385,9 @@ async function solid() {
     let best = null, near = 30;
     const test = (p, s, less) => { const q = screen(p); if (!q) return; const d = Math.hypot(q[0] - e.clientX, q[1] - e.clientY) + less; if (d < near) { near = d; best = s; } };
     stations.forEach((s, i) => test(s, s, stnOn.getX(i) < .5 ? 12 : 0)); platforms.forEach(k => test(k, k.s, 4));
+    let train = null, close = Math.min(near, 20);
+    for (const p of TR.at.values()) { if (U.uOn.value[p.t.l] < .5) continue; const q = screen(p), d = q ? Math.hypot(q[0] - e.clientX, q[1] - e.clientY) : 99; if (d < close) { close = d; train = p.t; } }
+    if (train) { dirty = true; return chooseTrain(train); }
     if (best) { card(best); goTo(best); }
   });
 
@@ -375,7 +454,12 @@ async function solid() {
     $$('#seg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.x === x)); controls.update(); dirty = true; };
   $('#seg').addEventListener('click', e => { if (e.target.dataset.x) { flight = null; stretch(+e.target.dataset.x); } });
 
+  let following = false; const seat = new T.Vector3();
   api = {
+    // a fresh report: glide each train from where it was drawn to where it is now thought to be
+    moved(now) { for (const t of trains.values()) { const o = t.was && TR.at.get(t.key); if (!o) continue; const w = R.where(t, now); spotAt(w.t, w.i, here);
+      const off = { x: o.x - here.x, y: o.y - here.y, z: o.z - here.z }; if (Math.hypot(off.x, off.z) < 2500) { t.off = off; t.since = now; } } dirty = true; },
+    follow(on) { following = on; flight = null; const p = on && TR.at.get(picked); if (p) { seat.set(p.x, p.y * U.uX.value, p.z); fly({ t: seat.clone(), p: seat.clone().add(p0.subVectors(camera.position, controls.target).setLength(Math.min(2600 * wide(), camera.position.distanceTo(controls.target)))) }, 1200); } },
     mark(s) { marked = s; dirty = true; }, go: goTo,
     line(i) {
       const f = k => i < 0 || k === i ? 1 : 0;
@@ -395,19 +479,20 @@ async function solid() {
   };
 
   // ---------- frames ----------
-  let last = 0, lastNames = 0, lastLay = 0, more = true, slow = .016, late = 0;
+  let lastCalm = 0, last = 0, lastNames = 0, lastLay = 0, more = true, slow = .016, late = 0;
   function frame(now) {
     const dt = Math.min(.1, Math.max(0, (now - last) / 1000));
     if (!dirty && !flight && !ride && now - last < 32) return;      // half rate while nobody is touching it
-    if (!dirty && !flight && !ride && calm && Math.abs(room() - lift) < .5) { last = now; controls.update(); return; }
-    last = now;
+    if (!dirty && !flight && !ride && calm && now - lastCalm < 1000 && Math.abs(room() - lift) < .5) { last = now; controls.update(); return; }
+    last = lastCalm = now;
     if (flight) { const k = Math.min(1, (now - flight.at) / flight.ms), e = k * k * (3 - 2 * k); camera.position.lerpVectors(flight.p, flight.v.p, e); controls.target.lerpVectors(flight.t, flight.v.t, e); if (k === 1) flight = null; dirty = true; }
+    if (following && !flight && !ride) { const p = TR.at.get(picked); if (p) { p0.set(p.x, p.y * U.uX.value, p.z).sub(controls.target).multiplyScalar(1 - Math.exp(-dt * 5)); controls.target.add(p0); camera.position.add(p0); dirty = true; } }
     if (ride) step(dt); else controls.update();
     const d = Math.max(60, camera.position.distanceTo(controls.target));
     const want = room(); if (Math.abs(want - lift) > .5) { lift = calm ? want : lift + (want - lift) * (1 - Math.exp(-dt * 9)); dirty = true; }
     camera.setViewOffset(w, h, 0, lift, w, h);
     camera.near = Math.max(2, d / 60); camera.far = d * 12 + 60000; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-    U.uPx.value = 2 * Math.tan(camera.fov * Math.PI / 360) / h; U.uFog.value = d * 1.5 + 3000; if (!calm) U.uTime.value += dt;
+    U.uPx.value = 2 * Math.tan(camera.fov * Math.PI / 360) / h; U.uFog.value = d * 1.5 + 3000; run(Date.now());
     if (dirty || more) { if (now - lastLay > 120) { more = lay(); lastLay = now; } }
     if (buildings) buildings.visible = bldOn && d < 12000;
     else if (!bldAsked && bldOn && d < 12000 && !flight && !busy) build();
@@ -422,5 +507,5 @@ async function solid() {
   $('#wait').remove();
   renderer.setAnimationLoop(frame);
   document.addEventListener('visibilitychange', () => renderer.setAnimationLoop(document.hidden ? null : frame));
-  window.LM_TEST = { tiles, frame, renderer, U, stop: () => renderer.setAnimationLoop(null), jump: (...a) => { flight = null; jump(place(...a)); }, card: n => { const s = stations.find(q => q.name === n); card(s); goTo(s); if (flight) { jump(flight.v); flight = null; } }, names, stretch, api, get ride() { return ride; } };
+  window.LM_TEST = { tiles, trains, TR, chooseTrain, refresh, R, screen, frame, renderer, U, stop: () => renderer.setAnimationLoop(null), jump: (...a) => { flight = null; jump(place(...a)); }, card: n => { const s = stations.find(q => q.name === n); card(s); goTo(s); if (flight) { jump(flight.v); flight = null; } }, names, stretch, api, get ride() { return ride; } };
 }
