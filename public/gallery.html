@@ -241,7 +241,6 @@
      beam, then the headline centred under it, like a 1964 annual report cover. */
   .gal-band { margin: 18px 28px 0; padding: 26px 0 30px; background: #e8dfcc; border-bottom: 0; text-align: center; }
   .gal-band + * { border-top: 1px solid var(--ink); margin-top: 18px; }
-  .gal-band .beam-train { display: block; width: 100%; height: auto; }
   .gal-band .band-text { padding: 16px 28px 0; }
   .gal-band .eyebrow { color: var(--ink); }
   .gal-band h1 { margin: 6px 0 12px; font-size: clamp(40px, 6.6vw, 84px); }
@@ -261,7 +260,7 @@
   </div>
   <div class="double-rule" aria-hidden="true"></div>
 </header>
-  <div class="beam-strip"><img class="beam-train" src="brand/beam-train-1150.webp" srcset="brand/beam-train-1150.webp 1150w, brand/beam-train-2300.webp 2300w" sizes="(max-width: 1280px) 100vw, 1224px" width="1150" height="106" alt="" data-nolb aria-hidden="true"></div>
+  <div class="beam-strip" aria-hidden="true"><img class="beam" src="/brand/beam-1150.webp" srcset="/brand/beam-1150.webp 1150w, /brand/beam-2300.webp 2300w" sizes="(max-width: 1280px) 100vw, 1224px" width="1150" height="106" alt="" data-nolb><img class="train" src="/brand/train-391.webp" srcset="/brand/train-391.webp 391w, /brand/train-782.webp 782w" sizes="(max-width: 1280px) 34vw, 416px" width="391" height="106" alt="" data-nolb></div>
   <div class="navbar">
     <span class="est">Est. 1964 &middot; London Monorail Board</span>
     <nav aria-label="Main">
@@ -269,6 +268,7 @@
     </nav>
     <a class="pow-mini" href="/map" aria-label="View London in 3D"><span>3D!</span></a>
   </div>
+  <script src="/train.js"></script>
   <section class="news-head gal-band">
     <div class="band-text">
       <p class="eyebrow">London Monorail Board &bull; Artists' impressions</p>
