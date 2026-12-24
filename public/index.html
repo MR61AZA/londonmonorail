@@ -181,8 +181,10 @@
 </style>
 <link rel="stylesheet" href="/lightbox.css">
 <link rel="stylesheet" href="/masthead.css">
+<script src="/masthead.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#content">Skip to the page</a>
 <div class="sheet">
 <header>
   <div class="topbar masthead">
@@ -202,7 +204,8 @@
   </div>
 
   <!-- 1. The hook -->
-  <div class="hero">
+  <p class="premise">The London monorail that was never built. <b>Or was it?</b></p>
+  <div class="hero" id="content" tabindex="-1">
     <div class="hero-text">
       <p class="eyebrow">London Monorail &middot; The history that never happened</p>
       <h1>Imagine a monorail passing Buckingham Palace.</h1>
@@ -217,31 +220,31 @@
       <div class="slides" tabindex="0" role="region" aria-label="Monorail posters. Swipe to see all eight">
         <figure class="slide">
           <picture><source type="image/webp" srcset="gallery/palace-plate-480.webp 480w, gallery/palace-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img fetchpriority="high" src="gallery/palace-plate.jpg" width="1752" height="2336" alt="Illustration: a red, cream and blue monorail on its beam in front of Buckingham Palace and the Victoria Memorial, with a bus, taxis, guardsmen and families watching from the park"></picture>
-          <figcaption class="plate-label"><a href="/gallery#palace">Plate A.1. Buckingham Palace, Line 6. Poster series, 1964</a></figcaption>
+          <figcaption class="plate-label"><a href="/gallery#palace">Buckingham Palace, Line 6. Poster series, 1964</a></figcaption>
         </figure>
         <figure class="slide">
           <picture><source type="image/webp" srcset="gallery/westminster-plate-480.webp 480w, gallery/westminster-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img loading="lazy" src="gallery/westminster-plate.jpg" width="1752" height="2336" alt="Illustration: the monorail running along the Thames past the Houses of Parliament and Big Ben, with Westminster Bridge, river boats and a Westminster Bridge station sign"></picture>
-          <figcaption class="plate-label"><a href="/gallery#westminster">Plate B.1. Westminster. Poster series, 1964</a></figcaption>
+          <figcaption class="plate-label"><a href="/gallery#westminster">Westminster. Poster series, 1964</a></figcaption>
         </figure>
         <figure class="slide">
           <picture><source type="image/webp" srcset="gallery/barbican-plate-480.webp 480w, gallery/barbican-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img loading="lazy" style="object-position: 50% 45%" src="gallery/barbican-plate.jpg" width="1752" height="2336" alt="Illustration: a red, white and blue monorail on its beam crossing the Barbican lake, with a tower block, St Giles' church, fountains, a London Monorail Barbican sign and families on the terrace"></picture>
-          <figcaption class="plate-label"><a href="/gallery#barbican">Plate C.1. The Barbican. Poster series, 1964</a></figcaption>
+          <figcaption class="plate-label"><a href="/gallery#barbican">The Barbican. Poster series, 1964</a></figcaption>
         </figure>
         <figure class="slide">
           <picture><source type="image/webp" srcset="gallery/bridge-plate-480.webp 480w, gallery/bridge-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img loading="lazy" src="gallery/bridge-plate.jpg" width="1752" height="2336" alt="Illustration: the monorail crossing the Pool of London beside Tower Bridge, with a tug, a steamer and a pleasure boat below and a policeman chatting on the riverside walk"></picture>
-          <figcaption class="plate-label"><a href="/gallery#bridge">Plate D.1. The Pool of London. Poster series, 1964</a></figcaption>
+          <figcaption class="plate-label"><a href="/gallery#bridge">The Pool of London. Poster series, 1964</a></figcaption>
         </figure>
         <figure class="slide">
           <picture><source type="image/webp" srcset="gallery/stpauls-plate-480.webp 480w, gallery/stpauls-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img loading="lazy" src="gallery/stpauls-plate.jpg" width="1752" height="2336" alt="Illustration: the monorail passing St Paul's Cathedral above a busy street, with families watching from a balustrade and a City Loop signpost"></picture>
-          <figcaption class="plate-label"><a href="/gallery#stpauls">Plate F.1. St Paul's. Poster series, 1964</a></figcaption>
+          <figcaption class="plate-label"><a href="/gallery#stpauls">St Paul's. Poster series, 1964</a></figcaption>
         </figure>
         <figure class="slide">
           <picture><source type="image/webp" srcset="gallery/kingscross-plate-480.webp 480w, gallery/kingscross-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img loading="lazy" src="gallery/kingscross-plate.jpg" width="1752" height="2336" alt="Illustration: the monorail running past St Pancras and King's Cross, with an interchange footbridge, buses and a school party"></picture>
-          <figcaption class="plate-label"><a href="/gallery#kingscross">Plate G.1. St Pancras and King's Cross. Poster series, 1964</a></figcaption>
+          <figcaption class="plate-label"><a href="/gallery#kingscross">St Pancras and King's Cross. Poster series, 1964</a></figcaption>
         </figure>
         <figure class="slide">
           <picture><source type="image/webp" srcset="gallery/terminus-plate-480.webp 480w, gallery/terminus-plate-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img loading="lazy" src="gallery/terminus-plate.jpg" width="1752" height="2336" alt="Illustration: a monorail stopping under a glass canopy outside a red brick terminus with a clock tower, a steam engine and a diesel below"></picture>
-          <figcaption class="plate-label"><a href="/gallery#terminus">Plate H.1. The main line terminus. Poster series, 1964</a></figcaption>
+          <figcaption class="plate-label"><a href="/gallery#terminus">The main line terminus. Poster series, 1964</a></figcaption>
         </figure>
         <figure class="slide">
           <picture><source type="image/webp" srcset="gallery/carry-on-poster-480.webp 480w, gallery/carry-on-poster-960.webp 960w" sizes="(max-width: 860px) 100vw, 640px"><img loading="lazy" style="object-position: 50% 21%" src="gallery/carry-on-poster.jpg" width="1664" height="2496" alt="Comic poster for Carry On Overhead, an invented film that was never made: a red and cream monorail, its driver waving a spanner and its passengers leaning out in alarm, passes a chaotic Barbican platform"></picture>
