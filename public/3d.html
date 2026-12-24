@@ -47,6 +47,10 @@
   /* Colour wash over the map for the time of day, since the street map itself isn't lit by the sun */
   .tod { position: absolute; inset: 0; z-index: 450; pointer-events: none; mix-blend-mode: multiply; transition: background-color .8s ease, opacity .8s ease; }
   .tod.stars { mix-blend-mode: screen; background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 33% 8%, #fff, transparent), radial-gradient(1.5px 1.5px at 58% 14%, #fff, transparent), radial-gradient(1px 1px at 78% 6%, #fff, transparent), radial-gradient(1px 1px at 90% 22%, #fff, transparent), radial-gradient(1px 1px at 24% 30%, #fff, transparent); opacity: 0; }
+  /* Distance: the far end of the tilted map fades into the paper */
+  .haze { position: absolute; inset: 0 0 auto; height: 38%; z-index: 449; pointer-events: none; background: linear-gradient(#f0e9da 0, rgba(240,233,218,.82) 28%, rgba(240,233,218,.35) 65%, rgba(240,233,218,0)); }
+  .drawing { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); z-index: 900; margin: 0; padding: 7px 12px; background: rgba(246,242,232,.96); border: 1.5px solid var(--ink); font-size: 14px; white-space: nowrap; pointer-events: none; }
+  #map { --leaflet-sky-background: #f0e9da; }
   .stage { flex: 1; min-height: 60vh; position: relative; display: flex; }
   #map { flex: 1; min-height: 60vh; }
   .immersive .stage, .embed .stage { min-height: 0; }
@@ -114,7 +118,7 @@
     .opts { display: none; position: absolute; top: 100%; left: 12px; right: 12px; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; background: #f6f2e8; border: 1.5px solid var(--ink); }
     .opts.open { display: grid; }
     .opts button:not(#fs), .opts label { background: #fff; } .opts button, .opts label { justify-content: center; }
-    .key { left: auto; right: 8px; top: 8px; bottom: auto; }
+    .key { left: auto; right: 8px; top: 8px; bottom: auto; gap: 8px; padding: 5px 7px; }
     .opts select, .opts #fs, .opts .credit { grid-column: 1 / -1; }
     .flat .opts select { grid-column: auto; min-width: 0; padding: 0 6px; }
     .opts .credit { display: block; margin: 4px 0 0; font-size: 13px; color: #4f5559; }
@@ -232,7 +236,8 @@
 
   const D = { ...window.LM, lines: window.LM.lines.filter(l => !l.abandoned) }; // Withdrawn lines were never built, so the 3D view leaves them out.
   // Kept to roughly Zones 1 and 2, so there is less to load and nowhere to get lost.
-  const map = FLATMODE ? L.map('map', { zoomSnap: 0.25 }) : L.map('map', { pitch: 60, bearing: 70, touchPitch: true, touchRotate: true, zoomSnap: 0.25 });
+  // The engine draws the ground only so far. Tilted past 60 degrees its far edge shows, with the lines running on into the sky, so the tilt stops there.
+  const map = FLATMODE ? L.map('map', { zoomSnap: 0.25 }) : L.map('map', { pitch: 60, maxPitch: 60, bearing: 70, touchPitch: true, touchRotate: true, zoomSnap: 0.25 });
   // Soft fence: only the centre is kept inside Zones 1 and 2, and only once a drag has finished, so fingers are never fought mid-swipe.
   const FENCE = L.latLngBounds([[51.47, -0.22], [51.55, 0.0]]);
   // A minZoom option stops the 3D engine drawing, so the zoom-out limit is applied after the move instead.
@@ -248,13 +253,28 @@
   if (map.zoomControl) map.zoomControl.setPosition('bottomright');
   map.setView([51.5203, -0.0958], 16.2);   // open over the Barbican, Aldersgate Street
 
+  // In 3D the engine paints the tiles itself, out of reach of the page's styles, so each one is toned to the site's cream before it is handed over.
+  const Paper = L.TileLayer.extend({
+    createTile(at, done) {
+      const c = document.createElement('canvas'), n = this.getTileSize(); c.width = n.x; c.height = n.y;
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = () => {
+        const g = c.getContext('2d'), lay = (mode, alpha, colour) => { g.globalCompositeOperation = mode; g.globalAlpha = alpha; g.fillStyle = colour; g.fillRect(0, 0, n.x, n.y); };
+        g.drawImage(im, 0, 0, n.x, n.y); lay('saturation', 0.65, '#808080'); lay('multiply', 1, '#fbf0da'); lay('source-over', 0.3, '#f7efdf');
+        done(null, c);
+      };
+      im.onerror = e => done(e, c);
+      im.src = this.getTileUrl(at); return c;
+    },
+  });
+  const tiles = (url, o) => FLATMODE ? L.tileLayer(url, o) : new Paper(url, o);
   // Same tile servers as the main map, with fallbacks.
   const TILES = [
     ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }],
     ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' }],
   ];
   let base = null;
-  (function add(i) { if (i >= TILES.length) return; const t = L.tileLayer(...TILES[i]); let ok = 0, bad = 0; base = t;
+  (function add(i) { if (i >= TILES.length) return; const t = tiles(...TILES[i]); let ok = 0, bad = 0; base = t;
     t.on('tileload', () => ok++).on('tileerror', () => bad++).addTo(map);
     setTimeout(() => { if (!ok && bad && base === t) { map.removeLayer(t); add(i + 1); } }, 4000); })(0);
   // Background choice: the street map, aerial photographs, or a pale plain map that lets the lines stand out.
@@ -266,7 +286,7 @@
   document.getElementById('bg').addEventListener('change', e => {
     if (base) map.removeLayer(base);
     map.getContainer().classList.toggle('photo', e.target.value === 'satellite');
-    base = e.target.value === 'street' ? street : L.tileLayer(...BG[e.target.value]);
+    base = e.target.value === 'street' ? street : (e.target.value === 'satellite' ? L.tileLayer : tiles)(...BG[e.target.value]);
     base.addTo(map); if (base.bringToBack) base.bringToBack();
   });
 
@@ -338,13 +358,22 @@
 
   // flyToBounds assumes a flat map; with the tilt, centre on the lines and zoom in a little more.
   const fit = k => { const b = L.latLngBounds(B[k]); if (FLATMODE) return map.flyToBounds(b, { padding: [24, 24] }); map.flyTo(b.getCenter(), Math.min(17, map.getBoundsZoom(b, false, [20, 20]) + 0.75)); };
-  const layers = {}; window._layers3d = layers; window._G3d = G; window._map3d = map;
+  // Where the visitor will be looking first: a station, a line or a ride from the link, or the opening view.
+  const FIRST = (() => { const q = new URLSearchParams(location.search), r = q.get('ride') || '', p = B[r.replace(/-r$/, '')], l = B[q.get('line')];
+    const s = q.get('station') && D.lines.flatMap(x => x.stations).find(x => x.id === q.get('station'));
+    if (p) return /-r$/.test(r) ? p[p.length - 1] : p[0];
+    if (s) return s.ll;
+    const c = l ? L.latLngBounds(l).getCenter() : map.getCenter(); return [c.lat, c.lng]; })();
+  const PARTS = {}, layers = {}; window._layers3d = layers; window._G3d = G; window._map3d = map;
   Object.keys(G).forEach(k => {
     const flat = FLAT[k].map(([p, c, dashed]) => L.polyline(p, { color: c, weight: FLATMODE ? 6 : 3, opacity: FLATMODE ? 0.9 : 0.75, dashArray: dashed ? '8 8' : null, interactive: false }));
-    // Buildings and beam pieces go in batches of 100, so one awkward outline can't stop the rest from drawing.
-    const parts = []; const step = k === 'bld' ? 100 : 1e9;
-    if (!FLATMODE) for (let i = 0; i < G[k].length; i += step) parts.push(layer3d(G[k].slice(i, i + step), k));
-    layers[k] = L.layerGroup([...parts, ...flat]);
+    // The engine loads four batches at a time, in the order they are added, so the pieces nearest the opening view go first.
+    // Batches also mean one awkward outline can't stop the rest from drawing.
+    const parts = []; const step = 1000;
+    if (!FLATMODE) { const near = f => { const [x, y] = f.geometry.coordinates[0][0]; return Math.hypot((x - FIRST[1]) * K, y - FIRST[0]); };
+      const order = G[k].map(f => [near(f), f]).sort((a, b) => a[0] - b[0]).map(o => o[1]);
+      for (let i = 0; i < order.length; i += step) parts.push(layer3d(order.slice(i, i + step), k)); }
+    layers[k] = L.layerGroup(flat); PARTS[k] = parts;
   });
   // Stations: one record per place, listing every line that calls there.
   const STN = {};
@@ -424,6 +453,10 @@
       layers[k].addTo(map);
     });
   });
+  // Buildings and beams take turns, so the opening view gets both before anything further off is built.
+  const built = l => new Promise(ok => l.once('built error', ok)), within = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(ok, ms))]);
+  const all = [...PARTS.bld, ...PARTS.lines].map(built), drawn = Promise.all([PARTS.bld[0], PARTS.lines[0]].filter(Boolean).map(built)), allDrawn = Promise.all(all);
+  for (let i = 0; i < Math.max(PARTS.bld.length, PARTS.lines.length); i++) ['bld', 'lines'].forEach(k => PARTS[k][i] && layers[k].addLayer(PARTS[k][i]));
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => fit(b.dataset.go)));
   document.getElementById('spin').addEventListener('click', () => map.setBearing((map.getBearing() + 45) % 360, { animate: true }));
   document.getElementById('tilt').addEventListener('click', () => map.setPitch(map.getPitch() > 5 ? 0 : 58, { animate: true }));
@@ -469,7 +502,8 @@
     const stop = () => { touring = false; };
     ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, stop, { once: true, capture: true }));
     const step = () => { if (!touring) return; b = (b + 0.08) % 360; map.setBearing(b); requestAnimationFrame(step); };
-    setTimeout(() => requestAnimationFrame(step), 1500);
+    // Turning the view takes the time the engine needs to build the city, so the turn waits until the buildings are up.
+    within(allDrawn, 30000).then(() => requestAnimationFrame(step));
   }
 
   // Ride a line: the camera travels along the beam by itself, tilted and facing the way of travel.
@@ -535,7 +569,7 @@
   pauseBtn.addEventListener('click', () => { if (R && R.done) return ride(R.done); setPaused(!R.paused); });
   document.getElementById('stopride').addEventListener('click', stopRide);
   ['pointerdown', 'wheel', 'touchstart'].forEach(ev => map.getContainer().addEventListener(ev, () => { if (riding && R && !R.paused) setPaused(true); }, { passive: true }));
-  if (Q.get('ride') && B[Q.get('ride').replace(/-r$/, '')]) { rideSel.value = Q.get('ride'); setTimeout(() => ride(Q.get('ride')), 1500); }
+  if (Q.get('ride') && B[Q.get('ride').replace(/-r$/, '')]) { rideSel.value = Q.get('ride'); within(drawn, 10000).then(() => setTimeout(() => ride(Q.get('ride')), 600)); }
   window._ride3d = ride;
 
 
@@ -586,6 +620,13 @@
   }
   const wash = document.createElement('div'); wash.className = 'tod'; map.getContainer().appendChild(wash);
   const stars = document.createElement('div'); stars.className = 'tod stars'; map.getContainer().appendChild(stars);
+  if (!FLATMODE) {
+    const haze = document.createElement('div'); haze.className = 'haze'; map.getContainer().appendChild(haze);
+    const fade = () => { haze.style.opacity = Math.max(0, Math.min(1, (map.getPitch() - 20) / 35)); };
+    map.on('pitch', fade); fade();
+    const note = document.createElement('p'); note.className = 'drawing'; note.setAttribute('role', 'status'); note.textContent = 'Drawing the buildings';
+    map.getContainer().appendChild(note); within(drawn, 25000).then(() => note.remove());
+  }
   const WASH = { 9: '#fff1dc', 13: '#ffffff', 16: '#f6a86a', 21: '#5a679c' };
   function paint(h) { wash.style.backgroundColor = WASH[h] || '#fff'; stars.style.opacity = h === 21 ? '0.9' : '0'; }
   document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { setLocalHour(+b.dataset.t); paint(+b.dataset.t); }));
