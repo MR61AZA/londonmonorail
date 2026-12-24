@@ -31,7 +31,9 @@
 
 .gal-band { margin: 18px 28px 0; padding: 26px 0 30px; background: #e8dfcc; border-bottom: 0; text-align: center; }
 .gal-band + * { border-top: 1px solid var(--ink); margin-top: 18px; }
-.beam-strip { margin: 8px 28px 0; }
+.beam-strip { position: relative; margin: 8px 28px 0; }
+/* The phone copy of the 3D! badge: on the home picture, or at the end of the beam. */
+html body .pow-phone { display: none; }
 .beam-strip .beam-train { display: block; width: 100%; height: auto; }
 .gal-band .band-text { padding: 16px 28px 0; }
 .gal-band .eyebrow { color: var(--ink); margin: 0 0 10px; }
@@ -67,4 +69,18 @@
   html body .chg a { font-size: 13px; }
   html body :is(.future .note b, .poster-grid figcaption b) { font-size: 14px; }
   html body :is(.poster-strip span, .album-grid figcaption) { font-size: 12.5px; }
+}
+
+/* Phone menu: the whole width, evenly spaced, a thin rule between options.
+   The 3D! badge leaves this row. */
+@media (max-width: 600px) {
+  html body .navbar { padding: 0 6px; }
+  html body .navbar > .pow-mini { display: none; }
+  html body .navbar nav { flex: 1 1 100%; gap: 0; margin: 0; justify-content: space-between; }
+  html body .navbar nav a { flex: 1 0 auto; padding: 14px clamp(3px, 1.4vw, 8px); text-align: center; font-size: clamp(12px, 3.3vw, 14px); position: relative; text-decoration: none; }
+  html body .navbar nav a + a::before { content: ""; position: absolute; left: 0; top: 11px; bottom: 11px; width: 1px; background: var(--ink); opacity: .35; }
+  html body .navbar nav a[aria-current]::after { content: ""; position: absolute; left: clamp(3px, 1.4vw, 8px); right: clamp(3px, 1.4vw, 8px); bottom: 6px; height: 3px; background: var(--red); }
+  html body .pow-phone { display: grid; position: absolute; z-index: 2; margin: 0; }
+  html body .beam-strip .pow-phone { right: 0; top: 50%; margin-top: -21px; }
+  html body .hero-fig .pow-phone { right: 18px; top: 18px; }
 }
