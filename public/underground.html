@@ -30,6 +30,7 @@
   #labels span { position: absolute; left: 0; top: 0; white-space: nowrap; font: 700 14px/1 var(--sans); font-stretch: 88%; font-variation-settings: 'wdth' 88; color: var(--ink);
     text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 5px var(--paper), 0 0 7px var(--paper); will-change: transform; }
 
+  #labels span.mark { font: 600 15px/1.2 "EB Garamond", Georgia, serif; color: #fff; background: #7a3b22; padding: 0 6px; margin-top: -2px; text-shadow: none; }
   .top { position: fixed; z-index: 5; left: 0; right: 0; top: 0; padding: max(10px, env(safe-area-inset-top)) var(--r) 26px var(--l); display: flex; align-items: center; gap: 10px;
     background: linear-gradient(var(--paper) 55%, rgba(239,233,220,0)); pointer-events: none; }
   .top > * { pointer-events: auto; }
@@ -66,6 +67,7 @@
   .ride { display: flex; align-items: center; gap: 10px; padding: 0 0 0 12px; min-height: 48px; border-left: 8px solid var(--c); }
   .ride span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ride b { font-weight: 800; }
   .ride button { min-width: 62px; min-height: 48px; border: 0; border-left: 1px solid var(--rule); background: none; font-weight: 700; }
+  .osm { position: fixed; z-index: 4; right: var(--r); top: calc(max(10px, env(safe-area-inset-top)) + 44px); font-size: 11.5px; line-height: 1; padding: 3px 5px; background: rgba(239,233,220,.82); color: var(--soft); text-decoration: none; }
   #wait { position: fixed; inset: 0; display: grid; place-items: center; color: var(--soft); }
   #flat { position: fixed; inset: 0; z-index: 0; } #flat .leaflet-container { height: 100%; font: 15px/1.4 var(--sans); background: var(--paper); } #flat .leaflet-bottom { bottom: calc(var(--b) + 54px); }
   @media (max-width: 380px) { .top p { display: none; } }
@@ -76,6 +78,7 @@
 <div id="view" aria-label="A 3D model of the London Underground. Drag to move, pinch or scroll to zoom, two fingers to tilt."></div>
 <div id="flat" hidden></div>
 <div id="labels" aria-hidden="true"></div>
+<a class="osm" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
 <div id="wait">Laying the track</div>
 
 <header class="top">
@@ -90,7 +93,7 @@
   <section class="panel sheet" id="s-depth" hidden><button class="close" aria-label="Close">×</button><h2>Depth</h2>
     <p>London is about 60 km across and its deepest platform is under 60 metres down, so at true scale the network looks almost flat. Stretch the depth to see it.</p>
     <div class="seg" id="seg"><button data-x="1">True</button><button data-x="5">5 times</button><button data-x="12">12 times</button><button data-x="25">25 times</button></div>
-    <p class="fine">Hills, buildings and tunnels are all stretched by the same amount.</p></section>
+    <p class="fine">Hills and tunnels are stretched by the same amount. Buildings are never stretched more than 3 times, so that they stay recognisable.</p></section>
   <section class="panel sheet" id="s-notes" hidden><button class="close" aria-label="Close">×</button><h2>What is real here</h2>
     <p>All of it. This is the London Underground as it runs today, not the monorail. The monorail, and the Board that built it, are imagined.</p>
     <p>The levels at every station are TfL's own figures, for the street outside and for the rails. They are rounded, and TfL calls the street heights indicative.</p>
@@ -102,11 +105,12 @@
   <nav class="panel row" id="row" aria-label="Map controls">
     <button aria-expanded="false" aria-controls="s-lines">Lines</button>
     <button aria-expanded="false" aria-controls="s-depth" data-3d>Depth</button>
-    <button id="b-bld" aria-pressed="false" data-3d>Buildings</button>
+    <button id="b-bld" aria-pressed="true" data-3d>Buildings</button>
     <button aria-expanded="false" aria-controls="s-notes">Notes</button>
   </nav>
 </div>
 <script src="data/tube.js"></script>
+<script src="data/landmarks.js"></script>
 <script type="module" src="underground.js"></script>
 </body>
 </html>
