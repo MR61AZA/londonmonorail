@@ -85,6 +85,7 @@
   .hero .intro + .intro { color: var(--soft); font-size: 17.5px; }
   .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 20px; }
   .door { display: block; padding: 15px 18px 14px; border: 1px solid var(--ink); text-decoration: none; background: var(--card); }
+  .door-3d { position: relative; } .door-3d .door { height: 100%; }
   .door b { display: block; font: 700 19px/1.1 var(--sans); font-stretch: 75%; font-variation-settings: 'wdth' 75; letter-spacing: .05em; text-transform: uppercase; }
   .door span { display: block; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule); font-size: 14.5px; line-height: 1.35; color: var(--soft); }
   .door.primary { background: var(--red); border-color: var(--red); color: #fff; }
@@ -96,7 +97,7 @@
   .plate-label { display: block; margin-top: 8px; width: fit-content; max-width: 100%; font: 400 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; background: var(--card); border: 1px solid var(--ink); padding: 5px 10px; }
   .plate-label a { text-decoration: none; } .plate-label a:hover { text-decoration: underline; }
   @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } .hero-fig { order: -1; border-left: 0; border-bottom: 1px solid var(--rule); min-height: 0; aspect-ratio: 4 / 3.3; } }
-  @media (max-width: 480px) { .doors { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .doors { grid-template-columns: 1fr; } }
 
   /* Chapters */
   main { padding-bottom: 40px; }
@@ -186,7 +187,7 @@
   </div>
   <div class="double-rule" aria-hidden="true"></div>
 </header>
-  <div class="beam-strip"><img class="beam-train" src="/brand/beam-train-1150.webp" srcset="/brand/beam-train-1150.webp 1150w, /brand/beam-train-2300.webp 2300w" sizes="(max-width: 1280px) 100vw, 1224px" width="1150" height="106" alt="" data-nolb aria-hidden="true"><a class="pow-mini pow-phone" href="/3d" aria-label="View London in 3D"><span>3D!</span></a></div>
+  <div class="beam-strip"><img class="beam-train" src="/brand/beam-train-1150.webp" srcset="/brand/beam-train-1150.webp 1150w, /brand/beam-train-2300.webp 2300w" sizes="(max-width: 1280px) 100vw, 1224px" width="1150" height="106" alt="" data-nolb aria-hidden="true"></div>
   <div class="navbar">
     <span class="est">Est. 1964 &middot; London Monorail Board</span>
     <nav aria-label="Main">
@@ -235,7 +236,7 @@
     <p class="year">What next</p>
     <h2 id="next-h">See it for yourself</h2>
     <div class="doors">
-      <a class="door primary" href="/#explore"><b>Ride it in 3D</b><span>Fly over the network, or ride Line 6 past the Palace.</span></a>
+      <div class="door-3d"><a class="door primary" href="/#explore"><b>Ride it in 3D</b><span>Fly over the network, or ride Line 6 past the Palace.</span></a><a class="pow-mini pow-phone" href="/3d" aria-label="View London in 3D"><span>3D!</span></a></div>
       <a class="door" href="/archive"><b>Open the archive</b><span>Reports, photographs, posters and old websites.</span></a>
     </div>
   </section>

@@ -32,7 +32,7 @@
 .gal-band { margin: 18px 28px 0; padding: 26px 0 30px; background: #e8dfcc; border-bottom: 0; text-align: center; }
 .gal-band + * { border-top: 1px solid var(--ink); margin-top: 18px; }
 .beam-strip { position: relative; margin: 8px 28px 0; }
-/* The phone copy of the 3D! badge: on the corner of the home page's red button, or at the end of the beam. */
+/* The phone copy of the 3D! badge: on the corner of the red button on the home and story pages. */
 html body .pow-phone { display: none; }
 .beam-strip .beam-train { display: block; width: 100%; height: auto; }
 .gal-band .band-text { padding: 16px 28px 0; }
@@ -79,9 +79,9 @@ html body .pow-phone { display: none; }
   html body .navbar nav { flex: 1 1 100%; gap: 0; margin: 0; justify-content: space-between; }
   html body .navbar nav a { flex: 1 0 auto; padding: 14px clamp(3px, 1.4vw, 8px); text-align: center; font-size: clamp(12px, 3.3vw, 14px); position: relative; text-decoration: none; }
   html body .navbar nav a + a::before { content: ""; position: absolute; left: 0; top: 11px; bottom: 11px; width: 1px; background: var(--ink); opacity: .35; }
+  html body .navbar nav a[aria-current] { text-decoration: none; }
   html body .navbar nav a[aria-current]::after { content: ""; position: absolute; left: clamp(3px, 1.4vw, 8px); right: clamp(3px, 1.4vw, 8px); bottom: 6px; height: 3px; background: var(--red); }
   html body .pow-phone { display: grid; position: absolute; z-index: 2; margin: 0; }
-  html body .beam-strip .pow-phone { right: 0; top: 50%; margin-top: -21px; }
   html body .door-3d .pow-phone { right: -10px; top: -22px; width: 64px; height: 64px; }
   html body .door-3d .pow-phone span { font-size: 18px; }
 }
