@@ -120,9 +120,9 @@
   <div class="navbar">
     <span class="est">Est. 1964 &middot; London Monorail Board</span>
     <nav aria-label="Main">
-      <a href="/story">The story</a><a href="/lines" aria-current="page">The lines</a><a href="/#explore">Map</a><a href="/archive">Archive</a><a href="/gallery">Posters</a>
+      <a href="/story">The story</a><a href="/lines" aria-current="page">The lines</a><a href="/map">Map</a><a href="/archive">Archive</a><a href="/gallery">Posters</a>
     </nav>
-    <a class="pow-mini" href="/3d" aria-label="View London in 3D"><span>3D!</span></a>
+    <a class="pow-mini" href="/map" aria-label="View London in 3D"><span>3D!</span></a>
   </div>
 
   <section class="gal-band">
@@ -169,7 +169,7 @@
     const stops = l.stations.map(s => {
       const others = (byName[s.name] || []).filter(o => o !== l && !o.abandoned);
       const chg = others.length ? `<span class="chg">${others.map(o => `<a href="#${o.id}" style="--lc:${o.color}" title="Change for ${esc(o.short)}">${num(o)}</a>`).join('')}</span>` : '';
-      const name = l.abandoned ? `<span class="stn">${esc(s.name)}</span>` : `<a class="stn" href="/3d?station=${s.id}" title="See ${esc(s.name)} in 3D">${esc(s.name)}</a>`;
+      const name = l.abandoned ? `<span class="stn">${esc(s.name)}</span>` : `<a class="stn" href="/map?station=${s.id}" title="See ${esc(s.name)} in 3D">${esc(s.name)}</a>`;
       return `<li${others.length ? ' class="x"' : ''}>${name}${chg}${s.note ? `<span class="note">${esc(s.note)}</span>` : ''}</li>`;
     }).join('');
     const hist = (H[l.id] || []).length ? `<details class="history"><summary>From the Underground's history</summary>${H[l.id].map(h =>
@@ -177,7 +177,7 @@
     const clear = st.clear != null && !l.abandoned ? `<p class="clear"><span class="minibar" aria-hidden="true"><i style="width:${st.clear}%;background:#2f8f4e"></i><i style="width:${st.amber}%;background:#f2a516"></i><i style="width:${st.red}%;background:#b0362a"></i></span>${st.clear}% clear of buildings, ${st.red}% a tight squeeze</p>` : '';
     const acts = l.abandoned
       ? `<p class="clear">Never built, so it is not in the 3D model.</p>`
-      : `<p class="acts"><a class="btn-red" href="/3d?ride=${l.id}">Ride it in 3D</a><a class="link-caps" href="/3d?ride=${l.id}-r">Ride it the other way</a><a class="link-caps" href="/3d?line=${l.id}">See it from above</a></p>`;
+      : `<p class="acts"><a class="btn-red" href="/map?ride=${l.id}">Ride it in 3D</a><a class="link-caps" href="/map?ride=${l.id}-r">Ride it the other way</a><a class="link-caps" href="/map?line=${l.id}">See it from above</a></p>`;
     const gone = l.abandoned ? `<p class="stamp">Withdrawn<br>${esc(l.abandoned.year)}</p>` : '';
     const goneNote = l.abandoned ? `<p><b>What happened:</b> ${esc(l.abandoned.note)}</p>` : '';
     return `<article class="line${l.abandoned ? ' gone' : ''}" id="${l.id}" style="--c:${l.color}" aria-labelledby="${l.id}-h">${gone}

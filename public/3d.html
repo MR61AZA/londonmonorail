@@ -2,6 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<base target="_top"><!-- links leave the map page's frame, not load inside it -->
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>London Monorail in 3D</title>
@@ -134,7 +135,7 @@
 <body>
 <header>
   <h1><a href="/" class="home" aria-label="London Monorail, home"><img src="brand/logo.svg" width="47" height="30" alt=""></a>London Monorail in 3D</h1>
-  <a href="/lines">The lines</a><a class="back" href="/" style="margin-left:14px">Home</a>
+  <a href="/lines">The lines</a><a class="back" href="/map" style="margin-left:14px">Back</a>
 </header>
 <div class="bar" id="bar" hidden>
   <input type="checkbox" data-g="lines" checked hidden>
@@ -466,6 +467,7 @@
       const q = new URLSearchParams(); if (rideSel.value) q.set('ride', rideSel.value); q.set('full', '');
       window.open('3d.html?' + q.toString().replace(/=(&|$)/g, '$1'), '_top');
     } else {
+      if (Q.has('full')) { location.href = '/map'; return; }   // came from the map page's frame, so go back to it
       const on = root.classList.toggle('immersive'); showOpts(false); fsBtn.setAttribute('aria-pressed', String(on)); fsBtn.textContent = on ? 'Exit full screen' : 'Full screen'; map.invalidateSize();
     }
   });
