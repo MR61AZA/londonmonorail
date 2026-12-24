@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><!-- a hidden page: not in the sitemap, not linked from the site -->
+<title>The real Underground, in 3D | London Monorail</title>
+<meta name="description" content="Every line and station of the real London Underground, at its depth.">
+<meta name="theme-color" content="#efe9dc">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root { --paper: #efe9dc; --card: #f6f2e8; --ink: #1f2427; --soft: #4f5559; --rule: #cbc2ae; --red: #b0362a;
+    --sans: "Archivo Var", Archivo, "Helvetica Neue", Arial, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --l: max(12px, env(safe-area-inset-left)); --r: max(12px, env(safe-area-inset-right)); --b: max(12px, env(safe-area-inset-bottom)); }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font: 16px/1.45 var(--sans); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid #0019a8; outline-offset: 2px; }
+
+  #view { position: fixed; inset: 0; }
+  #view canvas { display: block; touch-action: none; }
+  #labels { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  #labels span { position: absolute; left: 0; top: 0; white-space: nowrap; font: 700 14px/1 var(--sans); font-stretch: 88%; font-variation-settings: 'wdth' 88; color: var(--ink);
+    text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 5px var(--paper), 0 0 7px var(--paper); will-change: transform; }
+
+  .top { position: fixed; z-index: 5; left: 0; right: 0; top: 0; padding: max(10px, env(safe-area-inset-top)) var(--r) 26px var(--l); display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(var(--paper) 55%, rgba(239,233,220,0)); pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .top img.r { width: 40px; height: 32px; flex: none; }
+  .top h1 { margin: 0; font: 800 21px/1 var(--sans); font-stretch: 68%; font-variation-settings: 'wdth' 68; text-transform: uppercase; }
+  .top p { margin: 3px 0 0; font-size: 14px; line-height: 1.2; color: var(--soft); }
+  .top a { margin-left: auto; flex: none; font: 700 14px/1 var(--sans); padding: 13px 0 13px 10px; color: var(--ink); text-underline-offset: 4px; }
+
+  .dock { position: fixed; z-index: 6; left: var(--l); right: var(--r); bottom: var(--b); display: flex; flex-direction: column; gap: 8px; max-width: 460px; }
+  .panel { background: var(--card); border: 1px solid var(--ink); }
+  .row { display: flex; }
+  .row button { flex: 1 1 auto; min-height: 48px; padding: 0 8px; background: none; border: 0; border-left: 1px solid var(--rule); font: 700 15px/1 var(--sans); }
+  .row button:first-child { border-left: 0; }
+  .row button[aria-expanded="true"], .row button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+  .sheet { padding: 14px; max-height: min(56vh, 460px); overflow: auto; overscroll-behavior: contain; }
+  .sheet h2 { margin: 0 34px 8px 0; font: 800 25px/1 var(--sans); font-stretch: 68%; font-variation-settings: 'wdth' 68; text-transform: uppercase; }
+  .sheet p { margin: 0 0 10px; } .sheet p:last-child { margin: 0; }
+  .sheet .fine { font-size: 14px; color: var(--soft); }
+  .sheet { position: relative; } .close { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; background: none; border: 0; font: 400 26px/1 var(--sans); }
+  .find { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; } .find input { flex: 1; min-width: 0; height: 44px; padding: 0 10px; border: 1px solid var(--ink); border-radius: 0; background: #fff; color: inherit; font: 16px var(--sans); }
+  .lines { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; margin: 0; padding: 0; list-style: none; }
+  .lines button { width: 100%; min-height: 44px; padding: 0; display: flex; align-items: center; gap: 9px; background: none; border: 0; text-align: left; font-weight: 600; }
+  .lines i, .deep i { flex: none; width: 24px; height: 8px; background: var(--c); }
+  .lines button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  .deep { margin: 0 0 10px; padding: 0; list-style: none; }
+  .deep li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 9px; padding: 7px 0; border-top: 1px solid var(--rule); }
+  .deep b { font-variant-numeric: tabular-nums; } .deep small { grid-column: 2 / -1; margin-top: -8px; font-size: 14px; color: var(--soft); }
+  .seg { display: flex; border: 1px solid var(--ink); margin: 0 0 10px; }
+  .seg button { flex: 1; min-height: 44px; border: 0; border-left: 1px solid var(--ink); background: none; font-weight: 700; }
+  .seg button:first-child { border-left: 0; } .seg button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+  .act { min-height: 46px; padding: 0 16px; border: 0; background: var(--red); color: #fff; font-weight: 700; }
+  .act.quiet { background: none; color: var(--ink); border: 1px solid var(--ink); }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ride { display: flex; align-items: center; gap: 10px; padding: 0 0 0 12px; min-height: 48px; border-left: 8px solid var(--c); }
+  .ride span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ride b { font-weight: 800; }
+  .ride button { min-width: 62px; min-height: 48px; border: 0; border-left: 1px solid var(--rule); background: none; font-weight: 700; }
+  #wait { position: fixed; inset: 0; display: grid; place-items: center; color: var(--soft); }
+  #flat { position: fixed; inset: 0; z-index: 0; } #flat .leaflet-container { height: 100%; font: 15px/1.4 var(--sans); background: var(--paper); } #flat .leaflet-bottom { bottom: calc(var(--b) + 54px); }
+  @media (max-width: 380px) { .top p { display: none; } }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+</head>
+<body>
+<div id="view" aria-label="A 3D model of the London Underground. Drag to move, pinch or scroll to zoom, two fingers to tilt."></div>
+<div id="flat" hidden></div>
+<div id="labels" aria-hidden="true"></div>
+<div id="wait">Laying the track</div>
+
+<header class="top">
+  <img class="r" src="brand/underground.svg" alt="">
+  <div><h1>The real Underground</h1><p id="sub">272 stations at their real depths</p></div>
+  <a href="/">Monorail</a>
+</header>
+
+<div class="dock">
+  <section class="panel sheet" id="card" aria-live="polite" hidden></section>
+  <section class="panel sheet" id="s-lines" hidden><button class="close" aria-label="Close">×</button><h2>Lines and stations</h2><label class="find">Find a station<input id="find" list="names" autocomplete="off" enterkeyhint="search"></label><datalist id="names"></datalist><ul class="lines" id="lines"></ul></section>
+  <section class="panel sheet" id="s-depth" hidden><button class="close" aria-label="Close">×</button><h2>Depth</h2>
+    <p>London is about 60 km across and its deepest platform is under 60 metres down, so at true scale the network looks almost flat. Stretch the depth to see it.</p>
+    <div class="seg" id="seg"><button data-x="1">True</button><button data-x="5">5 times</button><button data-x="12">12 times</button><button data-x="25">25 times</button></div>
+    <p class="fine">Hills, buildings and tunnels are all stretched by the same amount.</p></section>
+  <section class="panel sheet" id="s-notes" hidden><button class="close" aria-label="Close">×</button><h2>What is real here</h2>
+    <p>All of it. This is the London Underground as it runs today, not the monorail. The monorail, and the Board that built it, are imagined.</p>
+    <p>The levels at every station are TfL's own figures, for the street outside and for the rails. They are rounded, and TfL calls the street heights indicative.</p>
+    <p>The track follows the real rails. Between stations the depth of a tunnel is our guess, a smooth line from one station to the next. Where two platforms are at different levels, the drawing may have the pair the wrong way round.</p>
+    <p>Buildings are drawn in central London only, near the monorail's imagined lines.</p>
+    <p>The white marks moving along the lines are for show. They are not live trains.</p>
+    <p class="fine">Not made by, connected to or endorsed by Transport for London. The roundel is TfL's trade mark. Track, stations, river and buildings © OpenStreetMap contributors (ODbL), via Overture Maps. Ground heights from Terrain Tiles on AWS. Station levels from TfL's reply to FOI-0493-2223. Drawn with three.js.</p></section>
+  <div class="panel ride" id="ride" hidden><span id="r-text"></span><button id="r-pause">Pause</button><button id="r-stop">Stop</button></div>
+  <nav class="panel row" id="row" aria-label="Map controls">
+    <button aria-expanded="false" aria-controls="s-lines">Lines</button>
+    <button aria-expanded="false" aria-controls="s-depth" data-3d>Depth</button>
+    <button id="b-bld" aria-pressed="false" data-3d>Buildings</button>
+    <button aria-expanded="false" aria-controls="s-notes">Notes</button>
+  </nav>
+</div>
+<script src="data/tube.js"></script>
+<script type="module" src="underground.js"></script>
+</body>
+</html>

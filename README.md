@@ -16,6 +16,8 @@ Live at https://londonmonorail.co.uk
 - `public/gallery.html`: artists' impressions at Buckingham Palace, Westminster, the Tower and Tower Bridge, and London in 2026 as imagined in 1964 (pictures in `public/gallery/`, painted with Google Gemini)
 - `public/ages/`: the website through the ages, as working pages: Prestel viewdata (1979, drawn on a canvas in real teletext block graphics), a 1996 home page and a 2004 one
 - `public/masthead.css`: the shared top of every main page (masthead with issue stamps, double rule, main bar with the 3D! burst, and the monorail on its beam above the page title)
+- `public/underground.html` and `public/underground.js`: the real London Underground in 3D, every line and station at its depth. A hidden page: the only way in is five quick taps on Barbican's roundel on the Map & Lines map. It is not in the sitemap, marked noindex. Drawn with WebGL, so it reaches more phones than the 3D map; without WebGL (or with `?flat`) it draws the same network on a flat Leaflet map
+- `public/data/tube.js`: the track, levels, ground, river and parks for that page. Rebuild with `tools/tube3d.py`, which reads TfL's station levels from `data-src/tfl-station-levels.csv` (FOI-0493-2223)
 - `public/data/lines.js`: stations, routes and, once surveyed, building heights
 - `public/data/underground.js`: the real Underground stations shown on the map, from OpenStreetMap. Rebuild with `tools/underground.py`
 - `public/data/landmarks.js`: the landmarks named on the map, edited by hand
@@ -43,6 +45,7 @@ Hosted on Cloudflare Pages, connected to this repo: every push to `main` publish
 
 - 3D view built with [leaflet-city-mapper](https://github.com/Raruto/leaflet-city-mapper) by Raruto, GPL-3.0. A copy is kept in `public/vendor/city-mapper/` with its licence.
 - Maps drawn with [Leaflet](https://leafletjs.com) by Vladimir Agafonkin and contributors, BSD-2-Clause. A copy is kept in `public/vendor/leaflet/` with its licence.
+- The 3D Underground is drawn with [three.js](https://threejs.org), MIT. A copy is kept in `public/vendor/three/` with its licence. Station levels are from Transport for London's answer to FOI-0493-2223, and ground heights from [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/).
 - Map data and building heights © OpenStreetMap contributors (ODbL).
 - Fonts: Archivo, IBM Plex Mono, Courier Prime, Jost, EB Garamond and VT323, all under the SIL Open Font Licence (licence texts in `public/fonts/`).
 
