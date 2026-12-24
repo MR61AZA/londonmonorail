@@ -10,6 +10,7 @@ The depth of a tunnel between two stations is worked out by this script.
 
 Usage: python3 tools/tube3d.py 2026-12-16.0 [cache-folder]      (an Overture release)
 Needs: pip install pyarrow shapely numpy pillow
+Station codes for the live trains: TfL's Unified API.
 Data out: public/data/tube.js
 Map data (c) OpenStreetMap contributors, ODbL.
 """
@@ -449,6 +450,7 @@ def columns(traced):
                 left += np.sign(u[0] * v[1] - u[1] * v[0])
         first = (a['line'] in SECOND) == (left < 0)        # a is on the left when b lies to its right
         a['column'], b['column'] = int(first), int(not first)
+        a['forward'], b['forward'] = int(left < 0), int(left >= 0)      # trains run along it in the listed order
 
 
 def lanes(tracks):
@@ -497,6 +499,27 @@ def shapes(rows, least, tol, want=lambda r: True):
     return keep
 
 
+def naptan(stns, calls, cache):
+    """TfL's own code for each station, which its live feed uses: the nearest TfL stop served by the same line."""
+    path = os.path.join(cache, 'tfl-stops.json')
+    if not os.path.exists(path):
+        ask = urllib.request.Request('https://api.tfl.gov.uk/StopPoint/Mode/tube', headers={'User-Agent': 'station-codes/1.0'})
+        with urllib.request.urlopen(ask, timeout=90) as r:
+            body = r.read()
+        with open(path, 'wb') as f:
+            f.write(body)
+    with open(path, encoding='utf-8') as f:
+        stops = [s for s in json.load(f)['stopPoints'] if s['stopType'] == 'NaptanMetroStation']
+    out = {}
+    for k, (_, x, y, _, _) in stns.items():
+        mine = {{'hammersmith': 'hammersmith-city', 'waterloo': 'waterloo-city'}.get(LINES[lid][0], LINES[lid][0]) for lid, _ in calls[k]}
+        d, code = min((math.dist(xy(s['lon'], s['lat']), (x, y)), s['naptanId']) for s in stops if mine & {l['id'] for l in s['lines']})
+        assert d < 350, f'{k}: nearest TfL stop is {d:.0f} m away'
+        out[k] = code
+    assert len(set(out.values())) == len(out), 'two stations share a code'
+    return out
+
+
 def main(release, cache):
     os.makedirs(cache, exist_ok=True)
     stns, traced = survey(release, cache)
@@ -515,10 +538,11 @@ def main(release, cache):
             part = ('Bank branch' if t['branch'] == 1 else 'Charing Cross branch') if split else ''
             calls[k].setdefault((lid, part), {}).setdefault(t['column'], (t['x'][i], t['y'][i], bool(t['under'][i]), t['branch']))
         p = np.column_stack([np.round(t['x']), np.round(t['y']), np.round(t['z'] * 10)]).astype(int)
-        out.append(dict(l=lid, b=t['branch'], w=t['way'], p=np.concatenate([p[:1], np.diff(p, axis=0)]).ravel().tolist(),
+        out.append(dict(l=lid, b=t['branch'], w=t['way'], f=t['forward'], p=np.concatenate([p[:1], np.diff(p, axis=0)]).ravel().tolist(),
                         n=np.round(t['lane'] * 4).astype(int).tolist(),
                         u=[[a, b] for a, b, u in runs(t['under']) if u],
                         s=[[ids[k], i] for k, i in zip(t['keys'], t['at'])]))
+    codes = naptan(stns, calls, cache)
     places = []
     for k in keys:
         name, x, y, lat, lng = stns[k]
@@ -527,7 +551,7 @@ def main(release, cache):
             level = levels.rails(k, LINES[lid][0], at[0][3])
             rows.append([lid, part, int(at[0][2] or at[1][2]), int(level[2])]
                         + [v for c in (0, 1) for v in (round(at[c][0]), round(at[c][1]), round(level[c], 1))])
-        places.append([name, round(x), round(y), g, lat, lng, rows])
+        places.append([name, round(x), round(y), g, lat, lng, rows, codes[k]])
         if abs(g - ground(x, y)) > 9:
             print(f'  check the ground at {k}: TfL {g}, terrain {ground(x, y):.0f}')
     step, x0, y0, nx, ny = 350, -36000, -13500, 183, 105

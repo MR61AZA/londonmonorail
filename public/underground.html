@@ -58,6 +58,7 @@
   .deep { margin: 0 0 10px; padding: 0; list-style: none; }
   .deep li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 9px; padding: 7px 0; border-top: 1px solid var(--rule); }
   .deep b { font-variant-numeric: tabular-nums; } .deep small { grid-column: 2 / -1; margin-top: -8px; font-size: 14px; color: var(--soft); }
+  .stops { margin: 0 0 12px; padding: 0; list-style: none; } .stops li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--rule); } .stops b { white-space: nowrap; }
   .seg { display: flex; border: 1px solid var(--ink); margin: 0 0 10px; }
   .seg button { flex: 1; min-height: 44px; border: 0; border-left: 1px solid var(--ink); background: none; font-weight: 700; }
   .seg button:first-child { border-left: 0; } .seg button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
@@ -83,7 +84,7 @@
 
 <header class="top">
   <img class="r" src="brand/underground.svg" alt="">
-  <div><h1>The real Underground</h1><p id="sub">272 stations at their real depths</p></div>
+  <div><h1>The real Underground</h1><p id="sub" role="status">272 stations at their real depths</p></div>
   <a href="/">Monorail</a>
 </header>
 
@@ -99,8 +100,8 @@
     <p>The levels at every station are TfL's own figures, for the street outside and for the rails. They are rounded, and TfL calls the street heights indicative.</p>
     <p>The track follows the real rails. Between stations the depth of a tunnel is our guess, a smooth line from one station to the next. Where two platforms are at different levels, the drawing may have the pair the wrong way round.</p>
     <p>Buildings are drawn in central London only, near the monorail's imagined lines.</p>
-    <p>The white marks moving along the lines are for show. They are not live trains.</p>
-    <p class="fine">Not made by, connected to or endorsed by Transport for London. The roundel is TfL's trade mark. Track, stations, river and buildings © OpenStreetMap contributors (ODbL), via Overture Maps. Ground heights from Terrain Tiles on AWS. Station levels from TfL's reply to FOI-0493-2223. Drawn with three.js.</p></section>
+    <p>The white trains are real ones, running now. TfL says when each is due at its next stations, and we work out the rest, so a train may really be a few hundred metres from where you see it. Tap one to see where it is going. A few that TfL describes too vaguely are left out.</p>
+    <p class="fine">Not made by, connected to or endorsed by Transport for London. The roundel is TfL's trade mark. Track, stations, river and buildings © OpenStreetMap contributors (ODbL), via Overture Maps. Ground heights from Terrain Tiles on AWS. Station levels from TfL's reply to FOI-0493-2223. Live trains: Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights 2019. Drawn with three.js.</p></section>
   <div class="panel ride" id="ride" hidden><span id="r-text"></span><button id="r-pause">Pause</button><button id="r-stop">Stop</button></div>
   <nav class="panel row" id="row" aria-label="Map controls">
     <button aria-expanded="false" aria-controls="s-lines">Lines</button>
