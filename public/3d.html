@@ -85,6 +85,21 @@
   /* The flat map's streets are toned down so the lines and stations stand out. */
   .flat #map:not(.photo) .leaflet-tile-pane { filter: grayscale(.8) opacity(.6); }
   .flat .leaflet-container { background: #f1eee6; }
+  /* Real Underground stations: a small square of our own, so they never read as the monorail's round ones. */
+  .ug { display: flex; align-items: center; white-space: nowrap; }
+  .ug i, .key i { flex: none; box-sizing: border-box; width: 16px; height: 16px; font: 700 11px/14px Archivo, Arial, sans-serif; text-align: center; color: #fff; background: #56616b; border: 1px solid #fff; }
+  .ug span { display: none; margin-left: 4px; font: 600 12.5px/1 "Archivo Var", Archivo, Arial, sans-serif; color: #3b454d; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
+  .ug-names .ug span { display: block; }
+  .ug-far .ug { justify-content: center; } .ug-far .ug i { width: 6px; height: 6px; font-size: 0; border-width: 0; }
+  .lmk { display: flex; align-items: center; justify-content: center; pointer-events: none !important; }
+  .lmk span { padding: 1px 6px; white-space: nowrap; font: 600 15px/1.15 "EB Garamond", Georgia, serif; color: #fff; background: #7a3b22; }
+  .ug-far .lmk span { padding: 0 4px; font-size: 13px; }
+  .key { position: absolute; z-index: 900; left: 12px; bottom: 12px; margin: 0; display: flex; gap: 12px; padding: 5px 9px; background: rgba(246,242,232,.94); border: 1px solid var(--ink); font-size: 13px; line-height: 1.2; pointer-events: none; }
+  .key span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .key b { width: 18px; height: 5px; background: #2b59c3; }
+  .no-ug .key { display: none; }
+  .stage:has(.card:not([hidden])) .key { display: none; }
+  .card .lines i.ugtag { background: #56616b; }
   @media (max-width: 700px) {
     /* Phones: one row of controls. Everything else waits behind Options, and the map gets the rest of the screen. */
     header { flex-wrap: nowrap; padding: 8px 12px; margin-bottom: 0; }
@@ -99,7 +114,9 @@
     .opts { display: none; position: absolute; top: 100%; left: 12px; right: 12px; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; background: #f6f2e8; border: 1.5px solid var(--ink); }
     .opts.open { display: grid; }
     .opts button:not(#fs), .opts label { background: #fff; } .opts button, .opts label { justify-content: center; }
+    .key { left: auto; right: 8px; top: 8px; bottom: auto; }
     .opts select, .opts #fs, .opts .credit { grid-column: 1 / -1; }
+    .flat .opts select { grid-column: auto; min-width: 0; padding: 0 6px; }
     .opts .credit { display: block; margin: 4px 0 0; font-size: 13px; color: #4f5559; }
     .opts .credit a { color: inherit; }
     .note, .flatnote .why { display: none; }
@@ -108,8 +125,16 @@
     .leaflet-control-zoom { display: none; }
     /* Panels sit just above the map credit, one at a time. */
     .hud, .card, .hint { top: auto; right: auto; left: 8px; bottom: 26px; width: calc(100% - 16px); box-shadow: none; }
-    .hud { padding: 8px 12px 10px; } .hud .say { display: none; }
-    .hud button { min-height: 40px; padding: 0 14px; font-size: 14px; }
+    /* The journey in one slim strip: progress, next station, two buttons. */
+    .hud { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; padding: 0 8px 8px 12px; border-top-width: 4px; }
+    .hud[hidden], .hud .say, .hud .ends, .hud .nm { display: none; }
+    .hud .track { grid-column: 1 / -1; grid-row: 1; height: 4px; margin: 10px 6px 8px 2px; }
+    .hud .track b { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-width: 2px; }
+    .hud .top { position: absolute; left: 12px; top: 24px; }
+    .hud .chip { padding: 1px 5px; }
+    .hud .now { grid-row: 2; font-size: 16px; line-height: 1.15; } .hud .now small { margin: 0 0 3px 66px; line-height: 18px; white-space: nowrap; }
+    .hud .btns { grid-row: 2; margin: 0; } .hud .wide { display: none; }
+    .hud button { min-height: 44px; padding: 0 11px; font-size: 14px; }
     .hud .chip, .hud .ends, .hud .now small, .card .lines i { font-size: 13px; }
     .card .x { min-width: 40px; min-height: 40px; font-size: 20px; }
     .card h2 { padding-right: 44px; }
@@ -135,7 +160,7 @@
 <body>
 <header>
   <h1><a href="/" class="home" aria-label="London Monorail, home"><img src="brand/logo.svg" width="47" height="30" alt=""></a>London Monorail in 3D</h1>
-  <a href="/lines">The lines</a><a class="back" href="/map" style="margin-left:14px">Back</a>
+  <a href="/map#lines">The lines</a><a class="back" href="/map" style="margin-left:14px">Back</a>
 </header>
 <div class="bar" id="bar" hidden>
   <input type="checkbox" data-g="lines" checked hidden>
@@ -146,6 +171,8 @@
     <button type="button" id="spin">Turn</button>
     <button type="button" id="tilt">Flat / tilted</button>
     <label><input type="checkbox" data-g="bld" checked> Buildings</label>
+    <label><input type="checkbox" id="ug" checked> Underground</label>
+    <label><input type="checkbox" id="lmk" checked> Landmarks</label>
     <select id="bg" aria-label="Background map"><option value="street">Map: street</option><option value="satellite">Map: satellite</option><option value="plain">Map: plain</option></select>
     <button type="button" id="fs" aria-pressed="false">Full screen</button>
     <p class="credit">3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> by Raruto (GPL-3.0). Map data and building heights &copy; OpenStreetMap contributors.</p>
@@ -154,13 +181,14 @@
 <p class="flatnote" id="flatnote" hidden><b>Flat map.</b> <span class="what">The 3D view needs a newer browser.</span> <span class="why">It uses WebGPU (recent Chrome, Edge or Safari). You can still ride every line and select any station.</span></p>
 <div class="stage">
   <div id="map"></div>
+  <p class="key"><span><b></b>Monorail, imagined</span><span><i>U</i>Underground, real</span></p>
   <section class="hud" id="hud" hidden aria-live="polite" aria-label="Your journey">
     <p class="top"><span class="chip"></span><span class="nm"></span></p>
     <p class="ends"></p>
     <div class="track" aria-hidden="true"></div>
     <p class="now"></p>
     <p class="say"></p>
-    <p class="btns"><button type="button" id="pause" aria-pressed="false">Pause</button><button type="button" id="stopride">End ride</button></p>
+    <p class="btns"><button type="button" id="pause" aria-pressed="false">Pause</button><button type="button" id="stopride">End<span class="wide"> ride</span></button></p>
   </section>
   <section class="card" id="card" hidden aria-live="polite"><button type="button" class="x" aria-label="Close">&times;</button><div class="body"></div></section>
   <section class="hint" id="hint" hidden aria-label="How to move around">
@@ -179,6 +207,8 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="data/lines.js?v=20261216b"></script>
 <script src="data/buildings.js"></script>
+<script src="data/underground.js"></script>
+<script src="data/landmarks.js"></script>
 <script>
 (async function () {
   // Without WebGPU the page still works: it draws the same lines on a flat map, and rides still run.
@@ -323,8 +353,45 @@
     o.ids.push(s.id); o.lines.push(l);
   }));
   const stnById = id => Object.values(STN).find(o => o.ids.includes(id));
+  // The real Underground stations, from OpenStreetMap. They are ordinary markers, which the 3D engine also tilts and turns.
+  if (FLATMODE) { map.createPane('ug').style.zIndex = 440; map.createPane('stations').style.zIndex = 445; map.createPane('marks').style.zIndex = 450; }
+  const box3 = map.getContainer(), ugOn = document.getElementById('ug');
+  const ug = (window.LM_UG || []).map(([name, lat, lng, on]) => {
+    const div = document.createElement('div'); div.innerHTML = '<i>U</i><span></span>'; div.lastChild.textContent = name;
+    return L.marker([lat, lng], { pane: FLATMODE ? 'ug' : 'markerPane', keyboard: false, icon: L.divIcon({ className: 'ug', html: div.innerHTML, iconSize: [16, 16] }) })
+      .on('click', () => showUG(name, on));
+  });
+  // Landmarks: names on the map to find your way by. Each shows only where there is room, the best known first.
+  const lmkOn = document.getElementById('lmk'), wide = t => t.length * 7.6 + 18;
+  const marks = (window.LM_MARKS || []).map(([name, lat, lng]) => {
+    const el = document.createElement('span'); el.textContent = name;
+    return { w: wide(name), m: L.marker([lat, lng], { pane: FLATMODE ? 'marks' : 'markerPane', interactive: false, keyboard: false, zIndexOffset: 500, icon: L.divIcon({ className: 'lmk', html: el.outerHTML, iconSize: [wide(name), 20] }) }) };
+  });
+  function markShow(z, c, reach) {
+    const size = map.getSize(), most = z < 12.5 ? 4 : z < 14 ? 9 : 14, used = [];
+    marks.forEach(({ m, w }) => {
+      let ok = lmkOn.checked && used.length < most && (z < 14 || c.distanceTo(m.getLatLng()) < reach);
+      if (ok) { const p = map.latLngToContainerPoint(m.getLatLng()), r = [p.x - w / 2, p.y - 14, p.x + w / 2, p.y + 14];
+        ok = p.x > 0 && p.y > 0 && p.x < size.x && p.y < size.y && !used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1]);
+        if (ok) used.push(r); }
+      if (ok !== map.hasLayer(m)) ok ? m.addTo(map) : map.removeLayer(m);
+    });
+  }
+  // Close in, only the stations nearby are kept on the map: fewer labels on the horizon, and less to move during a ride.
+  let ugLast = 0, ugTimer = 0;
+  function ugShow() {
+    ugTimer = 0; ugLast = Date.now();
+    const z = map.getZoom(), c = map.getCenter(), reach = 1500 * 2 ** (16 - z);
+    box3.classList.toggle('ug-far', z < 13.5); box3.classList.toggle('ug-names', z >= 15.5);
+    document.documentElement.classList.toggle('no-ug', !ugOn.checked);
+    ug.forEach(m => { const want = ugOn.checked && (z < 13.5 || c.distanceTo(m.getLatLng()) < reach);
+      if (want !== map.hasLayer(m)) want ? m.addTo(map) : map.removeLayer(m); });
+    markShow(z, c, reach);
+  }
+  const ugSoon = () => { if (!ugTimer) ugTimer = setTimeout(ugShow, Math.max(0, 500 - (Date.now() - ugLast))); };
+  map.on('move zoomend', ugSoon); ugOn.addEventListener('change', ugShow); lmkOn.addEventListener('change', ugShow); ugShow();
   if (FLATMODE) {
-    const pins = Object.values(STN).map(o => L.circleMarker(o.ll, { radius: o.lines.length > 1 ? 7 : 5, color: '#1f2427', weight: 2.5, fillColor: '#fff', fillOpacity: 1 })
+    const pins = Object.values(STN).map(o => L.circleMarker(o.ll, { pane: 'stations', radius: o.lines.length > 1 ? 7 : 5, color: '#1f2427', weight: 2.5, fillColor: '#fff', fillOpacity: 1 })
       .bindTooltip(o.name, { direction: 'top', offset: [0, -6] })
       .on('click', () => showCard(o)));
     // Smaller station marks when the whole network is in view, so they don't crowd the lines on a phone.
@@ -366,13 +433,17 @@
   // The flat map opens on the whole network, unless the link asks for one line, ride or station.
   if (FLATMODE && !want && !Q.get('ride') && !Q.get('station')) map.fitBounds(L.latLngBounds(B.all), { padding: [24, 24], animate: false });
   if (want && B[want]) setTimeout(() => fit(want), 600);
-  // ?station=bar flies to one station (from the station links on the lines page).
+  // ?station=bar flies to one station (from the station links under the map).
   const wantStn = Q.get('station') && stnById(Q.get('station'));
   if (wantStn) setTimeout(() => { map.flyTo(wantStn.ll, FLATMODE ? 17 : 17.4); showCard(wantStn); }, 700);
   // A small card over the map for one station: name, lines, the Board's note.
   function showCard(o) {
     const c = document.getElementById('card'); c.hidden = false; hint.hidden = true;
-    c.querySelector('.body').innerHTML = `<p class="lines">${o.lines.map(l => `<i style="--c:${l.color}">${l.short}</i>`).join('')}</p><h2>${o.name}</h2>${o.note ? `<p>${o.note}</p>` : ''}<p><a href="/lines#${o.lines[0].id}">About ${o.lines[0].short}, ${o.lines[0].name}</a></p>`;
+    c.querySelector('.body').innerHTML = `<p class="lines">${o.lines.map(l => `<i style="--c:${l.color}">${l.short}</i>`).join('')}</p><h2>${o.name}</h2>${o.note ? `<p>${o.note}</p>` : ''}<p><a href="/map#${o.lines[0].id}">About ${o.lines[0].short}, ${o.lines[0].name}</a></p>`;
+  }
+  function showUG(name, on) {
+    const c = document.getElementById('card'); c.hidden = false; hint.hidden = true;
+    c.querySelector('.body').innerHTML = `<p class="lines"><i class="ugtag">Underground</i></p><h2>${name.replace(/&/g, '&amp;')}</h2><p>A real station, still in use.${on.length ? ' ' + on.join(', ').replace(/&/g, '&amp;') + (on.length > 1 ? ' lines.' : ' line.') : ''}</p>`;
   }
   document.querySelector('#card .x').addEventListener('click', () => { document.getElementById('card').hidden = true; });
   let touring = false;
@@ -399,7 +470,7 @@
   const hud = document.getElementById('hud'), hudBar = hud.querySelector('.track'), pauseBtn = document.getElementById('pause');
   let riding = 0, R = null;
   function stopRide() { riding = 0; R = null; rideSel.value = ''; hud.hidden = true; }
-  function setPaused(p) { if (!R) return; R.paused = p; R.last = 0; pauseBtn.textContent = p ? 'Resume ride' : 'Pause'; pauseBtn.setAttribute('aria-pressed', String(p)); hud.classList.toggle('paused', p);
+  function setPaused(p) { if (!R) return; R.paused = p; R.last = 0; pauseBtn.textContent = p ? 'Resume' : 'Pause'; pauseBtn.setAttribute('aria-pressed', String(p)); hud.classList.toggle('paused', p);
     if (!p) { map.setPitch(60); map.setView(R.at(R.d), R.ZOOM, { animate: false }); requestAnimationFrame(R.step); } }
   function ride(id) {
     const back = /-r$/.test(id), base = id.replace(/-r$/, '');
