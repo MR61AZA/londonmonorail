@@ -124,21 +124,13 @@
   @media (max-width: 600px) { .wrap { padding: 0 16px; } }
 
   /* 2. The experience: three ways in, one window */
-  .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: way; }
-  .way { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; padding: 16px 18px 15px; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--ink); border-top: 8px solid var(--wc); cursor: pointer; text-decoration: none; }
-  .way .no { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
-  .way b { display: block; margin: 4px 0 6px; font: 800 26px/1 var(--sans); font-stretch: 68%; font-variation-settings: 'wdth' 68; text-transform: uppercase; }
-  .way span.d { font-size: 15.5px; line-height: 1.4; color: var(--soft); }
-  .way .go { margin-top: auto; padding-top: 12px; font: 700 13px var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--red); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-  .way:hover b, .way:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
-  .way[aria-pressed="true"] { background: var(--ink); color: #fff; } .way[aria-pressed="true"] span.d, .way[aria-pressed="true"] .no { color: #d9dde0; } .way[aria-pressed="true"] .go { color: #ffd400; }
-  @media (max-width: 760px) { .ways { grid-template-columns: 1fr; gap: 12px; } .way { padding: 12px 16px 14px; border-top-width: 6px; } .way .go { padding-top: 8px; } #explore { padding-top: 28px; } .three-frame { height: 96vw; max-height: 480px; min-height: 0; } }
   .three-frame { position: relative; height: min(70vh, 560px); min-height: 360px; border: 1px solid var(--ink); overflow: hidden; background: var(--band); }
   .three-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .three-frame video, .three-frame .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; cursor: pointer; display: block; }
   .three-frame video { height: 108%; } /* crops the map credit at the foot of the clip; the page's own credit is in the footer */
   .three-frame .over { position: absolute; left: 16px; bottom: 16px; right: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; pointer-events: none; }
   .three-frame .over > * { pointer-events: auto; }
+  @media (max-width: 760px) { #explore { padding-top: 28px; } .three-frame { height: 96vw; max-height: 480px; min-height: 0; } }
   .tag { font: 500 12.5px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; background: var(--paper); border: 1px solid var(--ink); padding: 5px 10px; }
   .btn-red { display: inline-block; background: var(--red); color: #fff; font: 700 14px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; padding: 13px 16px; border: 0; border-radius: 0; cursor: pointer; }
   .btn-red:hover { filter: brightness(1.08); }
@@ -203,9 +195,9 @@
   <div class="navbar">
     <span class="est">Est. 1964 &middot; London Monorail Board</span>
     <nav aria-label="Main">
-      <a href="/story" data-spy="story">The story</a><a href="/lines">The lines</a><a href="#explore" data-spy="explore">Map</a><a href="/archive" data-spy="archive">Archive</a><a href="/gallery">Posters</a>
+      <a href="/story" data-spy="story">The story</a><a href="/lines">The lines</a><a href="/map" data-spy="explore">Map</a><a href="/archive" data-spy="archive">Archive</a><a href="/gallery">Posters</a>
     </nav>
-    <a class="pow-mini" href="/3d" aria-label="View London in 3D"><span>3D!</span></a>
+    <a class="pow-mini" href="/map" aria-label="View London in 3D"><span>3D!</span></a>
   </div>
 
   <!-- 1. The hook -->
@@ -216,7 +208,7 @@
       <p class="intro">What if London's answer to congestion in 1964 had been a railway above the streets?</p>
       <p class="intro">Ride the elevated network that never existed through a true-scale model of today's London, then open the archive of the Board that built it.</p>
       <div class="doors">
-        <div class="door-3d"><a class="door primary" href="#explore"><b>See the monorail</b><span>Fly over it, ride it, find the stations.</span></a><a class="pow-mini pow-phone" href="/3d" aria-label="View London in 3D"><span>3D!</span></a></div>
+        <div class="door-3d"><a class="door primary" href="/map"><b>See the monorail</b><span>Fly over it, ride it, find the stations.</span></a><a class="pow-mini pow-phone" href="/map" aria-label="View London in 3D"><span>3D!</span></a></div>
         <a class="door" href="/archive"><b>Open the archive</b><span>Reports, photographs, posters and old websites.</span></a>
       </div>
       <p class="fiction-note">An alternative history. The Board never existed; the buildings in the 3D model are real.</p>
@@ -262,16 +254,11 @@
   <section class="chapter" id="explore" aria-labelledby="explore-h">
     <p class="year">Today</p>
     <h2 id="explore-h">The monorail in today's London</h2>
-    <p class="lede">Every building in the model is real, at its true height, from OpenStreetMap. Only the railway is imagined. Choose a way in.</p>
-    <ul class="ways">
-      <li><button type="button" class="way" data-way="fly" style="--wc:#2b59c3"><span class="no">1 &middot; From above</span><b>Fly over London</b><span class="d">The whole network turning slowly beneath you. Take over whenever you like.</span><span class="go">Take off</span></button></li>
-      <li><button type="button" class="way" data-way="ride" style="--wc:#14285a"><span class="no">2 &middot; On board</span><b>Ride the monorail</b><span class="d">Line 6 from Victoria, past the front of the Palace, up Constitution Hill to Piccadilly.</span><span class="go">All aboard</span></button></li>
-      <li><a class="way" href="/lines" style="--wc:#b0362a"><span class="no">3 &middot; On foot</span><b>Visit the stations</b><span class="d">Nine lines and 48 stations, each with its route, its story and its Underground ancestor.</span><span class="go">See the lines</span></a></li>
-    </ul>
+    <p class="lede">Every building in the model is real, at its true height, from OpenStreetMap. Only the railway is imagined.</p>
     <div class="plate" id="plate-3d">
       <div class="three-frame" id="three">
         <video id="rideclip" src="media/ride-aldersgate.mp4" poster="media/ride-aldersgate.jpg" width="720" height="808" muted loop playsinline preload="none" aria-label="A short silent clip of the 3D model: the camera rides the beam up Aldersgate Street, past the Barbican towers"></video>
-        <div class="over"><a class="btn-full" href="/3d">Open the map</a></div>
+        <div class="over"><a class="btn-full" href="/map">Open the map</a></div>
       </div>
       <div class="plate-cap"><span>Plate 2. The network to scale, in three dimensions</span></div>
     </div>
@@ -325,34 +312,13 @@
 
 <script>
 (() => {
-  const frame = document.getElementById('three'), clip = document.getElementById('rideclip');
+  const clip = document.getElementById('rideclip');
   // The ride clip plays only while it is on screen, and not at all for people who ask for less motion.
   if (clip) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) clip.controls = true;
     else if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { if (e.isIntersecting) clip.play().catch(() => {}); else clip.pause(); }, { threshold: 0.25 }).observe(clip);
-    clip.addEventListener('click', () => open('fly'));
+    clip.addEventListener('click', () => { location.href = '/map'; });
   }
-  // Each way in loads the 3D page into the window below it. Without WebGPU the same page draws a flat map,
-  // so there is never a dead end. Controls are explained inside, once someone has chosen.
-  const WAYS = { fly: '3d.html?embed&tour', ride: '3d.html?embed&ride=l6' };
-  function open(way) {
-    // On a phone the map gets the whole screen, not a window inside a scrolling page.
-    if (matchMedia('(max-width: 760px)').matches) { location.href = WAYS[way].replace('3d.html?embed&', '/3d?'); return; }
-    document.querySelectorAll('.way[data-way]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.way === way)));
-    let f = frame.querySelector('iframe');
-    if (!f) { f = document.createElement('iframe'); f.title = 'London Monorail in 3D'; f.allow = 'fullscreen'; frame.replaceChildren(f); }
-    f.src = WAYS[way];
-    frame.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-  }
-  document.querySelectorAll('.way[data-way]').forEach(b => b.addEventListener('click', () => open(b.dataset.way)));
-
-  function flat() {
-    const n = document.createElement('p'); n.className = 'flatnote';
-    n.innerHTML = '<b>In this browser the map is flat.</b> You can still ride every line and find every station. The 3D view needs a recent Chrome, Edge or Safari.';
-    document.getElementById('plate-3d').after(n);
-  }
-  if (!navigator.gpu) flat(); else navigator.gpu.requestAdapter().then(a => { if (!a) flat(); }, flat);
-
   const big = document.querySelector('.pow'), mini = document.querySelector('.pow-mini');
   if (big && mini && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => mini.classList.toggle('show', !e.isIntersecting)).observe(big);
 
