@@ -12,7 +12,7 @@ Live at https://londonmonorail.co.uk
 - `public/map.html`: the Map page, with the shared masthead; it shows `3d.html?embed` in a frame and passes on `?ride`, `?line` and `?station`
 - `public/lines.html`: the nine lines, one card each (built in the browser from `data/lines.js` and `data/history.js`; the short "serves" lines are written by hand in the page)
 - `public/archive.html`: the archive, in four collections (A the original proposal, B the golden years, C the digital years, D posters and illustrations). Records are numbered by year, for example Archive record 1973/001, and the same numbers appear on the news page
-- `public/news.html`: News from the line, archive photographs 1973 to 2000 (pictures in `public/news/`, painted with Google Gemini)
+- `public/news.html`: News from the line, archive photographs 1973 to 2000 (pictures in `public/news/`, painted with Google Gemini), plus two invented press covers, the Evening Lantern (1973) and Earful (1995), drawn in HTML and SVG in `tools/press/` and rendered with `tools/press/render.js`
 - `public/gallery.html`: artists' impressions at Buckingham Palace, Westminster, the Tower and Tower Bridge, and London in 2026 as imagined in 1964 (pictures in `public/gallery/`, painted with Google Gemini)
 - `public/ages/`: the website through the ages, as working pages: Prestel viewdata (1979, drawn on a canvas in real teletext block graphics), a 1996 home page and a 2004 one
 - `public/masthead.css`: the shared top of every main page (masthead with issue stamps, double rule, main bar with the 3D! burst, and the monorail on its beam above the page title)
