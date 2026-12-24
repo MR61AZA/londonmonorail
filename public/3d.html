@@ -221,7 +221,7 @@
   if (new URLSearchParams(location.search).has('flat')) FLATMODE = ASKED;
   else if (!navigator.gpu) FLATMODE = 'No WebGPU in this browser.';
   else { try { if (!(await navigator.gpu.requestAdapter())) FLATMODE = 'No graphics adapter available.'; } catch (e) { FLATMODE = 'The graphics adapter could not start.'; } }
-  if (!FLATMODE) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'vendor/city-mapper/leaflet-city-mapper.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); })
+  if (!FLATMODE) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'vendor/city-mapper/leaflet-city-mapper.js?v=2'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); })
     .catch(() => { FLATMODE = 'The 3D engine did not load.'; });
   if (!FLATMODE && !L.Map.prototype.setPitch) FLATMODE = 'The 3D engine did not start.';
   if (FLATMODE) {
