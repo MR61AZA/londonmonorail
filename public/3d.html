@@ -85,12 +85,12 @@
   /* The flat map's streets are toned down so the lines and stations stand out. */
   .flat #map:not(.photo) .leaflet-tile-pane { filter: grayscale(.8) opacity(.6); }
   .flat .leaflet-container { background: #f1eee6; }
-  /* Real Underground stations: a small square of our own, so they never read as the monorail's round ones. */
+  /* Real Underground stations carry the roundel. It is TfL's trade mark: only ever for the real stations, never the monorail's. */
   .ug { display: flex; align-items: center; white-space: nowrap; }
-  .ug i, .key i { flex: none; box-sizing: border-box; width: 16px; height: 16px; font: 700 11px/14px Archivo, Arial, sans-serif; text-align: center; color: #fff; background: #56616b; border: 1px solid #fff; }
+  .ug i, .key i { flex: none; width: 22px; height: 18px; background: url(brand/underground.svg) center / contain no-repeat; }
   .ug span { display: none; margin-left: 4px; font: 600 12.5px/1 "Archivo Var", Archivo, Arial, sans-serif; color: #3b454d; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
   .ug-names .ug span { display: block; }
-  .ug-far .ug { justify-content: center; } .ug-far .ug i { width: 6px; height: 6px; font-size: 0; border-width: 0; }
+  .ug-far .ug { justify-content: center; } .ug-far .ug i { width: 11px; height: 9px; }
   .lmk { display: flex; align-items: center; justify-content: center; pointer-events: none !important; }
   .lmk span { padding: 1px 6px; white-space: nowrap; font: 600 15px/1.15 "EB Garamond", Georgia, serif; color: #fff; background: #7a3b22; }
   .ug-far .lmk span { padding: 0 4px; font-size: 13px; }
@@ -175,13 +175,13 @@
     <label><input type="checkbox" id="lmk" checked> Landmarks</label>
     <select id="bg" aria-label="Background map"><option value="street">Map: street</option><option value="satellite">Map: satellite</option><option value="plain">Map: plain</option></select>
     <button type="button" id="fs" aria-pressed="false">Full screen</button>
-    <p class="credit">3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> by Raruto (GPL-3.0). Map data and building heights &copy; OpenStreetMap contributors.</p>
+    <p class="credit">3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> by Raruto (GPL-3.0). Map data and building heights &copy; OpenStreetMap contributors. Not connected to, or endorsed by, Transport for London.</p>
   </div>
 </div>
 <p class="flatnote" id="flatnote" hidden><b>Flat map.</b> <span class="what">The 3D view needs a newer browser.</span> <span class="why">It uses WebGPU (recent Chrome, Edge or Safari). You can still ride every line and select any station.</span></p>
 <div class="stage">
   <div id="map"></div>
-  <p class="key"><span><b></b>Monorail, imagined</span><span><i>U</i>Underground, real</span></p>
+  <p class="key"><span><b></b>Monorail, imagined</span><span><i></i>Underground, real</span></p>
   <section class="hud" id="hud" hidden aria-live="polite" aria-label="Your journey">
     <p class="top"><span class="chip"></span><span class="nm"></span></p>
     <p class="ends"></p>
@@ -202,7 +202,7 @@
     <button type="button" id="hintok">Got it</button>
   </section>
 </div>
-<p class="note" id="note"><span id="draftnote" hidden></span>3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> by Raruto (GPL-3.0). Map data and building heights &copy; OpenStreetMap contributors.</p>
+<p class="note" id="note"><span id="draftnote" hidden></span>3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> by Raruto (GPL-3.0). Map data and building heights &copy; OpenStreetMap contributors. Not connected to, or endorsed by, Transport for London.</p>
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="data/lines.js?v=20261216b"></script>
@@ -357,8 +357,8 @@
   if (FLATMODE) { map.createPane('ug').style.zIndex = 440; map.createPane('stations').style.zIndex = 445; map.createPane('marks').style.zIndex = 450; }
   const box3 = map.getContainer(), ugOn = document.getElementById('ug');
   const ug = (window.LM_UG || []).map(([name, lat, lng, on]) => {
-    const div = document.createElement('div'); div.innerHTML = '<i>U</i><span></span>'; div.lastChild.textContent = name;
-    return L.marker([lat, lng], { pane: FLATMODE ? 'ug' : 'markerPane', keyboard: false, icon: L.divIcon({ className: 'ug', html: div.innerHTML, iconSize: [16, 16] }) })
+    const div = document.createElement('div'); div.innerHTML = '<i></i><span></span>'; div.lastChild.textContent = name;
+    return L.marker([lat, lng], { pane: FLATMODE ? 'ug' : 'markerPane', keyboard: false, icon: L.divIcon({ className: 'ug', html: div.innerHTML, iconSize: [22, 18] }) })
       .on('click', () => showUG(name, on));
   });
   // Landmarks: names on the map to find your way by. Each shows only where there is room, the best known first.

@@ -57,6 +57,7 @@
   .flatnote { margin: 12px 0 0; padding: 10px 12px; border-left: 4px solid #c8372d; background: var(--card); font-size: 15px; }
   .three-frame { height: min(72vh, 680px); }
   .plate { margin: 22px 0 0; }
+  .plate-cap .tfl { text-transform: none; letter-spacing: 0; }
   .ways { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: way; }
   .way { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; padding: 16px 18px 15px; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--ink); border-top: 8px solid var(--wc); cursor: pointer; text-decoration: none; }
   .way .no { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
@@ -158,7 +159,7 @@
 <main class="wrap">
   <div class="plate" id="plate-3d">
     <div class="three-frame" id="three"><noscript><p>The map needs JavaScript. The <a href="/report">1964 report</a> lists every route.</p></noscript></div>
-    <div class="plate-cap"><span>Plate 2. The network to scale</span></div>
+    <div class="plate-cap"><span>Plate 2. The network to scale</span><span class="tfl">Not connected to, or endorsed by, Transport for London</span></div>
   </div>
     <ul class="ways">
       <li><button type="button" class="way" data-way="fly" style="--wc:#2b59c3"><span class="no">From above</span><b>Fly over London</b><span class="d">The whole network turning slowly beneath you. Take over whenever you like.</span><span class="go">Take off</span></button></li>
