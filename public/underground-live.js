@@ -40,12 +40,14 @@ export function railway(D) {
 
   // ---------- reading the feed ----------
   function read(rows, received) {
-    const latest = Math.max(...rows.map(r => Date.parse(r.timestamp))), groups = new Map();
+    // TfL's reports reach us 30 to 90 seconds old, and the same one can come twice. So each train is placed as at the time of
+    // the report, and where() plays it on from there. Only if the device's clock is plainly wrong is the report taken as fresh.
+    const stamp = Math.max(...rows.map(r => Date.parse(r.timestamp))), lag = received - stamp, shift = lag > -30000 && lag < 300000 ? 0 : lag, groups = new Map();
     for (const r of rows) {
       const l = LINE_IDS.indexOf(r.lineId), n = byCode.get(r.naptanId), id = String(r.vehicleId || '');
       if (l < 0 || n === undefined || !/[1-9]/.test(id)) continue;
       const key = (SHARED.has(l) ? 's' : l) + ':' + id; if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push({ l, n, at: received + Date.parse(r.expectedArrival) - latest, loc: r.currentLocation || '', dest: r.destinationName || '', towards: r.towards || '' });
+      groups.get(key).push({ l, n, at: Date.parse(r.expectedArrival) + shift, loc: r.currentLocation || '', dest: r.destinationName || '', towards: r.towards || '' });
     }
     const trains = [];
     for (const [key, all] of groups) {
@@ -57,7 +59,7 @@ export function railway(D) {
         if (stops.length && !route(l, stops.at(-1).n, x.n)) continue;
         seen.add(x.n); stops.push({ n: x.n, at: x.at });
       }
-      const train = settle({ key, l, stops, dest: first.dest, towards: first.towards, loc: first.loc }, received);
+      const train = settle({ key, l, stops, dest: first.dest, towards: first.towards, loc: first.loc }, stamp + shift);
       if (train) trains.push(train);
     }
     return trains;
