@@ -54,6 +54,13 @@
   h1 { margin: 4px 0 14px; font: 800 clamp(40px, 6vw, 72px)/.94 var(--sans); font-stretch: 64%; font-variation-settings: 'wdth' 64; text-transform: uppercase; }
   .intro { max-width: 40em; margin: 0 0 8px; font-size: 18.5px; }
   .intro.soft { color: var(--soft); font-size: 16.5px; }
+  .to-posters { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 22px 0 0; padding: 14px 18px; border: 1px solid var(--ink); background: var(--card); color: inherit; text-decoration: none; }
+  .to-posters b { display: block; font: 700 19px/1.1 var(--sans); font-stretch: 75%; font-variation-settings: 'wdth' 75; letter-spacing: .05em; text-transform: uppercase; }
+  .to-posters .d { display: block; margin-top: 6px; font-size: 16px; line-height: 1.35; color: var(--soft); }
+  .to-posters .thumbs { display: flex; gap: 8px; }
+  .to-posters img { display: block; width: 66px; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border: 1px solid var(--ink); }
+  .to-posters:hover b, .to-posters:focus-visible b { text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 600px) { .to-posters { flex-direction: column; align-items: stretch; } .to-posters img { flex: 1 1 0; min-width: 0; width: auto; } }
   .jump { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 22px 0 10px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
   .jump a { padding: 10px 12px 10px 0; text-decoration: none; font: 700 15px/1.2 var(--sans); }
   .jump a b { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 8px; font: 700 14px var(--type); color: var(--red); border: 2px solid var(--red); border-radius: 3px; }
@@ -92,7 +99,7 @@
   <div class="navbar">
     <span class="est">Est. 1964 &middot; London Monorail Board</span>
     <nav aria-label="Main">
-      <a href="/story">The story</a><a href="/lines">The lines</a><a href="/map">Map</a><a href="/archive" aria-current="page">Archive</a><a href="/gallery">Posters</a>
+      <a href="/story">The story</a><a href="/lines">The lines</a><a href="/map">Map</a><a href="/archive" aria-current="page">Archive</a>
     </nav>
     <a class="pow-mini" href="/map" aria-label="View London in 3D"><span>3D!</span></a>
   </div>
@@ -107,6 +114,7 @@
   </section>
 
 <main class="wrap">
+  <a class="to-posters" href="/gallery"><span class="t"><b>See the posters</b><span class="d">Every poster and illustration, full size.</span></span><span class="thumbs"><img src="gallery/palace-plate-480.webp" width="480" height="640" alt=""><img src="gallery/westminster-plate-480.webp" width="480" height="640" alt=""><img src="gallery/barbican-plate-480.webp" width="480" height="640" alt=""><img src="gallery/carry-on-poster-480.webp" width="480" height="640" alt=""></span></a>
   <nav class="jump" aria-label="Collections"><a href="#proposal"><b>A</b>The original proposal</a><a href="#golden"><b>B</b>The golden years</a><a href="#digital"><b>C</b>The digital years</a><a href="#posters"><b>D</b>Posters and illustrations</a></nav>
   <section class="coll" id="proposal" aria-labelledby="proposal-h">
     <div class="chead"><span class="letter">A</span><div><p class="eyebrow">Collection A &middot; 1960 to 1964</p><h2 id="proposal-h">The original proposal</h2><p class="lede">The idea, the drawings and the report that set it all out.</p></div></div>
