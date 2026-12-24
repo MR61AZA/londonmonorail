@@ -132,10 +132,11 @@
   .way .go { margin-top: auto; padding-top: 12px; font: 700 13px var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--red); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
   .way:hover b, .way:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
   .way[aria-pressed="true"] { background: var(--ink); color: #fff; } .way[aria-pressed="true"] span.d, .way[aria-pressed="true"] .no { color: #d9dde0; } .way[aria-pressed="true"] .go { color: #ffd400; }
-  @media (max-width: 760px) { .ways { grid-template-columns: 1fr; gap: 10px; } .way { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } .way b { font-size: 22px; } .way span.d { flex-basis: 100%; } .way .go { padding-top: 6px; } }
+  @media (max-width: 760px) { .ways { grid-template-columns: 1fr; gap: 12px; } .way { padding: 12px 16px 14px; border-top-width: 6px; } .way .go { padding-top: 8px; } #explore { padding-top: 28px; } .three-frame { height: 96vw; max-height: 480px; min-height: 0; } }
   .three-frame { position: relative; height: min(70vh, 560px); min-height: 360px; border: 1px solid var(--ink); overflow: hidden; background: var(--band); }
   .three-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .three-frame video, .three-frame .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; cursor: pointer; display: block; }
+  .three-frame video { height: 108%; } /* crops the map credit at the foot of the clip; the page's own credit is in the footer */
   .three-frame .over { position: absolute; left: 16px; bottom: 16px; right: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; pointer-events: none; }
   .three-frame .over > * { pointer-events: auto; }
   .tag { font: 500 12.5px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; background: var(--paper); border: 1px solid var(--ink); padding: 5px 10px; }
@@ -270,9 +271,9 @@
     <div class="plate" id="plate-3d">
       <div class="three-frame" id="three">
         <video id="rideclip" src="media/ride-aldersgate.mp4" poster="media/ride-aldersgate.jpg" width="720" height="808" muted loop playsinline preload="none" aria-label="A short silent clip of the 3D model: the camera rides the beam up Aldersgate Street, past the Barbican towers"></video>
-        <div class="over"><span class="tag">Riding the beam up Aldersgate Street</span><a class="btn-full" href="/3d"><span aria-hidden="true">&#10530;</span> Full screen</a></div>
+        <div class="over"><a class="btn-full" href="/3d">Open the map</a></div>
       </div>
-      <div class="plate-cap"><span>Plate 2. The network to scale, in three dimensions</span><span id="gpu-cap">Best on a laptop, or full screen on a phone</span></div>
+      <div class="plate-cap"><span>Plate 2. The network to scale, in three dimensions</span></div>
     </div>
   </section>
 
@@ -335,6 +336,8 @@
   // so there is never a dead end. Controls are explained inside, once someone has chosen.
   const WAYS = { fly: '3d.html?embed&tour', ride: '3d.html?embed&ride=l6' };
   function open(way) {
+    // On a phone the map gets the whole screen, not a window inside a scrolling page.
+    if (matchMedia('(max-width: 760px)').matches) { location.href = WAYS[way].replace('3d.html?embed&', '/3d?'); return; }
     document.querySelectorAll('.way[data-way]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.way === way)));
     let f = frame.querySelector('iframe');
     if (!f) { f = document.createElement('iframe'); f.title = 'London Monorail in 3D'; f.allow = 'fullscreen'; frame.replaceChildren(f); }
@@ -344,9 +347,8 @@
   document.querySelectorAll('.way[data-way]').forEach(b => b.addEventListener('click', () => open(b.dataset.way)));
 
   function flat() {
-    const cap = document.getElementById('gpu-cap'); if (cap) cap.textContent = 'Flat map in this browser (3D needs WebGPU)';
     const n = document.createElement('p'); n.className = 'flatnote';
-    n.innerHTML = '<b>This browser can\'t draw the 3D model,</b> so it opens as a flat map: you can still ride every line and find every station. For the full 3D view, use a recent Chrome, Edge or Safari on a laptop or a recent phone.';
+    n.innerHTML = '<b>In this browser the map is flat.</b> You can still ride every line and find every station. The 3D view needs a recent Chrome, Edge or Safari.';
     document.getElementById('plate-3d').after(n);
   }
   if (!navigator.gpu) flat(); else navigator.gpu.requestAdapter().then(a => { if (!a) flat(); }, flat);

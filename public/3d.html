@@ -32,11 +32,11 @@
   header a { color: var(--purple); font-weight: 700; text-decoration: none; margin-left: auto; }
   .bar[hidden], .bar [hidden] { display: none !important; }
   .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 14px 8px; }
-  @media (max-width: 700px) { .bar { gap: 5px; padding: 0 10px 6px; } .bar button, .bar label, .bar select { padding: 5px 8px; font-size: 11.5px; } .bar #fs { order: -2; margin-left: 0; padding: 6px 10px; font-size: 13px; } .bar #ride { order: -1; flex: 1 1 120px; min-width: 0; width: 0; } header > a { display: none; } }
+  .opts { display: contents; }
+  .bar #more, .opts .credit { display: none; }
   .bar button, .bar label { white-space: nowrap; font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .03em; border: 1.5px solid var(--purple); background: #f6f2e8; color: var(--ink); border-radius: 6px; padding: 5px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
   .bar select { font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; text-transform: uppercase; border: 1.5px solid var(--purple); background: #fff; color: var(--ink); border-radius: 4px; padding: 5px 6px; }
   .bar #fs { margin-left: auto; background: var(--ink); color: #fff; border-color: var(--ink); font: 700 14px/1 Archivo, Arial, sans-serif; letter-spacing: .03em; padding: 9px 14px; display: inline-flex; align-items: center; gap: 7px; }
-  .bar #fs .ic { font-size: 17px; line-height: 1; }
   .immersive header, .immersive .note { display: none; }
   .immersive #map { min-height: 0; }
   .bar label input { margin: 0; accent-color: var(--purple); }
@@ -80,7 +80,43 @@
   .hint h2 { margin: 0 0 6px; font: 800 18px/1 "Archivo Var", Archivo, sans-serif; font-stretch: 70%; font-variation-settings: 'wdth' 70; text-transform: uppercase; }
   .hint ul { margin: 0 0 10px; padding-left: 1.1em; } .hint li { margin: 3px 0; }
   .d2 { display: none; } .flat .d2 { display: inline; } .flat .d3 { display: none; }
-  @media (max-width: 700px) { .leaflet-control-zoom { display: none; } .hud { top: auto; bottom: 8px; left: 8px; width: calc(100% - 16px); padding: 8px 10px; } .hud .say { display: none; } .hint { right: 8px; top: 8px; } .card { left: 8px; bottom: 8px; width: calc(100% - 16px); } }
+  .hint .short { display: none; margin: 0; }
+  /* The flat map's streets are toned down so the lines and stations stand out. */
+  .flat #map:not(.photo) .leaflet-tile-pane { filter: grayscale(.8) opacity(.6); }
+  .flat .leaflet-container { background: #f1eee6; }
+  @media (max-width: 700px) {
+    /* Phones: one row of controls. Everything else waits behind Options, and the map gets the rest of the screen. */
+    header { flex-wrap: nowrap; padding: 8px 12px; margin-bottom: 0; }
+    header h1 { font-size: clamp(13px, 3.9vw, 16px); letter-spacing: .03em; }
+    header h1 { flex: 1; } header h1 a.home { margin-left: 0; } header > a { display: none; }
+    header > a.back { display: block; padding: 8px 0 8px 8px; white-space: nowrap; }
+    .bar, .embed .bar { position: relative; z-index: 1200; flex-wrap: nowrap; gap: 8px; padding: 8px 12px; }
+    .bar button, .bar label, .bar select, .bar #fs { min-height: 44px; margin: 0; padding: 0 12px; border-radius: 4px; font: 700 14px/1 Archivo, Arial, sans-serif; letter-spacing: .02em; }
+    .bar select { font-size: 16px; font-weight: 500; text-transform: none; letter-spacing: 0; }
+    .bar #ride { flex: 1 1 0; min-width: 0; width: 0; }
+    .bar #more { display: inline-flex; }
+    .opts { display: none; position: absolute; top: 100%; left: 12px; right: 12px; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; background: #f6f2e8; border: 1.5px solid var(--ink); }
+    .opts.open { display: grid; }
+    .opts button:not(#fs), .opts label { background: #fff; } .opts button, .opts label { justify-content: center; }
+    .opts select, .opts #fs, .opts .credit { grid-column: 1 / -1; }
+    .opts .credit { display: block; margin: 4px 0 0; font-size: 13px; color: #4f5559; }
+    .opts .credit a { color: inherit; }
+    .note, .flatnote .why { display: none; }
+    .flatnote { margin: 0; padding: 0 12px 8px; border: 0; background: none; }
+    .stage, #map { min-height: 0; }
+    .leaflet-control-zoom { display: none; }
+    /* Panels sit just above the map credit, one at a time. */
+    .hud, .card, .hint { top: auto; right: auto; left: 8px; bottom: 26px; width: calc(100% - 16px); box-shadow: none; }
+    .hud { padding: 8px 12px 10px; } .hud .say { display: none; }
+    .hud button { min-height: 40px; padding: 0 14px; font-size: 14px; }
+    .hud .chip, .hud .ends, .hud .now small, .card .lines i { font-size: 13px; }
+    .card .x { min-width: 40px; min-height: 40px; font-size: 20px; }
+    .card h2 { padding-right: 44px; }
+    .hint { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 12px; }
+    .hint h2, .hint ul { display: none; } .hint .short { display: block; }
+    .hint button { flex: none; min-height: 40px; font-size: 14px; }
+    .stage:has(.card:not([hidden])) .hud { display: none; }
+  }
   .note { padding: 8px 14px 12px; font-size: 12.5px; color: #4f5559; }
   .unsupported { margin: 18px 14px; padding: 16px; border: 2px solid var(--purple); border-radius: 14px; background: #fff; }
   .unsupported a { color: var(--ink, #1f2427); font-weight: 700; }
@@ -98,19 +134,23 @@
 <body>
 <header>
   <h1><a href="/" class="home" aria-label="London Monorail, home"><img src="brand/logo.svg" width="47" height="30" alt=""></a>London Monorail in 3D</h1>
-  <a href="/lines">The lines</a><a href="/" style="margin-left:14px">Back to the home page</a>
+  <a href="/lines">The lines</a><a class="back" href="/" style="margin-left:14px">Home</a>
 </header>
 <div class="bar" id="bar" hidden>
   <input type="checkbox" data-g="lines" checked hidden>
-  <select id="ride" aria-label="Ride along a line"><option value="">Ride a line &#9656;</option></select>
-  <button type="button" data-go="all">Whole network</button>
-  <button type="button" id="spin">Turn</button>
-  <button type="button" id="tilt">Flat / tilted</button>
-  <select id="bg" aria-label="Background map"><option value="street">Map: street</option><option value="satellite">Map: satellite</option><option value="plain">Map: plain</option></select>
-  <label><input type="checkbox" data-g="bld" checked> Buildings</label>
-  <button type="button" id="fs" aria-pressed="false"><span class="ic" aria-hidden="true">&#10530;</span> <span class="tx">Full screen</span></button>
+  <select id="ride" aria-label="Ride along a line"><option value="">Ride a line</option></select>
+  <button type="button" id="more" aria-expanded="false" aria-controls="opts">Options</button>
+  <div class="opts" id="opts">
+    <button type="button" data-go="all">Whole network</button>
+    <button type="button" id="spin">Turn</button>
+    <button type="button" id="tilt">Flat / tilted</button>
+    <label><input type="checkbox" data-g="bld" checked> Buildings</label>
+    <select id="bg" aria-label="Background map"><option value="street">Map: street</option><option value="satellite">Map: satellite</option><option value="plain">Map: plain</option></select>
+    <button type="button" id="fs" aria-pressed="false">Full screen</button>
+    <p class="credit">3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> by Raruto (GPL-3.0). Map data and building heights &copy; OpenStreetMap contributors.</p>
+  </div>
 </div>
-<p class="flatnote" id="flatnote" hidden><b>Flat map.</b> This browser can't draw the 3D model, which needs WebGPU (recent Chrome, Edge or Safari). You can still ride every line and tap any station. <span></span></p>
+<p class="flatnote" id="flatnote" hidden><b>Flat map.</b> <span class="what">The 3D view needs a newer browser.</span> <span class="why">It uses WebGPU (recent Chrome, Edge or Safari). You can still ride every line and select any station.</span></p>
 <div class="stage">
   <div id="map"></div>
   <section class="hud" id="hud" hidden aria-live="polite" aria-label="Your journey">
@@ -129,6 +169,7 @@
       <li><b>Ride:</b> pick a journey from <i>Ride a line</i> and sit back. Touch the map to pause and look around.</li>
       <li><b>Stations:</b> <span class="d3">hover over a station for its name</span><span class="d2">tap a station for its story</span>.</li>
     </ul>
+    <p class="short">Drag to move, pinch to zoom<span class="d3">, two fingers to tilt</span><span class="d2">, tap a station</span>.</p>
     <button type="button" id="hintok">Got it</button>
   </section>
 </div>
@@ -141,8 +182,8 @@
 (async function () {
   // Without WebGPU the page still works: it draws the same lines on a flat map, and rides still run.
   // ?flat forces the flat map (handy for testing).
-  let FLATMODE = '';
-  if (new URLSearchParams(location.search).has('flat')) FLATMODE = 'You asked for the flat map.';
+  const ASKED = 'You asked for the flat map.'; let FLATMODE = '';
+  if (new URLSearchParams(location.search).has('flat')) FLATMODE = ASKED;
   else if (!navigator.gpu) FLATMODE = 'No WebGPU in this browser.';
   else { try { if (!(await navigator.gpu.requestAdapter())) FLATMODE = 'No graphics adapter available.'; } catch (e) { FLATMODE = 'The graphics adapter could not start.'; } }
   if (!FLATMODE) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'vendor/city-mapper/leaflet-city-mapper.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); })
@@ -150,9 +191,10 @@
   if (!FLATMODE && !L.Map.prototype.setPitch) FLATMODE = 'The 3D engine did not start.';
   if (FLATMODE) {
     document.documentElement.classList.add('flat');
-    document.querySelector('header h1').lastChild.textContent = 'London Monorail: flat map';
+    document.querySelector('header h1').lastChild.textContent = 'London Monorail map';
     const fn = document.getElementById('flatnote'); fn.hidden = false;
-    fn.querySelector('span').textContent = FLATMODE;
+    if (FLATMODE === ASKED) { fn.querySelector('.what').textContent = 'The network on a street map.'; fn.querySelector('.why').textContent = ''; }
+    else fn.title = FLATMODE;
     // Plain Leaflet has no camera tilt or turn: give it harmless stand-ins so the ride code runs unchanged.
     L.Map.include({ setPitch() { return this; }, getPitch() { return 0; }, setBearing() { return this; }, getBearing() { return 0; } });
   }
@@ -163,7 +205,7 @@
   // Soft fence: only the centre is kept inside Zones 1 and 2, and only once a drag has finished, so fingers are never fought mid-swipe.
   const FENCE = L.latLngBounds([[51.47, -0.22], [51.55, 0.0]]);
   // A minZoom option stops the 3D engine drawing, so the zoom-out limit is applied after the move instead.
-  map.on('zoomend', () => { if (map.getZoom() < 13) map.setZoom(13); });
+  map.on('zoomend', () => { const least = FLATMODE ? 11 : 13; if (map.getZoom() < least) map.setZoom(least); });
   map.on('moveend', () => {
     const c = map.getCenter();
     if (FENCE.contains(c)) return;
@@ -192,6 +234,7 @@
   const street = base;
   document.getElementById('bg').addEventListener('change', e => {
     if (base) map.removeLayer(base);
+    map.getContainer().classList.toggle('photo', e.target.value === 'satellite');
     base = e.target.value === 'street' ? street : L.tileLayer(...BG[e.target.value]);
     base.addTo(map); if (base.bringToBack) base.bringToBack();
   });
@@ -263,7 +306,7 @@
   if (!bldFeatures.length) { const lab = document.querySelector('[data-g=bld]').closest('label'); lab.hidden = true; }
 
   // flyToBounds assumes a flat map; with the tilt, centre on the lines and zoom in a little more.
-  const fit = k => { const b = L.latLngBounds(B[k]); map.flyTo(b.getCenter(), Math.min(17, map.getBoundsZoom(b, false, [20, 20]) + 0.75)); };
+  const fit = k => { const b = L.latLngBounds(B[k]); if (FLATMODE) return map.flyToBounds(b, { padding: [24, 24] }); map.flyTo(b.getCenter(), Math.min(17, map.getBoundsZoom(b, false, [20, 20]) + 0.75)); };
   const layers = {}; window._layers3d = layers; window._G3d = G; window._map3d = map;
   Object.keys(G).forEach(k => {
     const flat = FLAT[k].map(([p, c, dashed]) => L.polyline(p, { color: c, weight: FLATMODE ? 6 : 3, opacity: FLATMODE ? 0.9 : 0.75, dashArray: dashed ? '8 8' : null, interactive: false }));
@@ -283,6 +326,9 @@
     const pins = Object.values(STN).map(o => L.circleMarker(o.ll, { radius: o.lines.length > 1 ? 7 : 5, color: '#1f2427', weight: 2.5, fillColor: '#fff', fillOpacity: 1 })
       .bindTooltip(o.name, { direction: 'top', offset: [0, -6] })
       .on('click', () => showCard(o)));
+    // Smaller station marks when the whole network is in view, so they don't crowd the lines on a phone.
+    const size = () => { const far = map.getZoom() < 13; pins.forEach((p, i) => { const big = Object.values(STN)[i].lines.length > 1; p.setRadius(far ? (big ? 4.5 : 3) : (big ? 7 : 5)); p.setStyle({ weight: far ? 1.75 : 2.5 }); }); };
+    map.on('zoomend', size); size();
     layers.lines.addLayer(L.layerGroup(pins));
     document.querySelector('[data-g=bld]').closest('label').hidden = true;
     ['spin', 'tilt'].forEach(id => document.getElementById(id).hidden = true);
@@ -298,6 +344,16 @@
   document.getElementById('spin').addEventListener('click', () => map.setBearing((map.getBearing() + 45) % 360, { animate: true }));
   document.getElementById('tilt').addEventListener('click', () => map.setPitch(map.getPitch() > 5 ? 0 : 58, { animate: true }));
   document.getElementById('bar').hidden = false;
+  // The bar has just taken its space, so measure the flat map again before framing anything.
+  if (FLATMODE) map.invalidateSize({ animate: false });
+  // Phones: the lesser controls sit in a panel behind Options. It closes on a choice, or a touch anywhere else.
+  const more = document.getElementById('more'), opts = document.getElementById('opts');
+  const showOpts = on => { opts.classList.toggle('open', on); more.setAttribute('aria-expanded', String(on)); };
+  more.addEventListener('click', () => showOpts(!opts.classList.contains('open')));
+  opts.addEventListener('change', () => showOpts(false));
+  opts.querySelector('[data-go]').addEventListener('click', () => showOpts(false));
+  document.addEventListener('pointerdown', e => { if (!opts.contains(e.target) && e.target !== more) showOpts(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && opts.classList.contains('open')) { showOpts(false); more.focus(); } });
   // First visit: a short note on how to move, once the visitor is already looking at the map.
   const hint = document.getElementById('hint');
   let seen = false; try { seen = localStorage.getItem('lm-hint') === '1'; } catch (e) {}
@@ -306,13 +362,15 @@
   // ?line=l6 opens on one line (from the line cards on the home page). ?tour turns the view slowly
   // until the visitor touches it, so the embed shows the heights before anyone has to learn the controls.
   const Q = new URLSearchParams(location.search), want = Q.get('line');
+  // The flat map opens on the whole network, unless the link asks for one line, ride or station.
+  if (FLATMODE && !want && !Q.get('ride') && !Q.get('station')) map.fitBounds(L.latLngBounds(B.all), { padding: [24, 24], animate: false });
   if (want && B[want]) setTimeout(() => fit(want), 600);
   // ?station=bar flies to one station (from the station links on the lines page).
   const wantStn = Q.get('station') && stnById(Q.get('station'));
   if (wantStn) setTimeout(() => { map.flyTo(wantStn.ll, FLATMODE ? 17 : 17.4); showCard(wantStn); }, 700);
   // A small card over the map for one station: name, lines, the Board's note.
   function showCard(o) {
-    const c = document.getElementById('card'); c.hidden = false;
+    const c = document.getElementById('card'); c.hidden = false; hint.hidden = true;
     c.querySelector('.body').innerHTML = `<p class="lines">${o.lines.map(l => `<i style="--c:${l.color}">${l.short}</i>`).join('')}</p><h2>${o.name}</h2>${o.note ? `<p>${o.note}</p>` : ''}<p><a href="/lines#${o.lines[0].id}">About ${o.lines[0].short}, ${o.lines[0].name}</a></p>`;
   }
   document.querySelector('#card .x').addEventListener('click', () => { document.getElementById('card').hidden = true; });
@@ -340,7 +398,7 @@
   const hud = document.getElementById('hud'), hudBar = hud.querySelector('.track'), pauseBtn = document.getElementById('pause');
   let riding = 0, R = null;
   function stopRide() { riding = 0; R = null; rideSel.value = ''; hud.hidden = true; }
-  function setPaused(p) { if (!R) return; R.paused = p; R.last = 0; pauseBtn.textContent = p ? 'Resume ride \u25B6' : 'Pause'; pauseBtn.setAttribute('aria-pressed', String(p)); hud.classList.toggle('paused', p);
+  function setPaused(p) { if (!R) return; R.paused = p; R.last = 0; pauseBtn.textContent = p ? 'Resume ride' : 'Pause'; pauseBtn.setAttribute('aria-pressed', String(p)); hud.classList.toggle('paused', p);
     if (!p) { map.setPitch(60); map.setView(R.at(R.d), R.ZOOM, { animate: false }); requestAnimationFrame(R.step); } }
   function ride(id) {
     const back = /-r$/.test(id), base = id.replace(/-r$/, '');
@@ -355,6 +413,7 @@
     let from = 0; const sd = stops.map(s => { let bi = from, bm = Infinity; for (let i = from; i < P.length; i++) { const m = rideM(P[i], s.ll); if (m < bm) { bm = m; bi = i; } } from = bi; return cum[bi]; });
     const SPEED = 70, AHEAD = 140, ZOOM = FLATMODE ? 17 : 17.6;   // metres per second of the camera, metres to look ahead
     // Fill the panel.
+    hint.hidden = true; document.getElementById('card').hidden = true;
     hud.hidden = false; hud.style.setProperty('--c', line.color); hud.classList.remove('paused');
     hud.querySelector('.chip').textContent = line.short; hud.querySelector('.nm').textContent = line.name;
     hud.querySelector('.ends').textContent = stops[0].name + ' to ' + stops[stops.length - 1].name;
@@ -407,11 +466,11 @@
       const q = new URLSearchParams(); if (rideSel.value) q.set('ride', rideSel.value); q.set('full', '');
       window.open('3d.html?' + q.toString().replace(/=(&|$)/g, '$1'), '_top');
     } else {
-      root.classList.toggle('immersive'); fsBtn.setAttribute('aria-pressed', root.classList.contains('immersive')); map.invalidateSize();
+      const on = root.classList.toggle('immersive'); showOpts(false); fsBtn.setAttribute('aria-pressed', String(on)); fsBtn.textContent = on ? 'Exit full screen' : 'Full screen'; map.invalidateSize();
     }
   });
-  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { fsBtn.setAttribute('aria-pressed', isFS()); fsBtn.querySelector('.tx').textContent = isFS() ? 'Exit full screen' : 'Full screen'; fsBtn.querySelector('.ic').textContent = isFS() ? '\u2715' : '\u2922'; setTimeout(() => map.invalidateSize(), 200); }));
-  if (Q.has('full') && !canFS) { root.classList.add('immersive'); fsBtn.setAttribute('aria-pressed', 'true'); setTimeout(() => map.invalidateSize(), 200); }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { fsBtn.setAttribute('aria-pressed', isFS()); fsBtn.textContent = isFS() ? 'Exit full screen' : 'Full screen'; setTimeout(() => map.invalidateSize(), 200); }));
+  if (Q.has('full') && !canFS) { root.classList.add('immersive'); fsBtn.setAttribute('aria-pressed', 'true'); fsBtn.textContent = 'Exit full screen'; setTimeout(() => map.invalidateSize(), 200); }
   // The 3D engine can finish loading after the first draw and then waits for the map to move before
   // showing the buildings and the beam. Nudge the map by a pixel a few times while it settles.
   const nudge = () => { map.panBy([1, 0], { animate: false }); map.panBy([-1, 0], { animate: false }); };
