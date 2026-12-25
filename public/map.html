@@ -54,6 +54,7 @@
   .geek summary::before { content: "[+]"; } .geek[open] summary::before { content: "[\2212]"; }
   .geek > div { padding: 12px 16px; border: 1px solid var(--ink); background: #f6f2e8; }
   .geek p, .geek dl, .geek dd { margin: 0; }
+  .geek .more { margin-top: 12px; }
   .geek dl div { display: grid; grid-template-columns: 3.6em 1fr; gap: 10px; margin-top: 9px; padding-top: 9px; border-top: 1px solid rgba(31,36,39,.2); }
   .geek dt { font: 700 15px/1.45 var(--type); color: var(--red); }
   .intro.soft { color: var(--soft); font-size: 16.5px; }
@@ -170,14 +171,16 @@
       <p class="eyebrow">Map of the network</p>
       <h1>The monorail in today's London.</h1>
       <p class="intro">Every building is real. Only the monorail is imagined.</p>
-      <details class="geek"><summary>For geeks: about the heights</summary>
+      <details class="geek"><summary>For geeks: about the buildings</summary>
         <div>
-          <p>The model holds the 7,659 buildings nearest the lines. Every outline and position comes from OpenStreetMap. The heights come three ways:</p>
+          <p>The model holds about 260,000 buildings: the 7,659 nearest the lines, and the rest of Zones 1 and 2. Every outline and position comes from OpenStreetMap. For the ones nearest the lines, the heights come three ways:</p>
           <dl>
             <div><dt>123</dt><dd><b>Recorded.</b> OpenStreetMap gives the height in metres.</dd></div>
             <div><dt>4,227</dt><dd><b>Counted.</b> OpenStreetMap gives the number of floors, and we allow 3.3 metres for each, plus one for the roof.</dd></div>
             <div><dt>3,309</dt><dd><b>Estimated.</b> Neither is given, so we go by the type of building: 9 metres for a house, 20 for a church, 15 for most others.</dd></div>
           </dl>
+          <p class="more">Of the rest, about half have a height or a number of floors on record. The others are estimated.</p>
+          <p class="more">The roofs are a photograph from the air. The walls are drawn: what they are made of is on record for some and guessed for most, and the windows are made up.</p>
         </div>
       </details>
     </div>
