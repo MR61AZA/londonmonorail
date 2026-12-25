@@ -65,12 +65,17 @@
   .act { min-height: 46px; padding: 0 16px; border: 0; background: var(--red); color: #fff; font-weight: 700; }
   .act.quiet { background: none; color: var(--ink); border: 1px solid var(--ink); }
   .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sites { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; margin: 0; padding: 0; list-style: none; }
+  .sites button { width: 100%; padding: 0; background: none; border: 0; text-align: left; font: 700 14px/1.2 var(--sans); }
+  #s-fly { max-height: min(68vh, 500px); }
+  .sites img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 22%; margin: 0 0 5px; border: 1px solid var(--ink); }
   .ride { display: flex; align-items: center; gap: 10px; padding: 0 0 0 12px; min-height: 48px; border-left: 8px solid var(--c); }
   .ride span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ride b { font-weight: 800; }
   .ride button { min-width: 62px; min-height: 48px; border: 0; border-left: 1px solid var(--rule); background: none; font-weight: 700; }
   .osm { position: fixed; z-index: 4; right: var(--r); top: calc(max(10px, env(safe-area-inset-top)) + 44px); font-size: 11.5px; line-height: 1; padding: 3px 5px; background: rgba(239,233,220,.82); color: var(--soft); text-decoration: none; }
   #wait { position: fixed; inset: 0; display: grid; place-items: center; color: var(--soft); }
   #flat { position: fixed; inset: 0; z-index: 0; } #flat .leaflet-container { height: 100%; font: 15px/1.4 var(--sans); background: var(--paper); } #flat .leaflet-bottom { bottom: calc(var(--b) + 54px); }
+  @media (max-width: 400px) { .row button { padding: 0 4px; font-size: 14px; } }
   @media (max-width: 380px) { .top p { display: none; } }
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
@@ -91,6 +96,8 @@
 <div class="dock">
   <section class="panel sheet" id="card" aria-live="polite" hidden></section>
   <section class="panel sheet" id="s-lines" hidden><button class="close" aria-label="Close">×</button><h2>Lines and stations</h2><label class="find">Find a station<input id="find" list="names" autocomplete="off" enterkeyhint="search"></label><datalist id="names"></datalist><ul class="lines" id="lines"></ul></section>
+  <section class="panel sheet" id="s-fly" hidden><button class="close" aria-label="Close">×</button><h2>Fly round</h2>
+    <p>The six places on the monorail posters, as they really are.</p><ul class="sites" id="sites"></ul></section>
   <section class="panel sheet" id="s-depth" hidden><button class="close" aria-label="Close">×</button><h2>Depth</h2>
     <p>London is about 60 km across and its deepest platform is under 60 metres down, so at true scale the network looks almost flat. Stretch the depth to see it.</p>
     <div class="seg" id="seg"><button data-x="1">True</button><button data-x="5">5 times</button><button data-x="12">12 times</button><button data-x="25">25 times</button></div>
@@ -99,12 +106,13 @@
     <p>All of it. This is the London Underground as it runs today, not the monorail. The monorail, and the Board that built it, are imagined.</p>
     <p>The levels at every station are TfL's own figures, for the street outside and for the rails. They are rounded, and TfL calls the street heights indicative.</p>
     <p>The track follows the real rails. Between stations the depth of a tunnel is our guess, a smooth line from one station to the next. Where two platforms are at different levels, the drawing may have the pair the wrong way round.</p>
-    <p>Buildings are drawn in central London only, near the monorail's imagined lines.</p>
+    <p>Buildings are drawn in central London only, near the monorail's imagined lines and round the six places on its posters. Many heights are worked out from the number of floors, or estimated. The landmarks are simplified, and Tower Bridge is shown without its chains.</p>
     <p>The white trains are real ones, running now. TfL says when each is due at its next stations, and we work out the rest, so a train may really be a few hundred metres from where you see it. Tap one to see where it is going. A few that TfL describes too vaguely are left out.</p>
     <p class="fine">Not made by, connected to or endorsed by Transport for London. The roundel is TfL's trade mark. Track, stations, river and buildings © OpenStreetMap contributors (ODbL), via Overture Maps. Ground heights from Terrain Tiles on AWS. Station levels from TfL's reply to FOI-0493-2223. Live trains: Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights 2019. Drawn with three.js.</p></section>
   <div class="panel ride" id="ride" hidden><span id="r-text"></span><button id="r-pause">Pause</button><button id="r-stop">Stop</button></div>
   <nav class="panel row" id="row" aria-label="Map controls">
     <button aria-expanded="false" aria-controls="s-lines">Lines</button>
+    <button aria-expanded="false" aria-controls="s-fly" data-3d>Fly round</button>
     <button aria-expanded="false" aria-controls="s-depth" data-3d>Depth</button>
     <button id="b-bld" aria-pressed="true" data-3d>Buildings</button>
     <button aria-expanded="false" aria-controls="s-notes">Notes</button>

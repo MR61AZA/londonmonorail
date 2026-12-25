@@ -1,6 +1,7 @@
 // The real London Underground in 3D, for /underground. Data from tools/tube3d.py.
 // Live trains: underground-live.js. One unit is one metre: x east, y up, z south. Without WebGL the same network is drawn on a flat map.
 import { railway, FEED } from './underground-live.js';
+import { solid as shape } from './underground-landmarks.js';
 const D = window.LM_TUBE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const PAPER = '#efe9dc', INK = '#1f2427';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -332,9 +333,9 @@ async function solid() {
   // ---------- moving about ----------
   const controls = new MapControls(camera, renderer.domElement);
   Object.assign(controls, { enableDamping: !calm, dampingFactor: .09, minDistance: 250, maxDistance: 95000, maxPolarAngle: 1.75, zoomToCursor: true, rotateSpeed: .7 });
-  let w = 1, h = 1, dirty = true, flight = null, ride = null, marked = null;
+  let w = 1, h = 1, dirty = true, flight = null, ride = null, tour = null, marked = null;
   controls.addEventListener('change', () => dirty = true);
-  controls.addEventListener('start', () => { flight = null; if (ride) stop(); });
+  controls.addEventListener('start', () => { flight = null; if (ride) stop(); pauseTour(true); });
   const size = () => { w = innerWidth; h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; };
   addEventListener('resize', size); size();
   let lift = 0;                          // on a phone, slide the picture up clear of an open panel
@@ -351,8 +352,9 @@ async function solid() {
   const rank = stations.map((s, i) => i).sort((a, b) => stations[b].calls.length - stations[a].calls.length || stations[a].name.length - stations[b].name.length);
   const screen = p => { v3.set(p.x, p.y * U.uX.value, p.z).project(camera); return v3.z > 1 || v3.z < -1 ? null : [(v3.x + 1) / 2 * w, (1 - v3.y) / 2 * h]; };
   function names() {
-    const taken = [[0, 0, w, 58], [0, h - 70, Math.min(w, 490), h]], out = [], most = w < 700 ? 22 : 60;
-    const order = marked ? [stations.indexOf(marked), ...rank] : rank;
+    const taken = [[0, 0, w, 58], [0, h - 70, Math.min(w, 490), h]], out = [], most = tour ? 4 : w < 700 ? 22 : 60;
+    const near = p => !tour || Math.hypot(p.x - tour.site.x, p.z - tour.site.z) < tour.site.a + 350;      // on a fly round, only the names close by
+    const order = (marked ? [stations.indexOf(marked), ...rank] : rank).filter(i => near(stations[i]));
     for (const i of order) {
       if (out.length >= most) break;
       const s = stations[i]; if (stnOn.getX(i) < .5 && s !== marked) continue;
@@ -362,7 +364,7 @@ async function solid() {
       if (taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) continue;
       taken.push([b[0] - 6, b[1] - 3, b[2] + 6, b[3] + 3]); out.push([s, b]);
     }
-    if (camera.position.distanceTo(controls.target) < 9000) for (const m of marks) {        // then landmarks, where there is still room
+    if (camera.position.distanceTo(controls.target) < 9000) for (const m of marks.filter(near)) {        // then landmarks, where there is still room
       if (out.length >= most + (w < 700 ? 6 : 16)) break;
       const q = screen(m); if (!q || q[0] < 0 || q[0] > w || q[1] < 0 || q[1] > h) continue;
       const half = m.label.length * 3.7 + 8, b = [q[0] - half, q[1] - 11, q[0] + half, q[1] + 11];
@@ -378,8 +380,9 @@ async function solid() {
   }
 
   // ---------- a tap on a station ----------
-  let down = null;
-  renderer.domElement.addEventListener('pointerdown', e => down = e.isPrimary ? [e.clientX, e.clientY, e.timeStamp] : null);
+  let down = null, halt = false;         // halt: this touch is the one that paused a fly round, so it opens nothing
+  box.addEventListener('pointerdown', () => halt = !!tour && !tour.paused, true);
+  renderer.domElement.addEventListener('pointerdown', e => down = e.isPrimary && !halt ? [e.clientX, e.clientY, e.timeStamp] : null);
   renderer.domElement.addEventListener('pointerup', e => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8 || e.timeStamp - down[2] > 600) return;
     let best = null, near = 30;
@@ -394,9 +397,9 @@ async function solid() {
   // ---------- riding a line ----------
   const at = (t, s, out) => { const f = Math.min(t.len - 1.001, Math.max(0, s / D.step)), i = Math.floor(f), a = f - i, p = t.xyz;
     return out.set(p[i * 3] * (1 - a) + p[i * 3 + 3] * a, (p[i * 3 + 1] * (1 - a) + p[i * 3 + 4] * a) * U.uX.value, p[i * 3 + 2] * (1 - a) + p[i * 3 + 5] * a); };
-  function stop() { ride = null; $('#ride').hidden = true; row.hidden = false; controls.enabled = true; }
+  function stop() { if (tour) endTour(); ride = null; $('#ride').hidden = true; row.hidden = false; controls.enabled = true; }
   $('#r-stop').addEventListener('click', stop);
-  $('#r-pause').addEventListener('click', e => { ride.paused = !ride.paused; e.target.textContent = ride.paused ? 'Go on' : 'Pause'; });
+  $('#r-pause').addEventListener('click', e => { if (tour) return tourButton(); ride.paused = !ride.paused; e.target.textContent = ride.paused ? 'Go on' : 'Pause'; });
   const p0 = new T.Vector3(), p1 = new T.Vector3(), p2 = new T.Vector3();
   function step(dt) {
     const t = ride.t, end = (t.len - 1) * D.step;
@@ -416,24 +419,43 @@ async function solid() {
 
   // ---------- buildings: fetched once the page has settled, and drawn when you are close enough to see them ----------
   // Glassy, so the lines show through. They are stretched less than the tunnels, or the City turns to needles.
-  let buildings = null, bldOn = true, bldAsked = false;
-  async function build() {
-    bldAsked = true;
-    if (!window.LM_BLD) await new Promise(ok => document.head.append(Object.assign(document.createElement('script'), { src: 'data/buildings.js', onload: ok, onerror: ok })));
+  let buildings = null, bldOn = true, bldAsked = null;
+  const build = () => bldAsked ??= raise();
+  const script = src => new Promise(ok => document.head.append(Object.assign(document.createElement('script'), { src, onload: ok, onerror: ok })));
+  async function raise() {
+    await Promise.all([window.LM_BLD || script('data/buildings.js'), window.LM_DETAIL || script('data/landmarks3d.js')]);
     if (!window.LM_BLD) return;
-    const pos = [], base = [], shade = [], edge = [], foot = [];
+    const pos = [], base = [], shade = [], full = [], edge = [], foot = [];
+    // the landmarks, drawn part by part and more solidly than the rest, in place of their plain blocks
+    const L = window.LM_DETAIL || { detail: [], plain: [], hide: [], full: [] }, hide = new Set(L.hide.map(String)), firm = new Set(L.full.map(String));
+    const metresOf = o => { const r = []; for (let i = 0; i < o.length; i += 2) r.push([(o[i + 1] / 1e6 - LNG) * KX, (o[i] / 1e6 + 51.5 - LAT) * KY]); return r; };
+    const vec = r => r.map(([x, y]) => new T.Vector2(x, y)), fill = (r, holes) => T.ShapeUtils.triangulateShape(vec(r), holes.map(vec));
+    const stand = (parts, solid) => {
+      const [x, y] = parts[0][6][0][0], lo = height(x, -y);
+      const face = (a, b, c) => {
+        const ux = b[0] - a[0], uh = b[1] - a[1], uy = b[2] - a[2], vx = c[0] - a[0], vh = c[1] - a[1], vy = c[2] - a[2];
+        const nx = uy * vh - uh * vy, nh = ux * vy - uy * vx, ny = uh * vx - ux * vh, l = Math.hypot(nx, nh, ny) || 1, up = Math.abs(nh) / l;
+        // walls as on the plain blocks; roofs lighter the flatter they lie, and on their southern side
+        const s = up < .05 ? .74 + .14 * Math.abs(ny) / l : .8 + .2 * up - .1 * (1 - up) * Math.sign(nh) * ny / l;
+        for (const p of [a, b, c]) { pos.push(p[0], p[1], -p[2]); base.push(lo); shade.push(Math.min(1, s)); full.push(solid); }
+      };
+      for (const p of parts) shape(p, fill, face, (a, b) => { edge.push(a[0], a[1], -a[2], b[0], b[1], -b[2]); foot.push(lo, lo); });
+    };
+    for (const [, parts] of L.detail) stand(parts.map(p => [...p.slice(0, 6), p[6].map(metresOf)]), 1);
+    for (const [tall, rings] of L.plain) stand([[0, tall, tall, 0, 0, 0, rings.map(metresOf)]], 0);
     for (const [tall, , , o] of window.LM_BLD.b) {
+      const key = o[0] + ',' + o[1], solid = firm.has(key) ? 1 : 0; if (hide.has(key)) continue;
       const ring = []; for (let i = 0; i < o.length; i += 2) ring.push(new T.Vector2((o[i + 1] / 1e5 - LNG) * KX, ((o[i] + 5150000) / 1e5 - LAT) * KY));
       if (ring.length < 3) continue;
-      const lo = height(ring[0].x, -ring[0].y), put = (c, ...q) => { for (const [a, y] of q) { pos.push(a.x, y, -a.y); base.push(lo); shade.push(c); } };
+      const lo = height(ring[0].x, -ring[0].y), put = (c, ...q) => { for (const [a, y] of q) { pos.push(a.x, y, -a.y); base.push(lo); shade.push(c); full.push(solid); } };
       for (let i = 0; i < ring.length; i++) { const a = ring[i], c = ring[(i + 1) % ring.length], s = .74 + .14 * Math.abs(a.x - c.x) / (Math.hypot(a.x - c.x, a.y - c.y) || 1); put(s, [a, 0], [c, 0], [c, tall], [a, 0], [c, tall], [a, tall]);
         edge.push(a.x, tall, -a.y, c.x, tall, -c.y); foot.push(lo, lo); if (i % 2 === 0) { edge.push(a.x, 0, -a.y, a.x, tall, -a.y); foot.push(lo, lo); } }
       for (const f of T.ShapeUtils.triangulateShape(ring, [])) put(1, ...f.map(i => [ring[i], tall]));
     }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('base', new T.Float32BufferAttribute(base, 1)); g.setAttribute('shade', new T.Float32BufferAttribute(shade, 1));
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('base', new T.Float32BufferAttribute(base, 1)); g.setAttribute('shade', new T.Float32BufferAttribute(shade, 1)); g.setAttribute('full', new T.Float32BufferAttribute(full, 1));
     const make = extra => new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, uniforms: { ...U, uSee: { value: .46 } },
-      vertexShader: 'attribute float base, shade; uniform float uX, uB; varying float vS, vD, vH; void main() { vec3 p = vec3(position.x, base * uX + position.y * uB, position.z); vS = shade; vH = position.y; vD = length(cameraPosition - p); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }',
-      fragmentShader: `uniform float uSee; varying float vS, vD, vH; void main() { vec3 c = vec3(.97, .94, .87) * vS; gl_FragColor = vec4(c, uSee * (1. - smoothstep(7000., 11000., vD))); }`, ...extra });
+      vertexShader: 'attribute float base, shade, full; uniform float uX, uB; varying float vS, vD, vF; void main() { vec3 p = vec3(position.x, base * uX + position.y * uB, position.z); vS = shade; vF = full; vD = length(cameraPosition - p); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }',
+      fragmentShader: `uniform float uSee; varying float vS, vD, vF; void main() { vec3 c = vec3(.97, .94, .87) * vS; gl_FragColor = vec4(c, mix(uSee, .92, vF) * (1. - smoothstep(7000., 11000., vD))); }`, ...extra });
     const first = new T.Mesh(g, make({ colorWrite: false })), then = new T.Mesh(g, make({ depthWrite: false, depthFunc: T.EqualDepth }));
     first.renderOrder = 3; then.renderOrder = 4; first.frustumCulled = then.frustumCulled = false;
     buildings = new T.Group(); // a fine outline round each roof and down its corners keeps the buildings crisp
@@ -443,16 +465,84 @@ async function solid() {
       fragmentShader: 'varying float vD; void main() { gl_FragColor = vec4(.33, .29, .22, .5 * (1. - smoothstep(1400., 4500., vD))); }' }));
     outline.renderOrder = 4.5; outline.frustumCulled = false; buildings.add(first, then, outline); scene.add(buildings); dirty = true;
   }
-  $('#b-bld').addEventListener('click', e => {
-    bldOn = !bldOn; e.currentTarget.setAttribute('aria-pressed', bldOn); dirty = true;
-    if (bldOn && !bldAsked) build();
+  const showBuildings = on => { bldOn = on; $('#b-bld').setAttribute('aria-pressed', on); dirty = true; };
+  $('#b-bld').addEventListener('click', () => {
+    showBuildings(!bldOn);
+    if (bldOn) build();
     if (bldOn && camera.position.distanceTo(controls.target) > 9000) fly(place([0, 0, -600], 4200 * wide(), 1.12, .3));
   });
 
   // ---------- depth ----------
   const stretch = x => { const was = U.uX.value; U.uX.value = world.scale.y = x; U.uB.value = Math.min(x, 3); controls.target.y *= x / was; camera.position.y += controls.target.y * (1 - was / x);
-    $$('#seg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.x === x)); controls.update(); dirty = true; };
-  $('#seg').addEventListener('click', e => { if (e.target.dataset.x) { flight = null; stretch(+e.target.dataset.x); } });
+    $$('#seg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.x === x)); if (!tour || tour.paused) controls.update(); dirty = true; };
+  $('#seg').addEventListener('click', e => { if (e.target.dataset.x) { flight = easing = null; stretch(+e.target.dataset.x); } });
+
+  // ---------- fly round: one slow turn about each of the six places on the monorail posters ----------
+  // a, b: half the length and breadth of what should stay in the picture, metres. axis: the bearing of its length. top: its height.
+  // from: the side the camera starts on, which is where the poster's artist stood.
+  const SITES = [
+    ['Buckingham Palace', 'palace', 51.50115, -0.14180, 95, 75, 150, 26, 55], ['Westminster', 'westminster', 51.49975, -0.12460, 145, 70, 10, 96, 60],
+    ['The Barbican', 'barbican', 51.51965, -0.09450, 190, 120, 70, 123, 170], ['Tower Bridge', 'bridge', 51.50545, -0.07540, 140, 40, 20, 65, 140],
+    ["St Paul's", 'stpauls', 51.51377, -0.09848, 95, 60, 85, 111, 215], ["St Pancras and King's Cross", 'kingscross', 51.53060, -0.12430, 170, 130, 90, 82, 165],
+  ].map(([name, id, lat, lng, a, b, axis, top, from]) => { const x = (lng - LNG) * KX, z = -(lat - LAT) * KY; return { name, id, x, z, ground: height(x, z), a, b, axis, top, from }; });
+  const TILT = 1.08, LAP = 48, RAD = Math.PI / 180, smooth = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
+  // Where the camera is on the way round: it stands further back when a long building is side-on, and on a narrow screen.
+  function lap(s, heading) {
+    const turn = (heading - s.axis) * RAD, side = Math.hypot(s.a * Math.sin(turn), s.b * Math.cos(turn)), deep = Math.hypot(s.a * Math.cos(turn), s.b * Math.sin(turn));
+    const up = Math.tan(camera.fov * RAD / 2), tall = (s.top * Math.sin(TILT) + 2 * deep * Math.cos(TILT)) / 2;
+    return { x: s.x, z: s.z, y: s.ground + s.top * .38, dist: Math.max(300, side * 1.12 / (up * camera.aspect) + deep * .5, tall / (up * .62) + deep * .5), tilt: TILT, heading };
+  }
+  const whereNow = () => { const o = p0.subVectors(camera.position, controls.target), dist = o.length();
+    return { x: controls.target.x, y: controls.target.y, z: controls.target.z, dist, tilt: Math.acos(o.y / dist), heading: Math.atan2(o.x, -o.z) / RAD, x1: U.uX.value }; };
+  function look(v) {
+    controls.target.set(v.x, v.y, v.z); const s = Math.sin(v.tilt) * v.dist, a = v.heading * RAD;
+    camera.position.set(v.x + s * Math.sin(a), v.y + v.dist * Math.cos(v.tilt), v.z - s * Math.cos(a)); camera.lookAt(controls.target); dirty = true;
+  }
+  let easing = null;                     // after a fly round, the depths go back to the stretch they had
+  function relax(dt) { easing.t = Math.min(1, easing.t + dt / 1.4); stretch(easing.t === 1 ? easing.to : easing.from * (easing.to / easing.from) ** smooth(easing.t)); if (easing?.t === 1) easing = null; }
+  async function flyRound(id) {
+    const site = SITES.find(s => s.id === id), was = tour ? tour.was : easing ? easing.to : U.uX.value; if (ride) stop();
+    api.follow(false); pickTrain(null); api.mark(null); open(null); flight = easing = null;
+    const mine = tour = { site, was, start: site.from, turned: 0, speed: 0, way: 0, held: 0, from: null, paused: true, done: false, ready: false };
+    row.hidden = true; $('#ride').hidden = false; $('#ride').style.setProperty('--c', '#b0362a'); $('#r-text').textContent = site.name; tourLabel();
+    if (!bldOn) showBuildings(true);
+    await Promise.race([build(), new Promise(ok => setTimeout(ok, 8000))]);
+    if (tour !== mine) return;
+    tour.ready = true;
+    if (calm) { stretch(1); look(lap(site, tour.start)); return tourLabel(); }
+    pauseTour(false);
+  }
+  function tourLabel() { const b = $('#r-pause'); b.textContent = !tour.ready ? 'Wait' : calm ? 'Next' : tour.done ? 'Again' : tour.paused ? 'Go on' : 'Pause'; b.disabled = !tour.ready; }
+  function pauseTour(p) {
+    if (!tour || !tour.ready || calm || tour.paused === p) return;
+    tour.paused = p; tour.speed = tour.way = tour.held = 0; flight = null;
+    if (!p) { if (tour.done) { tour.done = false; tour.turned = 0; } open(null); api.follow(false); pickTrain(null); tour.from = whereNow(); }
+    tourLabel();
+  }
+  function tourButton() {
+    if (calm) { tour.turned = (tour.turned + 45) % 360; look(lap(tour.site, tour.start + tour.turned)); return; }    // eight still views for those who ask for less motion
+    pauseTour(!tour.paused);
+  }
+  function endTour(now) { const { was } = tour; tour = null; if (U.uX.value === was) return; if (now || calm) stretch(was); else easing = { from: U.uX.value, to: was, t: 0 }; dirty = true; }
+  addEventListener('keydown', e => { if (e.key === 'Escape') pauseTour(true); });
+  function turn(dt) {
+    const q = tour, to = lap(q.site, q.start + q.turned);
+    if (q.way < 1) {                     // the way in, from wherever you were looking; true depth by the time it arrives
+      q.way = Math.min(1, q.way + dt / 4.5); const e = smooth(q.way), a = q.from, near = Math.abs(Math.log(a.dist / to.dist)) < .7;
+      const hop = near ? Math.min(3, Math.hypot(a.x - to.x, a.z - to.z) / to.dist * .35) : 0, dist = a.dist * (to.dist / a.dist) ** e;
+      const k = near ? e : (a.dist - dist) / (a.dist - to.dist), x = a.x1 ** (1 - e); if (U.uX.value !== x) stretch(x);
+      look({ x: mix(a.x, to.x, k), y: mix(a.y, to.y, k), z: mix(a.z, to.z, k), dist: dist * (1 + hop * Math.sin(Math.PI * e)), tilt: mix(a.tilt, to.tilt, e), heading: a.heading + (((to.heading - a.heading + 540) % 360 + 360) % 360 - 180) * e });
+      return;
+    }
+    // gather speed gently, hold for the streets for five seconds at most, and slow to a stop as the circle closes
+    if (more && q.turned === 0 && q.held < 5) { q.held += dt; dirty = true; return; }
+    const left = 360 - q.turned; q.speed += (360 / LAP - q.speed) * Math.min(1, dt * 1.2);
+    q.turned = Math.min(360, q.turned + Math.min(q.speed, Math.max(.8, left / 1.8)) * dt);
+    look(lap(q.site, q.start + q.turned));
+    if (q.turned >= 360) { q.done = q.paused = true; q.speed = 0; tourLabel(); }
+  }
+  $('#sites').innerHTML = SITES.map(s => `<li><button data-site="${s.id}"><img src="gallery/${s.id}-plate-480.webp" width="480" height="640" alt="" loading="lazy">${s.name}</button></li>`).join('');
+  $('#sites').addEventListener('click', e => { const b = e.target.closest('button'); if (b) flyRound(b.dataset.site); });
 
   let following = false; const seat = new T.Vector3();
   api = {
@@ -472,7 +562,7 @@ async function solid() {
       fly(place([c.x, 0, c.z + fit * .08], fit, .75, 0));
     },
     ride(i) {
-      flight = null; if (U.uX.value > 5) stretch(5);
+      if (tour) endTour(true); flight = null; if (U.uX.value > 5) stretch(5);
       ride = { t: D.tracks.find(t => t.l === i && !t.b && !t.w), s: 0, fresh: true, paused: false };
       controls.enabled = false; row.hidden = true; $('#ride').hidden = false; $('#ride').style.setProperty('--c', D.lines[i][2]); $('#r-pause').textContent = 'Pause';
     },
@@ -482,12 +572,14 @@ async function solid() {
   let lastCalm = 0, last = 0, lastNames = 0, lastLay = 0, more = true, slow = .016, late = 0;
   function frame(now) {
     const dt = Math.min(.1, Math.max(0, (now - last) / 1000));
-    if (!dirty && !flight && !ride && now - last < 32) return;      // half rate while nobody is touching it
-    if (!dirty && !flight && !ride && calm && now - lastCalm < 1000 && Math.abs(room() - lift) < .5) { last = now; controls.update(); return; }
+    const still = !dirty && !flight && !ride && (!tour || tour.paused);
+    if (still && now - last < 32) return;      // half rate while nobody is touching it
+    if (still && calm && now - lastCalm < 1000 && Math.abs(room() - lift) < .5) { last = now; controls.update(); return; }
     last = lastCalm = now;
     if (flight) { const k = Math.min(1, (now - flight.at) / flight.ms), e = k * k * (3 - 2 * k); camera.position.lerpVectors(flight.p, flight.v.p, e); controls.target.lerpVectors(flight.t, flight.v.t, e); if (k === 1) flight = null; dirty = true; }
-    if (following && !flight && !ride) { const p = TR.at.get(picked); if (p) { p0.set(p.x, p.y * U.uX.value, p.z).sub(controls.target).multiplyScalar(1 - Math.exp(-dt * 5)); controls.target.add(p0); camera.position.add(p0); dirty = true; } }
-    if (ride) step(dt); else controls.update();
+    if (following && !flight && !ride && !tour) { const p = TR.at.get(picked); if (p) { p0.set(p.x, p.y * U.uX.value, p.z).sub(controls.target).multiplyScalar(1 - Math.exp(-dt * 5)); controls.target.add(p0); camera.position.add(p0); dirty = true; } }
+    if (easing) relax(dt);
+    if (ride) step(dt); else if (tour && !tour.paused) turn(dt); else controls.update();
     const d = Math.max(60, camera.position.distanceTo(controls.target));
     const want = room(); if (Math.abs(want - lift) > .5) { lift = calm ? want : lift + (want - lift) * (1 - Math.exp(-dt * 9)); dirty = true; }
     camera.setViewOffset(w, h, 0, lift, w, h);
@@ -495,7 +587,7 @@ async function solid() {
     U.uPx.value = 2 * Math.tan(camera.fov * Math.PI / 360) / h; U.uFog.value = d * 1.5 + 3000; run(Date.now());
     if (dirty || more) { if (now - lastLay > 120) { more = lay(); lastLay = now; } }
     if (buildings) buildings.visible = bldOn && d < 12000;
-    else if (!bldAsked && bldOn && d < 12000 && !flight && !busy) build();
+    else if (!bldAsked && bldOn && d < 12000 && !flight && !tour && !busy) build();
     renderer.render(scene, camera);
     // a phone that cannot keep up at full sharpness gets a little less of it
     if (dirty && dt < .1) { slow = slow * .95 + dt * .05; if (slow > .03 && sharp > 1.5 && ++late > 40) { late = 0; slow = .016; sharp = Math.max(1.5, sharp - .5); U.uS.value = sharp; renderer.setPixelRatio(sharp); renderer.setSize(w, h); } }
@@ -507,5 +599,5 @@ async function solid() {
   $('#wait').remove();
   renderer.setAnimationLoop(frame);
   document.addEventListener('visibilitychange', () => renderer.setAnimationLoop(document.hidden ? null : frame));
-  window.LM_TEST = { tiles, trains, TR, chooseTrain, refresh, R, screen, frame, renderer, U, stop: () => renderer.setAnimationLoop(null), jump: (...a) => { flight = null; jump(place(...a)); }, card: n => { const s = stations.find(q => q.name === n); card(s); goTo(s); if (flight) { jump(flight.v); flight = null; } }, names, stretch, api, get ride() { return ride; } };
+  window.LM_TEST = { tiles, trains, TR, chooseTrain, refresh, R, screen, frame, renderer, U, stop: () => renderer.setAnimationLoop(null), jump: (...a) => { flight = null; jump(place(...a)); }, card: n => { const s = stations.find(q => q.name === n); card(s); goTo(s); if (flight) { jump(flight.v); flight = null; } }, names, stretch, api, get ride() { return ride; }, get tour() { return tour; }, flyRound };
 }
