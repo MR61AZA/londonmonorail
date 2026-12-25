@@ -56,6 +56,20 @@ def read(release):
     return rows
 
 
+def guess(use, tall, area, near):
+    """A small letter for a wall nobody has recorded. near: the letters recorded for the nearest buildings."""
+    if tall > (60 if use in HOMES else 45) and use not in GRAND:
+        return 'g'
+    if use in GRAND:
+        return 's'
+    if use in WORK and tall > 24 and area > 1500:
+        return 'g'
+    votes = Counter(m for m in near if m != 'G')
+    if votes:
+        return votes.most_common(1)[0][0].lower()
+    return 'b' if use in HOMES or tall < 14 else 's'
+
+
 def main(release):
     rows = read(release)
     tree = shapely.STRtree([r['g'] for r in rows])
@@ -67,18 +81,9 @@ def main(release):
         r = rows[over[1]] if over[0] > .5 * g.area else {'class': None, 'facade_material': None}
         if r['facade_material'] in CODE:
             return CODE[r['facade_material']]
-        if tall > 45 and r['class'] not in HOMES | GRAND:
-            return 'g'
-        if r['class'] in GRAND:
-            return 's'
-        if r['class'] in WORK and tall > 24 and g.area > 1500:
-            return 'g'
         c = g.centroid
         by = sorted((known[i]['g'].distance(c), CODE[known[i]['facade_material']]) for i in recorded.query(c.buffer(NEAR)))[:5]
-        votes = Counter(m for d, m in by if d <= NEAR and m != 'G')
-        if votes:
-            return votes.most_common(1)[0][0].lower()
-        return 'b' if r['class'] in HOMES or tall < 14 else 's'
+        return guess(r['class'], tall, g.area, [m for d, m in by if d <= NEAR])
 
     beside = ''.join(wall(shape(o, 1e5, 51.5), tall) for tall, _, _, o in held('buildings.js')['b'])
     plain = ''.join(wall(shape(r[0], 1e6, 51.5), tall) for tall, r in held('landmarks3d.js')['plain'])

@@ -3,6 +3,7 @@
 import { railway, FEED } from './underground-live.js';
 import { solid as shape } from './underground-landmarks.js';
 import { photograph, PHOTO } from './underground-photo.js';
+import { blocks } from './underground-blocks.js';
 import { ROOF, KINDS, BARE, code, sunOn, glsl as WALLS } from './underground-walls.js';
 const D = window.LM_TUBE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const PAPER = '#efe9dc', INK = '#1f2427';
@@ -367,7 +368,7 @@ async function solid() {
   const goTo = s => { const deep = Math.min(...s.calls.map(low)); fly(place([s.x, (s.y + deep) / 2 * U.uX.value, s.z], Math.max(900, (s.y - deep) * U.uX.value * 3) * wide(), 1.2, Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z))); };
 
   // ---------- names: the busiest stations first, and only where there is room ----------
-  const marks = (window.LM_MARKS || []).map(([label, lat, lng]) => { const x = (lng - LNG) * KX, z = -(lat - LAT) * KY; return { label, x, y: height(x, z), z, mark: true }; });
+  const marks = [...(window.LM_MARKS || []), ['One Canada Square', 51.50490, -.01950]].map(([label, lat, lng]) => { const x = (lng - LNG) * KX, z = -(lat - LAT) * KY; return { label, x, y: height(x, z), z, mark: true }; });
   const pool = [], holder = $('#labels'), v3 = new T.Vector3();
   const rank = stations.map((s, i) => i).sort((a, b) => stations[b].calls.length - stations[a].calls.length || stations[a].name.length - stations[b].name.length);
   const screen = p => { v3.set(p.x, p.y * U.uX.value, p.z).project(camera); return v3.z > 1 || v3.z < -1 ? null : [(v3.x + 1) / 2 * w, (1 - v3.y) / 2 * h]; };
@@ -442,6 +443,26 @@ async function solid() {
   // see-through, and stretched, though less than the tunnels, or the City turns to needles.
   let buildings = null, bldOn = true, bldAsked = null, look3d = 'real';
   const LOOK = { uReal: { value: 1 } }, tallest = () => look3d === 'real' ? 1 : Math.min(U.uX.value, 3);
+  const make = (reach, extra) => new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, uniforms: { ...U, ...photo.uniforms, ...LOOK, uSee: { value: .46 }, uReach: { value: new T.Vector2(...reach) } },
+    vertexShader: `attribute float base, shade, full, sun; attribute vec4 wall; uniform float uX, uB; varying float vS, vD, vF, vSun, vY; varying vec2 vP; varying vec3 vW; flat varying vec2 vK;
+      void main() { vec3 m = (modelMatrix * vec4(position, 1.)).xyz, p = vec3(m.x, base * uX + m.y * uB, m.z); vS = shade; vF = full; vSun = sun; vY = m.y; vP = m.xz; vW = wall.xyz * .1;
+        float k = floor(wall.w / 8192.); vK = vec2(k, (wall.w - k * 8192.) / 8191.); vD = length(cameraPosition - p); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
+    fragmentShader: `uniform float uSee, uReal, uFog; uniform vec2 uReach; uniform vec3 uPaper; varying float vS, vD, vF, vSun, vY; varying vec2 vP; varying vec3 vW; flat varying vec2 vK;
+      ${photo.glsl} ${WALLS}
+      void main() { float far = 1. - smoothstep(uReach.x, uReach.y, vD);
+        if (uReal < .5) { gl_FragColor = vec4(vec3(.97, .94, .87) * vS, mix(uSee, .92, vF) * far); return; }
+        vec3 c = vK.x < .5 ? (pow(photo(vP, vD, vec3(.45, .43, .39)), vec3(.70)) * 1.04 + vec3(.05, .045, .03)) * vSun : wallColour(vec4(vW, 0.), vY, vK.x, vK.y, vSun);
+        c = mix(c, uPaper, .72 * smoothstep(uFog, uFog * 3.2, vD));
+        gl_FragColor = vec4(c, .97 * far); }`, ...extra });
+  // Drawn twice: first only how far away everything is, then the nearest faces. The first is set back a hair, because phones can round
+  // the two drawings' depths differently, and asking for an exact match then makes the walls flicker.
+  const pair = reach => ({ outline: outlined, then: make(reach, { depthWrite: false }), first: make(reach, { colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4,
+    fragmentShader: 'uniform vec2 uReach; varying float vD; void main() { if (vD > uReach.y) discard; gl_FragColor = vec4(1.); }' }) });
+  const outlined = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U, ...LOOK },
+      vertexShader: 'attribute float base; uniform float uX, uB; varying float vD; void main() { vec3 m = (modelMatrix * vec4(position, 1.)).xyz, p = vec3(m.x, base * uX + m.y * uB, m.z); vD = length(cameraPosition - p); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); gl_Position.z -= .0004 * gl_Position.w; }',
+      fragmentShader: 'uniform float uReal; varying float vD; void main() { gl_FragColor = vec4(.33, .29, .22, mix(.42, .16, uReal) * (1. - smoothstep(700., 2600., vD))); }' });
+  const lite = innerWidth < 700, WIDE = pair([7000, 11000]), CLOSE = pair(lite ? [2500, 3200] : [3700, 4600]);
+  const rest = blocks(T, scene, { version: V, height, small: lite, materials: { w: WIDE, n: CLOSE }, changed: () => dirty = true });
   const build = () => bldAsked ??= raise();
   const script = src => new Promise(ok => document.head.append(Object.assign(document.createElement('script'), { src: src + V, onload: ok, onerror: ok })));
   async function raise() {
@@ -469,9 +490,9 @@ async function solid() {
       };
       for (const p of parts) { tall = p[2]; mine = code(small(vec(p[6][0])) ? BARE : kind, roll); shape(p, fill, face, (a, b) => { edge.push(a[0], a[1], -a[2], b[0], b[1], -b[2]); foot.push(lo, lo); }); }
     };
-    const glassy = /City Hall|CityPoint|Conservatory/, windowed = /Palace$|Hall$|House|Court|Hotel|Faraday|Station|Armouries|Headquarters|^3 Queen/;
-    // unnamed ones are bits of old stone, apart from the taller blocks in the City, which are modern offices
-    const office = (name, parts) => !name && parts.some(p => p[2] > 24) && Math.abs(parts[0][6][0][1] / 1e6 + .0942) < .0158;
+    const glassy = /Canada Square|HSBC|City Hall|CityPoint|Conservatory/, windowed = /Palace$|Hall$|House|Court|Hotel|Faraday|Station|Armouries|Headquarters|^3 Queen/;
+    // unnamed ones are bits of old stone, apart from the taller blocks in the City and at Canary Wharf, which are modern offices
+    const office = (name, parts) => !name && parts.some(p => p[2] > 24) && (Math.abs(parts[0][6][0][1] / 1e6 + .0942) < .0158 || parts[0][6][0][1] > -30000);
     for (const [name, parts] of L.detail) stand(parts.map(p => [...p.slice(0, 6), p[6].map(metresOf)]), 1, glassy.test(name) || office(name, parts) ? KINDS.g : windowed.test(name) && !/Westminster|Stephen/.test(name) ? KINDS.s : BARE);
     L.plain.forEach(([tall, rings], i) => stand([[0, tall, tall, 0, 0, 0, rings.map(metresOf)]], 0, kindOf(F.plain[i])));
     for (const [i, [tall, , , o]] of window.LM_BLD.b.entries()) {
@@ -486,26 +507,11 @@ async function solid() {
       for (const f of T.ShapeUtils.triangulateShape(ring, [])) { put(1, ...f.map(i => [ring[i], tall])); for (let k = 0; k < 3; k++) { wall.push(0, 0, 0, code(ROOF, 0)); sun.push(.97); } }
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('base', new T.Float32BufferAttribute(base, 1)); const bytes = list => new T.BufferAttribute(Uint8Array.from(list, v => Math.round(v * 255)), 1, true); g.setAttribute('shade', bytes(shade)); g.setAttribute('full', bytes(full)); g.setAttribute('sun', bytes(sun.map(v => Math.min(1, v)))); g.setAttribute('wall', new T.BufferAttribute(Uint16Array.from(wall, v => Math.min(65535, Math.round(v))), 4));
-    const make = extra => new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, uniforms: { ...U, ...photo.uniforms, ...LOOK, uSee: { value: .46 } },
-      vertexShader: `attribute float base, shade, full, sun; attribute vec4 wall; uniform float uX, uB; varying float vS, vD, vF, vSun, vY; varying vec2 vP; varying vec3 vW; flat varying vec2 vK;
-        void main() { vec3 p = vec3(position.x, base * uX + position.y * uB, position.z); vS = shade; vF = full; vSun = sun; vY = position.y; vP = position.xz; vW = wall.xyz * .1;
-          float k = floor(wall.w / 8192.); vK = vec2(k, (wall.w - k * 8192.) / 8191.); vD = length(cameraPosition - p); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
-      fragmentShader: `uniform float uSee, uReal, uFog; uniform vec3 uPaper; varying float vS, vD, vF, vSun, vY; varying vec2 vP; varying vec3 vW; flat varying vec2 vK;
-        ${photo.glsl} ${WALLS}
-        void main() { float far = 1. - smoothstep(7000., 11000., vD);
-          if (uReal < .5) { gl_FragColor = vec4(vec3(.97, .94, .87) * vS, mix(uSee, .92, vF) * far); return; }
-          vec3 c = vK.x < .5 ? (pow(photo(vP, vD, vec3(.45, .43, .39)), vec3(.70)) * 1.04 + vec3(.05, .045, .03)) * vSun : wallColour(vec4(vW, 0.), vY, vK.x, vK.y, vSun);
-          c = mix(c, uPaper, .72 * smoothstep(uFog, uFog * 3.2, vD));
-          gl_FragColor = vec4(c, .97 * far); }`, ...extra });
-    // Drawn twice: first only how far away everything is, then the nearest faces. The first is set back a hair, because phones can round
-    // the two drawings' depths differently, and asking for an exact match then makes the walls flicker.
-    const first = new T.Mesh(g, make({ colorWrite: false, fragmentShader: 'void main() { gl_FragColor = vec4(1.); }', polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 })), then = new T.Mesh(g, make({ depthWrite: false }));
+    const first = new T.Mesh(g, WIDE.first), then = new T.Mesh(g, WIDE.then);
     first.renderOrder = 3; then.renderOrder = 4; first.frustumCulled = then.frustumCulled = false;
     buildings = new T.Group(); // a fine outline round each roof and down its corners keeps the buildings crisp
     const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(edge, 3)); e.setAttribute('base', new T.Float32BufferAttribute(foot, 1));
-    const outline = new T.LineSegments(e, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U, ...LOOK },
-      vertexShader: 'attribute float base; uniform float uX, uB; varying float vD; void main() { vec3 p = vec3(position.x, base * uX + position.y * uB, position.z); vD = length(cameraPosition - p); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); gl_Position.z -= .0004 * gl_Position.w; }',
-      fragmentShader: 'uniform float uReal; varying float vD; void main() { gl_FragColor = vec4(.33, .29, .22, mix(.42, .16, uReal) * (1. - smoothstep(700., 2600., vD))); }' }));
+    const outline = new T.LineSegments(e, WIDE.outline);
     outline.renderOrder = 4.5; outline.frustumCulled = false; buildings.add(first, then, outline); scene.add(buildings); dirty = true;
   }
   const pressed = (box, v) => $$(box + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
@@ -635,13 +641,21 @@ async function solid() {
     U.uPx.value = 2 * Math.tan(camera.fov * Math.PI / 360) / h; U.uFog.value = d * 1.5 + 3000; run(Date.now());
     if (dirty || more) { if (now - lastLay > 120) { more = lay(); lastLay = now; } }
     if (buildings) { buildings.visible = bldOn && d < 12000; ghost.visible = buildings.visible && look3d === 'real'; }
+    const near = bldOn && d < 12000; if (near && !flight) { if (rest.update(camera, U.uX.value, !!(ride || tour && !tour.paused || following))) dirty = true; } else if (!near) rest.hide();
     if (ghost.visible) {                 // the photograph follows a point a little nearer than the middle of the view
       const c = camera.position, t = controls.target, k = Math.min(.3, 250 / d);
       if (photo.update(t.x + (c.x - t.x) * k, t.z + (c.z - t.z) * k, d, U.uPx.value / U.uS.value, dt)) dirty = true;
     }
     if (!buildings && !bldAsked && bldOn && d < 12000 && !flight && !tour && !busy) build();
     // a phone that cannot keep up at full sharpness gets a little less of it. Before drawing, because changing the size wipes the picture
-    if (dirty && dt < .1) { slow = slow * .95 + dt * .05; if (slow > .03 && sharp > 1.5 && ++late > 40) { late = 0; slow = .016; sharp = Math.max(1.5, sharp - .5); U.uS.value = sharp; renderer.setPixelRatio(sharp); renderer.setSize(w, h); } }
+    if (dirty && dt < .1) {
+      slow = slow * .95 + dt * .05;
+      if (slow > .03 && ++late > 40) {
+        late = 0; slow = .016;
+        if (sharp > 1.5) { sharp = Math.max(1.5, sharp - .5); U.uS.value = sharp; renderer.setPixelRatio(sharp); renderer.setSize(w, h); }
+        else rest.ease();                // and after that, small buildings are drawn less far off
+      }
+    }
     renderer.render(scene, camera);
     if (dirty && now - lastNames > 60) { names(); lastNames = now; dirty = false; }
   }
@@ -651,5 +665,5 @@ async function solid() {
   $('#wait').remove();
   renderer.setAnimationLoop(frame);
   document.addEventListener('visibilitychange', () => renderer.setAnimationLoop(document.hidden ? null : frame));
-  window.LM_TEST = { photo, showBuildings, setGround, tiles, trains, TR, chooseTrain, refresh, R, screen, frame, renderer, U, stop: () => renderer.setAnimationLoop(null), jump: (...a) => { flight = null; jump(place(...a)); }, card: n => { const s = stations.find(q => q.name === n); card(s); goTo(s); if (flight) { jump(flight.v); flight = null; } }, names, stretch, api, get ride() { return ride; }, get tour() { return tour; }, flyRound };
+  window.LM_TEST = { photo, rest, camera, showBuildings, setGround, tiles, trains, TR, chooseTrain, refresh, R, screen, frame, renderer, U, stop: () => renderer.setAnimationLoop(null), jump: (...a) => { flight = null; jump(place(...a)); }, card: n => { const s = stations.find(q => q.name === n); card(s); goTo(s); if (flight) { jump(flight.v); flight = null; } }, names, stretch, api, get ride() { return ride; }, get tour() { return tour; }, flyRound };
 }

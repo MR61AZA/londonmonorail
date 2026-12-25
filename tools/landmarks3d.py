@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The landmarks on the monorail posters, in detail, for the 3D Underground (/underground).
+"""The landmarks on the monorail posters, and the towers at Canary Wharf, in detail, for the 3D Underground (/underground).
 
 public/data/buildings.js holds one plain block for each building beside the monorail's lines. That leaves out
 Buckingham Palace, Parliament and Tower Bridge, and turns St Paul's into a box. OpenStreetMap has these places
@@ -28,7 +28,8 @@ DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 
 LAT0, LNG0 = 51.51, -0.11
 KX, KY = 111320 * math.cos(math.radians(LAT0)), 111220
 PLACES = {'Buckingham Palace': (51.50110, -0.14190), 'Westminster': (51.49950, -0.12470), 'The Barbican': (51.51970, -0.09400),
-          'Tower Bridge': (51.50554, -0.07534), "St Paul's": (51.51377, -0.09848), "St Pancras and King's Cross": (51.53030, -0.12430)}
+          'Tower Bridge': (51.50554, -0.07534), "St Paul's": (51.51377, -0.09848), "St Pancras and King's Cross": (51.53030, -0.12430),
+          'Canary Wharf': (51.50490, -0.01950)}
 DETAIL, AROUND = 450, 600       # metres: buildings drawn part by part, and plain blocks to fill the gaps
 FLOOR = 3.3
 GUESS, SHED = 15, 100           # as tools/survey.py: 15 metres where OpenStreetMap gives no height; anything under 100 square metres is left out
@@ -83,7 +84,7 @@ def read(release, kind):
     want = ['id', 'building_id', 'geometry', 'names', 'sources', 'height', 'min_height', 'num_floors', 'min_floor', 'is_underground',
             'roof_shape', 'roof_height', 'roof_direction', 'roof_orientation']
     rows = data.to_table(columns=[c for c in want if c in data.schema.names],
-                         filter=(b('xmin') < -0.060) & (b('xmax') > -0.155) & (b('ymin') < 51.540) & (b('ymax') > 51.490)).to_pylist()
+                         filter=(b('xmin') < -0.008) & (b('xmax') > -0.155) & (b('ymin') < 51.540) & (b('ymax') > 51.490)).to_pylist()
     for r in rows:
         r['g'] = shapely.make_valid(flat(shapely.from_wkb(r['geometry'])))
     return [r for r in rows if not r['is_underground'] and any(s['dataset'] == 'OpenStreetMap' for s in r['sources'])]
