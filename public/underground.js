@@ -2,6 +2,8 @@
 // Live trains: underground-live.js. One unit is one metre: x east, y up, z south. Without WebGL the same network is drawn on a flat map.
 import { railway, FEED } from './underground-live.js';
 import { solid as shape } from './underground-landmarks.js';
+import { photograph, PHOTO } from './underground-photo.js';
+import { ROOF, KINDS, BARE, code, sunOn, glsl as WALLS } from './underground-walls.js';
 const D = window.LM_TUBE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const PAPER = '#efe9dc', INK = '#1f2427';
 let live = new URLSearchParams(location.search).get('trains') === 'on';             // live trains wait to be asked for, under Lines
@@ -160,7 +162,7 @@ async function solid() {
   // ---------- the lines: a tube round every track, never thinner than a few pixels ----------
   // side: the level direction across the track, and an angle round it. extra: place among lines sharing the
   // track, line number, size. The trains are drawn with the same shader, a little fatter.
-  const tube = (own = {}, also = {}) => new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...U, uFat: { value: 1 }, uInk: { value: new T.Vector4(0, 0, 0, 0) }, ...own },
+  const tube = (own = {}, also = {}) => new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...U, uFat: { value: 1 }, uA: { value: 1 }, uInk: { value: new T.Vector4(0, 0, 0, 0) }, ...own },
     vertexShader: `attribute vec3 side; attribute vec4 extra; uniform float uX, uPx, uFat; uniform float uOn[11]; uniform vec3 uCol[11];
       varying vec3 vC; varying vec3 vN; varying float vD, vOn;
       void main() { int l = int(extra.y + .5); vec3 c = vec3(position.x, position.y * uX, position.z);
@@ -169,11 +171,12 @@ async function solid() {
         vN = s * cos(side.z) + vec3(0., sin(side.z), 0.);
         vC = uCol[l]; vD = d; vOn = on;
         gl_Position = projectionMatrix * viewMatrix * vec4(c + vN * r * uFat * (1. - .08 * extra.w) * extra.z, 1.); }`,
-    fragmentShader: `uniform vec3 uPaper; uniform vec4 uInk; uniform float uFog; varying vec3 vC; varying vec3 vN; varying float vD, vOn;
+    fragmentShader: `uniform vec3 uPaper; uniform vec4 uInk; uniform float uFog, uA; varying vec3 vC; varying vec3 vN; varying float vD, vOn;
       void main() { vec3 n = normalize(vN); vec3 c = mix(vC, uInk.rgb, uInk.a); c = mix(c * (.80 + .2 * n.y) + .05 * max(n.y, 0.), uInk.rgb, uInk.a);
         c = mix(uPaper, c, mix(.16, 1., vOn));
         c = mix(c, uPaper, .72 * smoothstep(uFog, uFog * 3.2, vD));
-        gl_FragColor = vec4(c, 1.); }`, ...also });
+        gl_FragColor = vec4(c, uA); }`, ...also });
+  let ghost;                             // the lines again, faintly, over buildings too solid to see through
   {
     const SIDES = 6, total = D.tracks.reduce((n, t) => n + t.len, 0);
     const pos = new Float32Array(total * SIDES * 3), side = new Float32Array(total * SIDES * 3), extra = new Float32Array(total * SIDES * 4), idx = [];
@@ -194,6 +197,7 @@ async function solid() {
     g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('side', new T.BufferAttribute(side, 3)); g.setAttribute('extra', new T.BufferAttribute(extra, 4)); g.setIndex(idx);
     const mesh = new T.Mesh(g, tube());
     mesh.frustumCulled = false; mesh.renderOrder = 2; scene.add(mesh);
+    ghost = new T.Mesh(g, tube({ uA: { value: .34 } }, { transparent: true, depthTest: false, depthWrite: false })); ghost.frustumCulled = ghost.visible = false; ghost.renderOrder = 4.6; scene.add(ghost);
   }
 
   // ---------- the trains: white, outlined, true length close to and never too short to see ----------
@@ -260,6 +264,8 @@ async function solid() {
   // Drawn before the lines and never in front of them, so a tunnel is always clear on the map above it.
   const LAT = D.origin[0], LNG = D.origin[1], KX = 111320 * Math.cos(LAT * Math.PI / 180), KY = 111220;
   const SERVERS = [(z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`];
+  let ground = 'map', bare = 0;           // the ground is a street map or the photograph
+  const photo = photograph(T, renderer, { LAT, LNG, KX, KY }, () => dirty = true);
   const tiles = new Map(), streets = new T.Group(); world.add(streets);
   let server = 0, good = 0, bad = 0, busy = 0, tick = 0;
   const lngAt = (z, x) => x / 2 ** z * 360 - 180, latAt = (z, y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
@@ -270,25 +276,28 @@ async function solid() {
   }
   function load(t) {
     t.state = 1; busy++;
-    const img = new Image(); img.crossOrigin = 'anonymous'; const from = server;
+    const img = new Image(); img.crossOrigin = 'anonymous'; const from = server, air = ground === 'air';
     img.onload = () => {
-      busy--; good++;
+      busy--; if (tiles.get(t.key) !== t) return; if (!air) good++;
       const tex = new T.Texture(img); tex.anisotropy = 4; tex.needsUpdate = true;
       const n = t.z < 13 ? 12 : t.z < 15 ? 6 : 3, pos = [], uv = [], idx = [];
       for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = t.x0 + (t.x1 - t.x0) * i / n, z = t.z0 + (t.z1 - t.z0) * j / n; pos.push(x, height(x, z), z); uv.push(i / n, 1 - j / n); }
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; idx.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-      t.mesh = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, depthTest: false, depthWrite: false, uniforms: { uT: { value: tex }, uPaper: U.uPaper, uFog: U.uFog },
+      t.mesh = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, depthTest: false, depthWrite: false, uniforms: { uT: { value: tex }, uPaper: U.uPaper, uFog: U.uFog, uAir: { value: air ? 1 : 0 } },
         vertexShader: 'varying vec2 vU; varying float vD; void main() { vU = uv; vec4 w = modelMatrix * vec4(position, 1.); vD = length(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
-        fragmentShader: `uniform sampler2D uT; uniform vec3 uPaper; uniform float uFog; varying vec2 vU; varying float vD;
-          void main() { vec3 c = texture2D(uT, vU).rgb; c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, .55) * mix(vec3(1.), uPaper, .75);
+        fragmentShader: `uniform sampler2D uT; uniform vec3 uPaper; uniform float uFog, uAir; varying vec2 vU; varying float vD;
+          void main() { vec3 c = texture2D(uT, vU).rgb, a = pow(c, vec3(.8)); c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, .55) * mix(vec3(1.), uPaper, .75);
             float k = mix(.86, .46, smoothstep(7000., 45000., vD)) * (1. - .85 * smoothstep(uFog, uFog * 3.2, vD));
+            c = mix(c, a, uAir); k = mix(k, .9 * (1. - .85 * smoothstep(uFog, uFog * 3.2, vD)), uAir);
             gl_FragColor = vec4(mix(uPaper, c, k), 1.); }` }));
       t.mesh.renderOrder = t.z - 26; t.mesh.visible = false; streets.add(t.mesh); t.state = 2; dirty = true;
     };
-    img.onerror = () => { busy--; bad++; t.state = 3; if (!good && bad > 3 && from === server && server < SERVERS.length - 1) { server++; bad = 0; for (const q of tiles.values()) if (q.state === 3) q.state = 0; } dirty = true; };
-    img.src = SERVERS[server](t.z, t.x, t.y);
+    img.onerror = () => { busy--; t.state = 3; dirty = true; if (tiles.get(t.key) !== t) return; if (air) { if (++bare > 6) setGround('map'); return; } bad++; if (!good && bad > 3 && from === server && server < SERVERS.length - 1) { server++; bad = 0; for (const q of tiles.values()) if (q.state === 3) q.state = 0; } dirty = true; };
+    img.src = (air ? PHOTO : SERVERS[server])(t.z, t.x, t.y);
   }
+  const drop = t => { if (t.mesh) { t.mesh.material.uniforms.uT.value.dispose(); t.mesh.material.dispose(); t.mesh.geometry.dispose(); streets.remove(t.mesh); } tiles.delete(t.key); };
+  function setGround(g) { if (g !== ground) { ground = g; bare = 0; for (const t of [...tiles.values()]) drop(t); } more = dirty = true; pressed('#ground', g); credit(); }
   const frustum = new T.Frustum(), pv = new T.Matrix4(), ball = new T.Sphere();
   function lay() {
     frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -313,7 +322,7 @@ async function solid() {
       if (!show(t)) for (let z = t.z - 1, x = t.x >> 1, y = t.y >> 1; z >= 10; z--, x >>= 1, y >>= 1) { const p = tile(z, x, y); if (z === 10 && !p.state) load(p); if (show(p)) break; }
     }
     const kept = [...tiles.values()].filter(t => t.mesh);        // let go of the ones not seen for longest
-    if (kept.length > 260) for (const t of kept.filter(t => !t.mesh.visible && t.z > 10).sort((a, b) => a.used - b.used).slice(0, kept.length - 220)) { t.mesh.material.uniforms.uT.value.dispose(); t.mesh.material.dispose(); t.mesh.geometry.dispose(); streets.remove(t.mesh); tiles.delete(t.key); }
+    if (kept.length > 260) for (const t of kept.filter(t => !t.mesh.visible && t.z > 10).sort((a, b) => a.used - b.used).slice(0, kept.length - 220)) drop(t);
     return busy > 0 || want.some(([, t]) => !t.state);
   }
 
@@ -429,64 +438,90 @@ async function solid() {
   }
 
   // ---------- buildings: fetched once the page has settled, and drawn when you are close enough to see them ----------
-  // Glassy, so the lines show through. They are stretched less than the tunnels, or the City turns to needles.
-  let buildings = null, bldOn = true, bldAsked = null;
+  // Two looks. Real: solid, at true height, with the photograph on the roofs and the lines showing faintly through. Glass: pale and
+  // see-through, and stretched, though less than the tunnels, or the City turns to needles.
+  let buildings = null, bldOn = true, bldAsked = null, look3d = 'real';
+  const LOOK = { uReal: { value: 1 } }, tallest = () => look3d === 'real' ? 1 : Math.min(U.uX.value, 3);
   const build = () => bldAsked ??= raise();
   const script = src => new Promise(ok => document.head.append(Object.assign(document.createElement('script'), { src: src + V, onload: ok, onerror: ok })));
   async function raise() {
-    await Promise.all([window.LM_BLD || script('data/buildings.js'), window.LM_DETAIL || script('data/landmarks3d.js')]);
+    await Promise.all([window.LM_BLD || script('data/buildings.js'), window.LM_DETAIL || script('data/landmarks3d.js'), window.LM_FACADES || script('data/facades.js')]);
     if (!window.LM_BLD) return;
-    const pos = [], base = [], shade = [], full = [], edge = [], foot = [];
+    const pos = [], base = [], shade = [], full = [], edge = [], foot = [], sun = [], wall = [];
+    const F = window.LM_FACADES || { b: '', plain: '' }, kindOf = letter => KINDS[(letter || 'b').toLowerCase()], some = (x, y) => Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
     // the landmarks, drawn part by part and more solidly than the rest, in place of their plain blocks
     const L = window.LM_DETAIL || { detail: [], plain: [], hide: [], full: [] }, hide = new Set(L.hide.map(String)), firm = new Set(L.full.map(String));
     const metresOf = o => { const r = []; for (let i = 0; i < o.length; i += 2) r.push([(o[i + 1] / 1e6 - LNG) * KX, (o[i] / 1e6 + 51.5 - LAT) * KY]); return r; };
-    const vec = r => r.map(([x, y]) => new T.Vector2(x, y)), fill = (r, holes) => T.ShapeUtils.triangulateShape(vec(r), holes.map(vec));
-    const stand = (parts, solid) => {
-      const [x, y] = parts[0][6][0][0], lo = height(x, -y);
+    const vec = r => r.map(([x, y]) => new T.Vector2(x, y)), small = r => Math.abs(T.ShapeUtils.area(r)) < 60,          // gate piers and turrets: no windows
+      fill = (r, holes) => T.ShapeUtils.triangulateShape(vec(r), holes.map(vec));
+    const stand = (parts, solid, kind) => {
+      const [x, y] = parts[0][6][0][0], lo = height(x, -y), roll = some(x, y);
+      let tall, mine;
       const face = (a, b, c) => {
         const ux = b[0] - a[0], uh = b[1] - a[1], uy = b[2] - a[2], vx = c[0] - a[0], vh = c[1] - a[1], vy = c[2] - a[2];
         const nx = uy * vh - uh * vy, nh = ux * vy - uy * vx, ny = uh * vx - ux * vh, l = Math.hypot(nx, nh, ny) || 1, up = Math.abs(nh) / l;
         // walls as on the plain blocks; roofs lighter the flatter they lie, and on their southern side
         const s = up < .05 ? .74 + .14 * Math.abs(ny) / l : .8 + .2 * up - .1 * (1 - up) * Math.sign(nh) * ny / l;
         for (const p of [a, b, c]) { pos.push(p[0], p[1], -p[2]); base.push(lo); shade.push(Math.min(1, s)); full.push(solid); }
+        const flip = nh < 0 ? -1 : 1, e = nx * flip / l, n = ny * flip / l;        // a roof's normal always points up; a wall's points out
+        if (up < .3) { const k = Math.hypot(nx, ny) || 1, dx = -ny / k, dy = nx / k; for (const p of [a, b, c]) { wall.push(((p[0] - x) * dx + (p[2] - y) * dy + 1000) * 10, 0, tall * 10, mine); sun.push(sunOn(nx / k, ny / k)); } }
+        else for (let i = 0; i < 3; i++) { wall.push(0, 0, 0, code(ROOF, 0)); sun.push(up > .98 ? .97 : .74 + .2 * up + .2 * (e * .56 - n * .83)); }
       };
-      for (const p of parts) shape(p, fill, face, (a, b) => { edge.push(a[0], a[1], -a[2], b[0], b[1], -b[2]); foot.push(lo, lo); });
+      for (const p of parts) { tall = p[2]; mine = code(small(vec(p[6][0])) ? BARE : kind, roll); shape(p, fill, face, (a, b) => { edge.push(a[0], a[1], -a[2], b[0], b[1], -b[2]); foot.push(lo, lo); }); }
     };
-    for (const [, parts] of L.detail) stand(parts.map(p => [...p.slice(0, 6), p[6].map(metresOf)]), 1);
-    for (const [tall, rings] of L.plain) stand([[0, tall, tall, 0, 0, 0, rings.map(metresOf)]], 0);
-    for (const [tall, , , o] of window.LM_BLD.b) {
+    const glassy = /City Hall|CityPoint|Conservatory/, windowed = /Palace$|Hall$|House|Court|Hotel|Faraday|Station|Armouries|Headquarters|^3 Queen/;
+    // unnamed ones are bits of old stone, apart from the taller blocks in the City, which are modern offices
+    const office = (name, parts) => !name && parts.some(p => p[2] > 24) && Math.abs(parts[0][6][0][1] / 1e6 + .0942) < .0158;
+    for (const [name, parts] of L.detail) stand(parts.map(p => [...p.slice(0, 6), p[6].map(metresOf)]), 1, glassy.test(name) || office(name, parts) ? KINDS.g : windowed.test(name) && !/Westminster|Stephen/.test(name) ? KINDS.s : BARE);
+    L.plain.forEach(([tall, rings], i) => stand([[0, tall, tall, 0, 0, 0, rings.map(metresOf)]], 0, kindOf(F.plain[i])));
+    for (const [i, [tall, , , o]] of window.LM_BLD.b.entries()) {
       const key = o[0] + ',' + o[1], solid = firm.has(key) ? 1 : 0; if (hide.has(key)) continue;
       const ring = []; for (let i = 0; i < o.length; i += 2) ring.push(new T.Vector2((o[i + 1] / 1e5 - LNG) * KX, ((o[i] + 5150000) / 1e5 - LAT) * KY));
       if (ring.length < 3) continue;
+      const kind = code(small(ring) ? BARE : kindOf(F.b[i]), some(o[0], o[1])), out = T.ShapeUtils.area(ring) < 0 ? -1 : 1;
       const lo = height(ring[0].x, -ring[0].y), put = (c, ...q) => { for (const [a, y] of q) { pos.push(a.x, y, -a.y); base.push(lo); shade.push(c); full.push(solid); } };
       for (let i = 0; i < ring.length; i++) { const a = ring[i], c = ring[(i + 1) % ring.length], s = .74 + .14 * Math.abs(a.x - c.x) / (Math.hypot(a.x - c.x, a.y - c.y) || 1); put(s, [a, 0], [c, 0], [c, tall], [a, 0], [c, tall], [a, tall]);
+        const long = Math.hypot(a.x - c.x, a.y - c.y), lit = sunOn((c.y - a.y) * out / (long || 1), (a.x - c.x) * out / (long || 1)); for (const u of [0, 1, 1, 0, 1, 0]) { wall.push(u * long * 10, Math.max(1, long * 10), tall * 10, kind); sun.push(lit); }
         edge.push(a.x, tall, -a.y, c.x, tall, -c.y); foot.push(lo, lo); if (i % 2 === 0) { edge.push(a.x, 0, -a.y, a.x, tall, -a.y); foot.push(lo, lo); } }
-      for (const f of T.ShapeUtils.triangulateShape(ring, [])) put(1, ...f.map(i => [ring[i], tall]));
+      for (const f of T.ShapeUtils.triangulateShape(ring, [])) { put(1, ...f.map(i => [ring[i], tall])); for (let k = 0; k < 3; k++) { wall.push(0, 0, 0, code(ROOF, 0)); sun.push(.97); } }
     }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('base', new T.Float32BufferAttribute(base, 1)); const small = list => new T.BufferAttribute(Uint8Array.from(list, v => Math.round(v * 255)), 1, true); g.setAttribute('shade', small(shade)); g.setAttribute('full', small(full));
-    const make = extra => new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, uniforms: { ...U, uSee: { value: .46 } },
-      vertexShader: 'attribute float base, shade, full; uniform float uX, uB; varying float vS, vD, vF; void main() { vec3 p = vec3(position.x, base * uX + position.y * uB, position.z); vS = shade; vF = full; vD = length(cameraPosition - p); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }',
-      fragmentShader: `uniform float uSee; varying float vS, vD, vF; void main() { vec3 c = vec3(.97, .94, .87) * vS; gl_FragColor = vec4(c, mix(uSee, .92, vF) * (1. - smoothstep(7000., 11000., vD))); }`, ...extra });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('base', new T.Float32BufferAttribute(base, 1)); const bytes = list => new T.BufferAttribute(Uint8Array.from(list, v => Math.round(v * 255)), 1, true); g.setAttribute('shade', bytes(shade)); g.setAttribute('full', bytes(full)); g.setAttribute('sun', bytes(sun.map(v => Math.min(1, v)))); g.setAttribute('wall', new T.BufferAttribute(Uint16Array.from(wall, v => Math.min(65535, Math.round(v))), 4));
+    const make = extra => new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, uniforms: { ...U, ...photo.uniforms, ...LOOK, uSee: { value: .46 } },
+      vertexShader: `attribute float base, shade, full, sun; attribute vec4 wall; uniform float uX, uB; varying float vS, vD, vF, vSun, vY; varying vec2 vP; varying vec3 vW; flat varying vec2 vK;
+        void main() { vec3 p = vec3(position.x, base * uX + position.y * uB, position.z); vS = shade; vF = full; vSun = sun; vY = position.y; vP = position.xz; vW = wall.xyz * .1;
+          float k = floor(wall.w / 8192.); vK = vec2(k, (wall.w - k * 8192.) / 8191.); vD = length(cameraPosition - p); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
+      fragmentShader: `uniform float uSee, uReal, uFog; uniform vec3 uPaper; varying float vS, vD, vF, vSun, vY; varying vec2 vP; varying vec3 vW; flat varying vec2 vK;
+        ${photo.glsl} ${WALLS}
+        void main() { float far = 1. - smoothstep(7000., 11000., vD);
+          if (uReal < .5) { gl_FragColor = vec4(vec3(.97, .94, .87) * vS, mix(uSee, .92, vF) * far); return; }
+          vec3 c = vK.x < .5 ? (pow(photo(vP, vD, vec3(.45, .43, .39)), vec3(.70)) * 1.04 + vec3(.05, .045, .03)) * vSun : wallColour(vec4(vW, 0.), vY, vK.x, vK.y, vSun);
+          c = mix(c, uPaper, .72 * smoothstep(uFog, uFog * 3.2, vD));
+          gl_FragColor = vec4(c, .97 * far); }`, ...extra });
     // Drawn twice: first only how far away everything is, then the nearest faces. The first is set back a hair, because phones can round
     // the two drawings' depths differently, and asking for an exact match then makes the walls flicker.
-    const first = new T.Mesh(g, make({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 })), then = new T.Mesh(g, make({ depthWrite: false }));
+    const first = new T.Mesh(g, make({ colorWrite: false, fragmentShader: 'void main() { gl_FragColor = vec4(1.); }', polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 })), then = new T.Mesh(g, make({ depthWrite: false }));
     first.renderOrder = 3; then.renderOrder = 4; first.frustumCulled = then.frustumCulled = false;
     buildings = new T.Group(); // a fine outline round each roof and down its corners keeps the buildings crisp
     const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(edge, 3)); e.setAttribute('base', new T.Float32BufferAttribute(foot, 1));
-    const outline = new T.LineSegments(e, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U,
+    const outline = new T.LineSegments(e, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U, ...LOOK },
       vertexShader: 'attribute float base; uniform float uX, uB; varying float vD; void main() { vec3 p = vec3(position.x, base * uX + position.y * uB, position.z); vD = length(cameraPosition - p); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); gl_Position.z -= .0004 * gl_Position.w; }',
-      fragmentShader: 'varying float vD; void main() { gl_FragColor = vec4(.33, .29, .22, .42 * (1. - smoothstep(700., 2600., vD))); }' }));
+      fragmentShader: 'uniform float uReal; varying float vD; void main() { gl_FragColor = vec4(.33, .29, .22, mix(.42, .16, uReal) * (1. - smoothstep(700., 2600., vD))); }' }));
     outline.renderOrder = 4.5; outline.frustumCulled = false; buildings.add(first, then, outline); scene.add(buildings); dirty = true;
   }
-  const showBuildings = on => { bldOn = on; $('#b-bld').setAttribute('aria-pressed', on); dirty = true; };
-  $('#b-bld').addEventListener('click', () => {
-    showBuildings(!bldOn);
+  const pressed = (box, v) => $$(box + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  const credit = () => { $('.osm').innerHTML = '© OpenStreetMap contributors' + (ground === 'air' || (bldOn && look3d === 'real') ? '<br>Photograph: Esri, Vantor' : ''); };
+  // v: 'real', 'glass' or 'off'
+  function showBuildings(v) { bldOn = v !== 'off'; if (bldOn) look3d = v; LOOK.uReal.value = look3d === 'real' ? 1 : 0; U.uB.value = tallest(); pressed('#look', v); credit(); more = dirty = true; }
+  $('#look').addEventListener('click', e => {
+    const v = e.target.dataset.v; if (!v) return;
+    showBuildings(v);
     if (bldOn) build();
     if (bldOn && camera.position.distanceTo(controls.target) > 9000) fly(place([0, 0, -600], 4200 * wide(), 1.12, .3));
   });
+  $('#ground').addEventListener('click', e => e.target.dataset.v && setGround(e.target.dataset.v));
 
   // ---------- depth ----------
-  const stretch = x => { const was = U.uX.value; U.uX.value = world.scale.y = x; U.uB.value = Math.min(x, 3); controls.target.y *= x / was; camera.position.y += controls.target.y * (1 - was / x);
+  const stretch = x => { const was = U.uX.value; U.uX.value = world.scale.y = x; U.uB.value = tallest(); controls.target.y *= x / was; camera.position.y += controls.target.y * (1 - was / x);
     $$('#seg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.x === x)); if (!tour || tour.paused) controls.update(); dirty = true; };
   $('#seg').addEventListener('click', e => { if (e.target.dataset.x) { flight = easing = null; stretch(+e.target.dataset.x); } });
 
@@ -518,7 +553,7 @@ async function solid() {
     api.follow(false); pickTrain(null); api.mark(null); open(null); flight = easing = null;
     const mine = tour = { site, was, start: site.from, turned: 0, speed: 0, way: 0, held: 0, from: null, paused: true, done: false, ready: false };
     row.hidden = true; $('#ride').hidden = false; $('#ride').style.setProperty('--c', '#b0362a'); $('#r-text').textContent = site.name; tourLabel();
-    if (!bldOn) showBuildings(true);
+    if (!bldOn) showBuildings(look3d);
     await Promise.race([build(), new Promise(ok => setTimeout(ok, 8000))]);
     if (tour !== mine) return;
     tour.ready = true;
@@ -599,18 +634,22 @@ async function solid() {
     camera.near = Math.max(2, d / 60); camera.far = d * 12 + 60000; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     U.uPx.value = 2 * Math.tan(camera.fov * Math.PI / 360) / h; U.uFog.value = d * 1.5 + 3000; run(Date.now());
     if (dirty || more) { if (now - lastLay > 120) { more = lay(); lastLay = now; } }
-    if (buildings) buildings.visible = bldOn && d < 12000;
-    else if (!bldAsked && bldOn && d < 12000 && !flight && !tour && !busy) build();
+    if (buildings) { buildings.visible = bldOn && d < 12000; ghost.visible = buildings.visible && look3d === 'real'; }
+    if (ghost.visible) {                 // the photograph follows a point a little nearer than the middle of the view
+      const c = camera.position, t = controls.target, k = Math.min(.3, 250 / d);
+      if (photo.update(t.x + (c.x - t.x) * k, t.z + (c.z - t.z) * k, d, U.uPx.value / U.uS.value, dt)) dirty = true;
+    }
+    if (!buildings && !bldAsked && bldOn && d < 12000 && !flight && !tour && !busy) build();
     // a phone that cannot keep up at full sharpness gets a little less of it. Before drawing, because changing the size wipes the picture
     if (dirty && dt < .1) { slow = slow * .95 + dt * .05; if (slow > .03 && sharp > 1.5 && ++late > 40) { late = 0; slow = .016; sharp = Math.max(1.5, sharp - .5); U.uS.value = sharp; renderer.setPixelRatio(sharp); renderer.setSize(w, h); } }
     renderer.render(scene, camera);
     if (dirty && now - lastNames > 60) { names(); lastNames = now; dirty = false; }
   }
-  stretch(12);
+  stretch(12); showBuildings('real');
   const start = place([0, 0, -1200], 13500 * wide(), .92, .35), afar = place([-6000, 0, -4000], 62000 * wide(), .7, 0);
   if (calm || flatAsked) jump(start); else { jump(afar); fly(start, 3800); }
   $('#wait').remove();
   renderer.setAnimationLoop(frame);
   document.addEventListener('visibilitychange', () => renderer.setAnimationLoop(document.hidden ? null : frame));
-  window.LM_TEST = { tiles, trains, TR, chooseTrain, refresh, R, screen, frame, renderer, U, stop: () => renderer.setAnimationLoop(null), jump: (...a) => { flight = null; jump(place(...a)); }, card: n => { const s = stations.find(q => q.name === n); card(s); goTo(s); if (flight) { jump(flight.v); flight = null; } }, names, stretch, api, get ride() { return ride; }, get tour() { return tour; }, flyRound };
+  window.LM_TEST = { photo, showBuildings, setGround, tiles, trains, TR, chooseTrain, refresh, R, screen, frame, renderer, U, stop: () => renderer.setAnimationLoop(null), jump: (...a) => { flight = null; jump(place(...a)); }, card: n => { const s = stations.find(q => q.name === n); card(s); goTo(s); if (flight) { jump(flight.v); flight = null; } }, names, stretch, api, get ride() { return ride; }, get tour() { return tour; }, flyRound };
 }
