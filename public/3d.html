@@ -185,12 +185,12 @@
     <button type="button" data-go="all">Whole network</button>
     <button type="button" id="spin">Turn</button>
     <button type="button" id="tilt">Flat / tilted</button>
-    <label><input type="checkbox" data-g="bld" checked> Buildings</label>
+    <select id="bld" aria-label="Buildings"><option value="real">Buildings: real</option><option value="plain">Buildings: plain</option><option value="off">Buildings: off</option></select>
     <label><input type="checkbox" id="ug" checked> Underground</label>
     <label><input type="checkbox" id="lmk" checked> Landmarks</label>
     <select id="bg" aria-label="Background map"><option value="street">Map: street</option><option value="satellite">Map: satellite</option><option value="plain">Map: plain</option></select>
     <button type="button" id="fs" aria-pressed="false">Full screen</button>
-    <p class="credit">3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> by Raruto (GPL-3.0). Map data and building heights &copy; OpenStreetMap contributors. Not connected to, or endorsed by, Transport for London.</p>
+    <p class="credit">3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> by Raruto (GPL-3.0). Map data and building heights &copy; OpenStreetMap contributors. The windows on the buildings are drawn, not real. Not connected to, or endorsed by, Transport for London.</p>
   </div>
 </div>
 <p class="flatnote" id="flatnote" hidden><b>Flat map.</b> <span class="what">The 3D view needs a newer browser.</span> <span class="why">It uses WebGPU (recent Chrome, Edge or Safari). You can still ride every line and select any station.</span></p>
@@ -217,11 +217,10 @@
     <button type="button" id="hintok">Got it</button>
   </section>
 </div>
-<p class="note" id="note"><span id="draftnote" hidden></span>3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> by Raruto (GPL-3.0). Map data and building heights &copy; OpenStreetMap contributors. Not connected to, or endorsed by, Transport for London.</p>
+<p class="note" id="note"><span id="draftnote" hidden></span>3D engine: <a href="https://github.com/Raruto/leaflet-city-mapper">leaflet-city-mapper</a> by Raruto (GPL-3.0). Map data and building heights &copy; OpenStreetMap contributors. The windows on the buildings are drawn, not real. Not connected to, or endorsed by, Transport for London.</p>
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="data/lines.js?v=20261216b"></script>
-<script src="data/buildings.js"></script>
 <script src="data/underground.js"></script>
 <script src="data/landmarks.js"></script>
 <script>
@@ -232,7 +231,7 @@
   if (new URLSearchParams(location.search).has('flat')) FLATMODE = ASKED;
   else if (!navigator.gpu) FLATMODE = 'No WebGPU in this browser.';
   else { try { if (!(await navigator.gpu.requestAdapter())) FLATMODE = 'No graphics adapter available.'; } catch (e) { FLATMODE = 'The graphics adapter could not start.'; } }
-  if (!FLATMODE) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'vendor/city-mapper/leaflet-city-mapper.js?v=2'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); })
+  if (!FLATMODE) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'vendor/city-mapper/leaflet-city-mapper.js?v=3'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); })
     .catch(() => { FLATMODE = 'The 3D engine did not load.'; });
   if (!FLATMODE && !L.Map.prototype.setPitch) FLATMODE = 'The 3D engine did not start.';
   if (FLATMODE) {
@@ -351,22 +350,14 @@
   const draftLines = D.lines.filter(l => !l.survey);
   if (draftLines.length) document.getElementById('draftnote').textContent = draftLines.map(l => l.short).join(' and ') + (draftLines.length > 1 ? ' are drafts' : ' is a draft') + ': the beam runs station to station until the street survey is done, so for now it may pass through buildings.';
 
-  // Buildings from data/buildings.js: [height, source, name, [lat offset, lng, ...]].
-  const bldFeatures = ((window.LM_BLD && LM_BLD.b) || []).map(([h, src, name, c]) => {
-    const ring = []; for (let i = 0; i < c.length; i += 2) ring.push([c[i + 1] / 1e5, (c[i] + 5150000) / 1e5]);
-    return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { h, name: (name ? name + ', ' : '') + h + ' m' + (src === 'e' ? ' (estimated)' : '') } };
-  });
-
-  const G = { lines: [], bld: [] }, B = { all: [] };
-  const FLAT = { lines: [], bld: [] };
+  const G = { lines: [] }, B = { all: [] };
+  const FLAT = { lines: [] };
   D.lines.forEach(l => {
     const path = l.route.length ? l.route : l.stations.map(s => s.ll);
     G.lines.push(...monorail(path, l.color, l.short + ': ' + l.name)); B.all.push(...path); B[l.id] = path;
     FLAT.lines.push([path, l.color, !l.route.length]);
     l.stations.forEach(s => G.lines.push(station(s.ll, 60, 16, 12, '#f4f1ea', s.name + ' station')));
   });
-  bldFeatures.forEach(f => G.bld.push({ type: 'Feature', geometry: f.geometry, properties: { b: 0, t: f.properties.h || 12, c: '#e6e1d6', n: f.properties.name || 'Building' } }));
-  if (!bldFeatures.length) { const lab = document.querySelector('[data-g=bld]').closest('label'); lab.hidden = true; }
 
   // flyToBounds assumes a flat map; with the tilt, centre on the lines and zoom in a little more.
   const fit = k => { const b = L.latLngBounds(B[k]); if (FLATMODE) return map.flyToBounds(b, { padding: [24, 24] }); map.flyTo(b.getCenter(), Math.min(17, map.getBoundsZoom(b, false, [20, 20]) + 0.75)); };
@@ -455,7 +446,7 @@
     const size = () => { const far = map.getZoom() < 13; pins.forEach((p, i) => { const big = Object.values(STN)[i].lines.length > 1; p.setRadius(far ? (big ? 4.5 : 3) : (big ? 7 : 5)); p.setStyle({ weight: far ? 1.75 : 2.5 }); }); };
     map.on('zoomend', size); size();
     layers.lines.addLayer(L.layerGroup(pins));
-    document.querySelector('[data-g=bld]').closest('label').hidden = true;
+    document.getElementById('bld').hidden = true;
     ['spin', 'tilt', 'fly'].forEach(id => document.getElementById(id).hidden = true);
   }
   document.querySelectorAll('[data-g]').forEach(box => {
@@ -465,10 +456,17 @@
       layers[k].addTo(map);
     });
   });
-  // Buildings and beams take turns, so the opening view gets both before anything further off is built.
+  // The buildings: real looking, with a photograph from the air on the roofs, or plain, or off. See 3d-buildings.js.
+  const city = FLATMODE ? null : await import('./3d-buildings.js?v=1').then(m => m.buildings(L, map, { origin: [LAT0, LNG0], first: FIRST, lines: D.lines.map(l => [B[l.id], l.color]) })).catch(e => { console.warn('3D buildings', e); return null; });
+  const bldSel = document.getElementById('bld'), PHOTO_BY = 'Roofs: Esri, Vantor, Earthstar Geographics'; window._city3d = city;
+  if (!city) bldSel.hidden = true;
+  else {
+    map.attributionControl.addAttribution(PHOTO_BY);
+    bldSel.addEventListener('change', () => { city.look(bldSel.value); map.attributionControl[bldSel.value === 'real' ? 'addAttribution' : 'removeAttribution'](PHOTO_BY); });
+  }
   const built = l => new Promise(ok => l.once('built error', ok)), within = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(ok, ms))]);
-  const all = [...PARTS.bld, ...PARTS.lines].map(built), drawn = Promise.all([PARTS.bld[0], PARTS.lines[0]].filter(Boolean).map(built)), allDrawn = Promise.all(all);
-  for (let i = 0; i < Math.max(PARTS.bld.length, PARTS.lines.length); i++) ['bld', 'lines'].forEach(k => PARTS[k][i] && layers[k].addLayer(PARTS[k][i]));
+  const beams = PARTS.lines.map(built), drawn = Promise.all([city?.first, beams[0]]), allDrawn = Promise.all([city?.all, ...beams]);
+  PARTS.lines.forEach(p => layers.lines.addLayer(p));
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => fit(b.dataset.go)));
   document.getElementById('spin').addEventListener('click', () => map.setBearing((map.getBearing() + 45) % 360, { animate: true }));
   document.getElementById('tilt').addEventListener('click', () => map.setPitch(map.getPitch() > 5 ? 0 : 58, { animate: true }));
