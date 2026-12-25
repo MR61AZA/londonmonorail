@@ -4,6 +4,7 @@ import { railway, FEED } from './underground-live.js';
 import { solid as shape } from './underground-landmarks.js';
 const D = window.LM_TUBE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const PAPER = '#efe9dc', INK = '#1f2427';
+const noTrains = new URLSearchParams(location.search).get('trains') === 'off';      // ?trains=off, for testing
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const plain = n => n.replace(/ \(.*\)$/, '');
 const metres = v => Math.abs(v).toFixed(1).replace(/\.0$/, '') + ' m';
@@ -73,7 +74,7 @@ function headline() {
   $('#sub').textContent = trains.size && said() ? `${trains.size} trains running now` : day === '25/12' ? 'No trains today: closed for Christmas' : lastGood && said() ? 'No trains running just now' : tries ? 'Live trains are not available' : '272 stations at their real depths';
 }
 async function refresh() {
-  if (document.hidden) return;
+  if (document.hidden || noTrains) return;
   try {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
     const reply = await fetch(FEED, { signal: stop.signal }); clearTimeout(timer);
@@ -452,17 +453,19 @@ async function solid() {
         edge.push(a.x, tall, -a.y, c.x, tall, -c.y); foot.push(lo, lo); if (i % 2 === 0) { edge.push(a.x, 0, -a.y, a.x, tall, -a.y); foot.push(lo, lo); } }
       for (const f of T.ShapeUtils.triangulateShape(ring, [])) put(1, ...f.map(i => [ring[i], tall]));
     }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('base', new T.Float32BufferAttribute(base, 1)); g.setAttribute('shade', new T.Float32BufferAttribute(shade, 1)); g.setAttribute('full', new T.Float32BufferAttribute(full, 1));
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('base', new T.Float32BufferAttribute(base, 1)); const small = list => new T.BufferAttribute(Uint8Array.from(list, v => Math.round(v * 255)), 1, true); g.setAttribute('shade', small(shade)); g.setAttribute('full', small(full));
     const make = extra => new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, uniforms: { ...U, uSee: { value: .46 } },
       vertexShader: 'attribute float base, shade, full; uniform float uX, uB; varying float vS, vD, vF; void main() { vec3 p = vec3(position.x, base * uX + position.y * uB, position.z); vS = shade; vF = full; vD = length(cameraPosition - p); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }',
       fragmentShader: `uniform float uSee; varying float vS, vD, vF; void main() { vec3 c = vec3(.97, .94, .87) * vS; gl_FragColor = vec4(c, mix(uSee, .92, vF) * (1. - smoothstep(7000., 11000., vD))); }`, ...extra });
-    const first = new T.Mesh(g, make({ colorWrite: false })), then = new T.Mesh(g, make({ depthWrite: false, depthFunc: T.EqualDepth }));
+    // Drawn twice: first only how far away everything is, then the nearest faces. The first is set back a hair, because phones can round
+    // the two drawings' depths differently, and asking for an exact match then makes the walls flicker.
+    const first = new T.Mesh(g, make({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 })), then = new T.Mesh(g, make({ depthWrite: false }));
     first.renderOrder = 3; then.renderOrder = 4; first.frustumCulled = then.frustumCulled = false;
     buildings = new T.Group(); // a fine outline round each roof and down its corners keeps the buildings crisp
     const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(edge, 3)); e.setAttribute('base', new T.Float32BufferAttribute(foot, 1));
     const outline = new T.LineSegments(e, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U,
       vertexShader: 'attribute float base; uniform float uX, uB; varying float vD; void main() { vec3 p = vec3(position.x, base * uX + position.y * uB, position.z); vD = length(cameraPosition - p); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); gl_Position.z -= .0004 * gl_Position.w; }',
-      fragmentShader: 'varying float vD; void main() { gl_FragColor = vec4(.33, .29, .22, .5 * (1. - smoothstep(1400., 4500., vD))); }' }));
+      fragmentShader: 'varying float vD; void main() { gl_FragColor = vec4(.33, .29, .22, .42 * (1. - smoothstep(700., 2600., vD))); }' }));
     outline.renderOrder = 4.5; outline.frustumCulled = false; buildings.add(first, then, outline); scene.add(buildings); dirty = true;
   }
   const showBuildings = on => { bldOn = on; $('#b-bld').setAttribute('aria-pressed', on); dirty = true; };
@@ -588,9 +591,9 @@ async function solid() {
     if (dirty || more) { if (now - lastLay > 120) { more = lay(); lastLay = now; } }
     if (buildings) buildings.visible = bldOn && d < 12000;
     else if (!bldAsked && bldOn && d < 12000 && !flight && !tour && !busy) build();
-    renderer.render(scene, camera);
-    // a phone that cannot keep up at full sharpness gets a little less of it
+    // a phone that cannot keep up at full sharpness gets a little less of it. Before drawing, because changing the size wipes the picture
     if (dirty && dt < .1) { slow = slow * .95 + dt * .05; if (slow > .03 && sharp > 1.5 && ++late > 40) { late = 0; slow = .016; sharp = Math.max(1.5, sharp - .5); U.uS.value = sharp; renderer.setPixelRatio(sharp); renderer.setSize(w, h); } }
+    renderer.render(scene, camera);
     if (dirty && now - lastNames > 60) { names(); lastNames = now; dirty = false; }
   }
   stretch(12);

@@ -18,8 +18,9 @@ const cut = (r, keep) => r.flatMap((p, i) => { const q = r[(i + 1) % r.length], 
 
 // part: [foot, top of walls, top of roof, shape, bearing, half length of ridge, outlines in metres, x east and y north]
 // fill(outline, holes): three.js's triangles for a flat shape. face(a, b, c) and edge(a, b) take points as [x, height, y].
-export function solid([foot, wall, top, shape, bearing, ridge, rings], fill, face, edge) {
+export function solid([foot, wall, top, shape, bearing, ridge, rings], fill, face, line) {
   const outer = area(rings[0]) < 0 ? [...rings[0]].reverse() : rings[0], n = outer.length, big = Math.abs(area(outer)) > 12;
+  const edge = big ? line : () => {};     // no outline on pinnacles and the like: finer than a pixel, it only shimmers
   const at = ([x, y], h) => [x, h, y], quad = (a, b, c, d) => { face(a, b, c); face(a, c, d); };
   const walls = (r, h) => r.forEach((a, i) => { const b = r[(i + 1) % r.length], p = h(a), q = h(b);
     if (p > foot || q > foot) quad(at(a, foot), at(b, foot), at(b, q), at(a, p));
@@ -34,7 +35,7 @@ export function solid([foot, wall, top, shape, bearing, ridge, rings], fill, fac
   if (shape === HIP) {
     walls(outer, () => wall);
     const crest = p => { const u = Math.max(-ridge, Math.min(ridge, (p[0] - c[0]) * along[0] + (p[1] - c[1]) * along[1])); return at([c[0] + u * along[0], c[1] + u * along[1]], top); };
-    outer.forEach((p, i) => { const q = outer[(i + 1) % n], r = crest(p), s = crest(q); face(at(p, wall), at(q, wall), s); if (ridge) face(at(p, wall), s, r); if (big || n < 7) edge(at(p, wall), r); });
+    outer.forEach((p, i) => { const q = outer[(i + 1) % n], r = crest(p), s = crest(q); face(at(p, wall), at(q, wall), s); if (ridge) face(at(p, wall), s, r); edge(at(p, wall), r); });
     return;
   }
   if (shape === DOME) {
