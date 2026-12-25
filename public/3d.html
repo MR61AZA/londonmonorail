@@ -646,22 +646,35 @@
     const edge = make('path', { ...wire(8), stroke: '#f6f2e8' }, svg), core = make('path', { ...wire(5), stroke: line.color }, svg);
     const dots = line.stations.map(s => [s.ll, make('circle', { r: 5, fill: '#fff', stroke: '#1f2427', 'stroke-width': 2.5 }, svg)]);
     F.svg = svg; F.draw = () => {
-      const o = L.DomUtil.getPosition(map.getPane('mapPane')) || L.point(0, 0), at = ll => map.latLngToContainerPoint(ll).subtract(o);
-      const d = 'M' + B[line.id].map(ll => { const p = at(ll); return p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join('L');
+      const o = L.DomUtil.getPosition(map.getPane('mapPane')) || L.point(0, 0), mid = map.project(map.getCenter()), H = map.getSize().y;
+      const h = BEAR_SIGN * map.getBearing() * Math.PI / 180, tilt = Math.sin(map.getPitch() * Math.PI / 180), s = Math.sin(h), c = Math.cos(h);
+      // Nothing for a point beside or behind the camera: it has no place on the screen, and would streak across it.
+      const at = ll => { const p = map.project(ll).subtract(mid); return 1.5 * H + (p.x * s - p.y * c) * tilt < 0.2 * H ? null : map.latLngToContainerPoint(ll).subtract(o); };
+      let d = '', pen = 'M'; B[line.id].forEach(ll => { const p = at(ll); if (!p) { pen = 'M'; return; } d += pen + p.x.toFixed(1) + ' ' + p.y.toFixed(1); pen = 'L'; });
       edge.setAttribute('d', d); core.setAttribute('d', d);
-      dots.forEach(([ll, c]) => { const p = at(ll); c.setAttribute('cx', p.x.toFixed(1)); c.setAttribute('cy', p.y.toFixed(1)); });
+      dots.forEach(([ll, c]) => { const p = at(ll); c.style.display = p ? '' : 'none'; if (p) { c.setAttribute('cx', p.x.toFixed(1)); c.setAttribute('cy', p.y.toFixed(1)); } });
     };
     map.on('move zoom rotate pitch resize', F.draw); F.draw();
   }
-  // One size of street tile for the whole flight, and none thrown away on the way round: fewer to fetch, and no blank ground.
-  function flyTiles(level) {
-    if (F.tiles) { const { layer, was } = F.tiles; Object.assign(layer.options, was); F.tiles = null; if (map.hasLayer(layer)) layer._resetView(); }
-    if (level === undefined || !base) return;
-    const { minNativeZoom, maxNativeZoom, keepBuffer } = base.options;
-    F.tiles = { layer: base, was: { minNativeZoom, maxNativeZoom, keepBuffer } };
-    Object.assign(base.options, { minNativeZoom: level, maxNativeZoom: level, keepBuffer: 8 }); base._resetView();
+  // The flight has a sheet of street tiles to itself, in one size for the whole way round and none thrown away, so there are fewer
+  // to fetch. The usual streets stay down until the sheet has arrived, and the sheet until they are back, so the ground is never bare.
+  function flySheet(level, first) {
+    if (!base) return;
+    const sheet = new base.constructor(base._url, { ...base.options, minNativeZoom: level, maxNativeZoom: level, keepBuffer: 8, zIndex: 2 });
+    const { x: W, y: H } = map.getSize(), sin = Math.sin(first.pitch * Math.PI / 180), cos = Math.cos(first.pitch * Math.PI / 180), h = first.heading * Math.PI / 180;
+    const corners = [-0.75 * H / (1.5 * cos + 0.5 * sin), 3 * H].flatMap(v => [-1, 1].map(side => { const u = side * W / 2 * (1.5 * H + v * sin) / (1.5 * H);
+      return map.project([first.lat, first.lng], level).add(L.point(u * Math.cos(h) + v * Math.sin(h), u * Math.sin(h) - v * Math.cos(h)).multiplyBy(2 ** (level - first.zoom))); }));
+    sheet._getTiledPixelBounds = () => L.bounds(corners);   // send for the streets of the first view, not of the one on the screen
+    F.sheet = sheet.addTo(map);
   }
-  const flyWaiting = () => { if (!base || !base._tiles) return 0; const t = Object.values(base._tiles).filter(t => t.current); return t.length ? t.filter(t => !t.loaded || (t._gpuOpacity ?? 1) < 1).length / t.length : 1; };
+  function flyLeave() { if (!F.sheet) return; delete F.sheet._getTiledPixelBounds; map.removeLayer(base); }
+  function flyLand() {
+    const sheet = F.sheet; F.sheet = null; if (!sheet) return;
+    const lift = () => map.removeLayer(sheet); delete sheet._getTiledPixelBounds;
+    if (map.hasLayer(base)) return lift();
+    base.once('load', lift); setTimeout(lift, 4000); base.addTo(map);
+  }
+  const flyWaiting = () => { if (!F.sheet) return 0; const t = Object.values(F.sheet._tiles).filter(t => t.current); return t.length ? t.filter(t => !t.loaded || (t._gpuOpacity ?? 1) < 1).length / t.length : 1; };
   function fly(id) {
     const line = D.lines.find(l => l.id === id); if (!line || !B[id] || FLATMODE) return;
     stopRide(); touring = false; map._stop(); hint.hidden = true; document.getElementById('card').hidden = true;
@@ -681,10 +694,11 @@
     F.view = flyPath(B[F.id]); F.from = flyNow(); F.way = F.held = 0;
     const levels = Array.from({ length: 36 }, (_, i) => F.view(i * 10).zoom);
     least = Math.min(LEAST, Math.floor(Math.min(...levels) * 4) / 4);
-    map._moveStart(true, false); flyTiles(Math.round((Math.min(...levels) + Math.max(...levels)) / 2));
+    flyLand(); map._moveStart(true, false);
+    if (!F.calm) flySheet(Math.round((Math.min(...levels) + Math.max(...levels)) / 2), F.view((F.start ?? F.from.heading) + F.turned));
   }
   function flyLabel() {
-    const text = F.calm ? 'Next view' : F.done ? 'Fly again' : F.paused ? 'Resume' : 'Pause';
+    const text = F.calm ? 'Next' : F.done ? 'Fly again' : F.paused ? 'Resume' : 'Pause';
     pauseBtn.textContent = text; hud.classList.toggle('paused', F.paused && !F.done); pauseBtn.setAttribute('aria-pressed', String(F.paused && !F.done));
     hudBar.querySelector('.fill').style.width = (F.turned / 3.6).toFixed(2) + '%';
   }
@@ -694,7 +708,8 @@
     let waiting = flyWaiting();
     if (F.way < 1) {
       // Set off only once most of the streets below have arrived, waiting four seconds at the very most.
-      F.held += dt; if (waiting > 0.3 && F.way === 0 && F.held < 4) { F.frame = requestAnimationFrame(flyStep); return; }
+      F.held += dt; if (waiting > 0.1 && F.way === 0 && F.held < 4) { F.frame = requestAnimationFrame(flyStep); return; }
+      if (F.way === 0 && dt) flyLeave();
       F.way = Math.min(1, F.way + dt / 4); if (F.way === 1) F.held = 0;
       const to = F.view(F.start + F.turned), e = smooth(F.way), a = F.from;
       flyLook({ lat: mix(a.lat, to.lat, e), lng: mix(a.lng, to.lng, e), zoom: mix(a.zoom, to.zoom, e), pitch: mix(a.pitch, to.pitch, e), heading: a.heading + turnTo(a.heading, to.heading) * e });
@@ -707,14 +722,14 @@
       F.speed += (want - F.speed) * Math.min(1, dt * 1.2);
       F.turned = Math.min(360, F.turned + Math.min(F.speed, Math.max(0.3, left / 2.5)) * dt);
       flyLook(F.view(F.start + F.turned)); hudBar.querySelector('.fill').style.width = (F.turned / 3.6).toFixed(2) + '%';
-      if (F.turned >= 360) { F.done = F.paused = true; map._moveEnd(true); return flyLabel(); }
+      if (F.turned >= 360) { F.done = F.paused = true; flyLand(); map._moveEnd(true); return flyLabel(); }
     }
     F.frame = requestAnimationFrame(flyStep);
   }
   function pauseFly(p) {
     if (!F || F.calm || F.paused === p) return;
     cancelAnimationFrame(F.frame); F.paused = p; F.last = F.speed = 0;
-    if (p) { flyTiles(); map._moveEnd(true); } else { flyPlan(); F.frame = requestAnimationFrame(flyStep); }
+    if (p) { flyLand(); map._moveEnd(true); } else { flyPlan(); F.frame = requestAnimationFrame(flyStep); }
     flyLabel();
   }
   function flyButton() {
@@ -724,7 +739,7 @@
   }
   function stopFly() {
     if (!F) return;
-    const f = F; cancelAnimationFrame(f.frame); flyTiles(); map.off('move zoom rotate pitch resize', f.draw); f.svg.remove(); F = null; flying = false; ugShow(); hud.hidden = true; hud.classList.remove('flying', 'paused');
+    const f = F; cancelAnimationFrame(f.frame); flyLand(); map.off('move zoom rotate pitch resize', f.draw); f.svg.remove(); F = null; flying = false; ugShow(); hud.hidden = true; hud.classList.remove('flying', 'paused');
     least = LEAST; map._moveEnd(true);
   }
   const flyBtn = document.getElementById('fly'), flyPick = document.getElementById('flypick');
