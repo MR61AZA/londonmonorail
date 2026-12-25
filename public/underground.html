@@ -78,7 +78,8 @@
   @media (max-width: 400px) { .row button { padding: 0 4px; font-size: 14px; } }
   @media (max-width: 380px) { .top p { display: none; } }
 </style>
-<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js",
+  "./underground-live.js": "./underground-live.js?v=68", "./underground-landmarks.js": "./underground-landmarks.js?v=68" } }</script>
 </head>
 <body>
 <div id="view" aria-label="A 3D model of the London Underground. Drag to move, pinch or scroll to zoom, two fingers to tilt."></div>
@@ -95,7 +96,7 @@
 
 <div class="dock">
   <section class="panel sheet" id="card" aria-live="polite" hidden></section>
-  <section class="panel sheet" id="s-lines" hidden><button class="close" aria-label="Close">×</button><h2>Lines and stations</h2><label class="find">Find a station<input id="find" list="names" autocomplete="off" enterkeyhint="search"></label><datalist id="names"></datalist><ul class="lines" id="lines"></ul></section>
+  <section class="panel sheet" id="s-lines" hidden><button class="close" aria-label="Close">×</button><h2>Lines and stations</h2><label class="find">Find a station<input id="find" list="names" autocomplete="off" enterkeyhint="search"></label><datalist id="names"></datalist><ul class="lines" id="lines"></ul><button class="act quiet" id="b-trains" style="margin-top:12px">Show live trains</button></section>
   <section class="panel sheet" id="s-fly" hidden><button class="close" aria-label="Close">×</button><h2>Fly round</h2>
     <p>The six places on the monorail posters, as they really are.</p><ul class="sites" id="sites"></ul></section>
   <section class="panel sheet" id="s-depth" hidden><button class="close" aria-label="Close">×</button><h2>Depth</h2>
@@ -107,7 +108,7 @@
     <p>The levels at every station are TfL's own figures, for the street outside and for the rails. They are rounded, and TfL calls the street heights indicative.</p>
     <p>The track follows the real rails. Between stations the depth of a tunnel is our guess, a smooth line from one station to the next. Where two platforms are at different levels, the drawing may have the pair the wrong way round.</p>
     <p>Buildings are drawn in central London only, near the monorail's imagined lines and round the six places on its posters. Many heights are worked out from the number of floors, or estimated. The landmarks are simplified, and Tower Bridge is shown without its chains.</p>
-    <p>The white trains are real ones, running now. TfL says when each is due at its next stations, and we work out the rest, so a train may really be a few hundred metres from where you see it. Tap one to see where it is going. A few that TfL describes too vaguely are left out.</p>
+    <p>Live trains can be shown from the Lines panel. They are real ones, running now, and drawn in white. TfL says when each is due at its next stations, and we work out the rest, so a train may really be a few hundred metres from where you see it. Tap one to see where it is going. A few that TfL describes too vaguely are left out.</p>
     <p class="fine">Not made by, connected to or endorsed by Transport for London. The roundel is TfL's trade mark. Track, stations, river and buildings © OpenStreetMap contributors (ODbL), via Overture Maps. Ground heights from Terrain Tiles on AWS. Station levels from TfL's reply to FOI-0493-2223. Live trains: Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights 2019. Drawn with three.js.</p></section>
   <div class="panel ride" id="ride" hidden><span id="r-text"></span><button id="r-pause">Pause</button><button id="r-stop">Stop</button></div>
   <nav class="panel row" id="row" aria-label="Map controls">
@@ -118,8 +119,9 @@
     <button aria-expanded="false" aria-controls="s-notes">Notes</button>
   </nav>
 </div>
-<script src="data/tube.js"></script>
-<script src="data/landmarks.js"></script>
-<script type="module" src="underground.js"></script>
+<!-- Browsers keep scripts for four hours. Raise every v= on this page when any of them changes, or visitors go on running the old ones. -->
+<script src="data/tube.js?v=68"></script>
+<script src="data/landmarks.js?v=68"></script>
+<script type="module" src="underground.js?v=68"></script>
 </body>
 </html>

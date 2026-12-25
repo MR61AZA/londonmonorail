@@ -4,7 +4,8 @@ import { railway, FEED } from './underground-live.js';
 import { solid as shape } from './underground-landmarks.js';
 const D = window.LM_TUBE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const PAPER = '#efe9dc', INK = '#1f2427';
-const noTrains = new URLSearchParams(location.search).get('trains') === 'off';      // ?trains=off, for testing
+let live = new URLSearchParams(location.search).get('trains') === 'on';             // live trains wait to be asked for, under Lines
+const V = new URL(import.meta.url).search;                                          // the version in the page, passed on to the data files
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const plain = n => n.replace(/ \(.*\)$/, '');
 const metres = v => Math.abs(v).toFixed(1).replace(/\.0$/, '') + ' m';
@@ -71,15 +72,16 @@ const said = () => Date.now() - lastGood < 120000;
 const lineName = l => D.lines[l][1] + (/(City|District|Circle)$/.test(D.lines[l][1]) ? '' : ' line');
 function headline() {
   const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'numeric' }).format(new Date());
-  $('#sub').textContent = trains.size && said() ? `${trains.size} trains running now` : day === '25/12' ? 'No trains today: closed for Christmas' : lastGood && said() ? 'No trains running just now' : tries ? 'Live trains are not available' : '272 stations at their real depths';
+  $('#sub').textContent = !live ? '272 stations at their real depths' : trains.size && said() ? `${trains.size} trains running now` : day === '25/12' ? 'No trains today: closed for Christmas' : lastGood && said() ? 'No trains running just now' : tries ? 'Live trains are not available' : '272 stations at their real depths';
 }
 async function refresh() {
-  if (document.hidden || noTrains) return;
+  if (document.hidden || !live) return;
   try {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
     const reply = await fetch(FEED, { signal: stop.signal }); clearTimeout(timer);
     if (!reply.ok) throw new Error('TfL answered ' + reply.status);
-    const rows = await reply.json(), now = Date.now(), fresh = rows.length ? R.read(rows, now) : [];
+    const rows = await reply.json(); if (!live) return;
+    const now = Date.now(), fresh = rows.length ? R.read(rows, now) : [];
     lastGood = now; const old = new Map(trains); trains.clear();
     for (const t of fresh) { t.was = old.get(t.key); trains.set(t.key, t); }
     api?.moved?.(now); for (const t of trains.values()) delete t.was;
@@ -87,6 +89,12 @@ async function refresh() {
   } catch (e) { tries++; if (!said()) { trains.clear(); api?.moved?.(Date.now()); if (picked) pickTrain(null, true); } }
   headline();
 }
+function showTrains(on) {
+  live = on; const b = $('#b-trains'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Hide live trains' : 'Show live trains';
+  if (on) return refresh();
+  if (picked) pickTrain(null, true); trains.clear(); lastGood = 0; api?.moved?.(Date.now()); headline();
+}
+$('#b-trains').addEventListener('click', () => { showTrains(!live); if (live) open(null); });
 function pickTrain(key, shut) { picked = key; if (shut && !$('#card').hidden) open(null); api?.follow?.(false); }
 function trainCard(t) {
   const now = Date.now(), tidy = n => plain(n.replace(/ Underground Station/, '')), to = tidy(t.dest || (/check front/i.test(t.towards) ? '' : t.towards));
@@ -103,7 +111,7 @@ function chooseTrain(t) { api.mark(null); pickTrain(null); $('#follow')?.remove(
 const flatAsked = new URLSearchParams(location.search).has('flat');
 const gl = flatAsked ? null : document.createElement('canvas').getContext('webgl2');
 (gl ? solid() : flat()).catch(e => { console.error(e); if (gl) { $('#view').replaceChildren(); return flat(); } }).then(() => {
-  refresh(); setInterval(refresh, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastGood > 25000) refresh(); });
+  showTrains(live); setInterval(refresh, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastGood > 25000) refresh(); });
 });
 
 async function flat() {
@@ -206,6 +214,7 @@ async function solid() {
   const here = {}, cut = {};
   function run(now) {
     const pos = TR.g.attributes.position, side = TR.g.attributes.side, extra = TR.g.attributes.extra; let n = 0, v = 0; TR.at.clear();
+    if (!trains.size) return TR.g.setDrawRange(0, 0);
     for (const t of trains.values()) {
       const w = R.where(t, now); spotAt(w.t, w.i, here);
       const fade = t.off ? Math.exp(-(now - t.since) / 2500) : 0, ox = fade && t.off.x * fade, oy = fade && t.off.y * fade, oz = fade && t.off.z * fade;
@@ -216,7 +225,8 @@ async function solid() {
         for (let k = 0; k < TR.ring; k++, v++) { pos.setXYZ(v, cut.x + ox, cut.y + oy, cut.z + oz); side.setXYZ(v, cut.sx, cut.sz, k / TR.ring * Math.PI * 2); extra.setXYZW(v, cut.lane, t.l, fat, 0); } }
       n++;
     }
-    pos.needsUpdate = side.needsUpdate = extra.needsUpdate = true; TR.g.setDrawRange(0, n * (TR.cuts.length - 1) * TR.ring * 6);
+    for (const a of [pos, side, extra]) { a.clearUpdateRanges(); a.addUpdateRange(0, v * a.itemSize); a.needsUpdate = true; }      // send the phone only the trains there are
+    TR.g.setDrawRange(0, n * (TR.cuts.length - 1) * TR.ring * 6);
   }
 
   // ---------- the ground: a kilometre grid laid over the hills, the river, lakes and parks ----------
@@ -422,7 +432,7 @@ async function solid() {
   // Glassy, so the lines show through. They are stretched less than the tunnels, or the City turns to needles.
   let buildings = null, bldOn = true, bldAsked = null;
   const build = () => bldAsked ??= raise();
-  const script = src => new Promise(ok => document.head.append(Object.assign(document.createElement('script'), { src, onload: ok, onerror: ok })));
+  const script = src => new Promise(ok => document.head.append(Object.assign(document.createElement('script'), { src: src + V, onload: ok, onerror: ok })));
   async function raise() {
     await Promise.all([window.LM_BLD || script('data/buildings.js'), window.LM_DETAIL || script('data/landmarks3d.js')]);
     if (!window.LM_BLD) return;
