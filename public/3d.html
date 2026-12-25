@@ -718,9 +718,9 @@
       // After eight seconds' wait it carries on regardless, so one lost tile can't strand it.
       F.held = waiting > 0.1 ? F.held + dt : 0; if (F.held > 8) waiting = 0;
       const full = 360 / FLY.SECONDS, left = 360 - F.turned;
-      const want = Math.min(full * (waiting > 0.3 ? 0 : waiting > 0.1 ? 0.5 : 1), Math.max(0.3, left / 2.5));
+      const want = Math.min(full * (waiting > 0.3 ? 0 : waiting > 0.1 ? 0.5 : 1), Math.max(0.8, left / 1.8));
       F.speed += (want - F.speed) * Math.min(1, dt * 1.2);
-      F.turned = Math.min(360, F.turned + Math.min(F.speed, Math.max(0.3, left / 2.5)) * dt);
+      F.turned = Math.min(360, F.turned + Math.min(F.speed, Math.max(0.8, left / 1.8)) * dt);
       flyLook(F.view(F.start + F.turned)); hudBar.querySelector('.fill').style.width = (F.turned / 3.6).toFixed(2) + '%';
       if (F.turned >= 360) { F.done = F.paused = true; flyLand(); map._moveEnd(true); return flyLabel(); }
     }
