@@ -59,6 +59,7 @@ async function near({ version, first }) {
   const cell = ([x, y]) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL), k = i + '/' + j; if (!cells.has(k)) cells.set(k, { far: Math.hypot((i + .5) * CELL - start[0], (j + .5) * CELL - start[1]), jobs: [] }); return cells.get(k).jobs; };
   const hide = new Set(L.hide.map(String)), height = h => Math.round(h) + ' m';
   const glassy = /Canada Square|HSBC|City Hall|CityPoint|Conservatory/, windowed = /Palace$|Hall$|House|Court|Hotel|Faraday|Station|Armouries|Headquarters|^3 Queen/;
+  const stone = /Memorial$|Memorial Fountain|Wellington (Arch|Monument)|Column$|^Marble Arch$/;          // monuments: no windows
   const office = (name, parts) => !name && parts.some(p => p[2] > 24) && (Math.abs(parts[0][6][0][1] / 1e6 + .0942) < .0158 || parts[0][6][0][1] > -30000);
   for (const [name, raw] of L.detail) { const parts = raw.map(p => [...p.slice(0, 6), p[6].map(fine)]), at = parts[0][6][0][0];
     const kind = glassy.test(name) || office(name, raw) ? KINDS.g : windowed.test(name) && !/Westminster|Stephen/.test(name) ? KINDS.s : BARE, roll = some(raw[0][6][0][0], raw[0][6][0][1]);
@@ -66,7 +67,7 @@ async function near({ version, first }) {
   L.plain.forEach(([tall, rings], i) => { const r = rings.map(fine); cell(r[0][0]).push(b => b.named('Building', () => b.block(r, tall, code(Math.abs(area(r[0])) < 60 ? BARE : kindOf(F.plain[i]), some(rings[0][0], rings[0][1]))))); });
   B.b.forEach(([tall, src, name, o], i) => { if (o.length < 6 || hide.has(o[0] + ',' + o[1])) return;
     const r = []; for (let k = 0; k < o.length; k += 2) r.push(place((o[k] + 5150000) / 1e5, o[k + 1] / 1e5));
-    cell(r[0]).push(b => b.named((name ? name + ', ' : '') + tall + ' m' + (src === 'e' ? ' (estimated)' : ''), () => b.block([r], tall, code(Math.abs(area(r)) < 60 ? BARE : kindOf(F.b[i]), some(o[0], o[1]))))); });
+    cell(r[0]).push(b => b.named((name ? name + ', ' : '') + tall + ' m' + (src === 'e' ? ' (estimated)' : ''), () => b.block([r], tall, code(Math.abs(area(r)) < 80 || stone.test(name) ? BARE : kindOf(F.b[i]), some(o[0], o[1]))))); });
   for (const c of [...cells.values()].sort((a, b) => a.far - b.far)) { const b = new Batch(); c.jobs.forEach(job => job(b)); b.send({ type: 'near' }); }
   postMessage({ type: 'near-done' });
 }
