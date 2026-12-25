@@ -42,6 +42,12 @@
   .immersive #map { min-height: 0; }
   .bar label input { margin: 0; accent-color: var(--purple); }
   .bar .sep { flex-basis: 100%; height: 0; }
+  /* Fly round: one tile for each line, in its own colour */
+  .bar { position: relative; z-index: 1200; }
+  .flypick { position: absolute; top: 100%; left: 14px; z-index: 1; padding: 12px; background: #f6f2e8; border: 1.5px solid var(--ink); }
+  .flypick p { margin: 0 0 8px; font-size: 14px; }
+  .flypick .tiles { display: grid; grid-template-columns: repeat(8, 44px); gap: 8px; }
+  .bar .flypick button { min-height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 4px; color: #fff; background: var(--c); font: 700 18px/1 Archivo, Arial, sans-serif; }
   .bar button[aria-pressed="true"] { background: var(--purple); color: #fff; }
   .leaflet-control-container .s71-time { display: none !important; }
   /* Colour wash over the map for the time of day, since the street map itself isn't lit by the sun */
@@ -50,7 +56,7 @@
   /* Distance: the far end of the tilted map fades into the paper */
   .haze { position: absolute; inset: 0 0 auto; height: 38%; z-index: 449; pointer-events: none; background: linear-gradient(#f0e9da 0, rgba(240,233,218,.82) 28%, rgba(240,233,218,.35) 65%, rgba(240,233,218,0)); }
   .drawing { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); z-index: 900; margin: 0; padding: 7px 12px; background: rgba(246,242,232,.96); border: 1.5px solid var(--ink); font-size: 14px; white-space: nowrap; pointer-events: none; }
-  #map { --leaflet-sky-background: #f0e9da; }
+  #map { --leaflet-sky-background: #f0e9da; background: #f0e9da; }
   .stage { flex: 1; min-height: 60vh; position: relative; display: flex; }
   #map { flex: 1; min-height: 60vh; }
   .immersive .stage, .embed .stage { min-height: 0; }
@@ -76,6 +82,7 @@
   .hud button, .hint button, .card .x { font: 600 12px 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .03em; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); border-radius: 4px; padding: 6px 10px; cursor: pointer; }
   .hud #pause { background: var(--ink); color: #fff; }
   .hud.paused #pause { background: var(--red); border-color: var(--red); }
+  .hud.flying .nm, .hud.flying .ends, .hud.flying .say { display: none; }
   .card { left: 12px; bottom: 28px; width: min(330px, calc(100% - 24px)); padding: 12px 14px; }
   .card h2 { margin: 2px 0 4px; font: 800 22px/1 "Archivo Var", Archivo, sans-serif; font-stretch: 70%; font-variation-settings: 'wdth' 70; text-transform: uppercase; }
   .card p { margin: 4px 0; } .card a { font-weight: 700; color: var(--ink); }
@@ -110,11 +117,13 @@
     header h1 { font-size: clamp(13px, 3.9vw, 16px); letter-spacing: .03em; }
     header h1 { flex: 1; } header h1 a.home { margin-left: 0; } header > a { display: none; }
     header > a.back { display: block; padding: 8px 0 8px 8px; white-space: nowrap; }
-    .bar, .embed .bar { position: relative; z-index: 1200; flex-wrap: nowrap; gap: 8px; padding: 8px 12px; }
+    .bar, .embed .bar { flex-wrap: nowrap; gap: 8px; padding: 8px 12px; }
     .bar button, .bar label, .bar select, .bar #fs { min-height: 44px; margin: 0; padding: 0 12px; border-radius: 4px; font: 700 14px/1 Archivo, Arial, sans-serif; letter-spacing: .02em; }
     .bar select { font-size: 16px; font-weight: 500; text-transform: none; letter-spacing: 0; }
     .bar #ride { flex: 1 1 0; min-width: 0; width: 0; }
+    .bar #fly, .bar #more { padding: 0 10px; }
     .bar #more { display: inline-flex; }
+    .flypick { left: 12px; right: 12px; } .flypick .tiles { grid-template-columns: repeat(4, 1fr); }
     .opts { display: none; position: absolute; top: 100%; left: 12px; right: 12px; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; background: #f6f2e8; border: 1.5px solid var(--ink); }
     .opts.open { display: grid; }
     .opts button:not(#fs), .opts label { background: #fff; } .opts button, .opts label { justify-content: center; }
@@ -138,7 +147,7 @@
     .hud .chip { padding: 1px 5px; }
     .hud .now { grid-row: 2; font-size: 16px; line-height: 1.15; } .hud .now small { margin: 0 0 3px 66px; line-height: 18px; white-space: nowrap; }
     .hud .btns { grid-row: 2; margin: 0; } .hud .wide { display: none; }
-    .hud button { min-height: 44px; padding: 0 11px; font-size: 14px; }
+    .hud button { min-height: 44px; padding: 0 11px; font-size: 14px; white-space: nowrap; }
     .hud .chip, .hud .ends, .hud .now small, .card .lines i { font-size: 13px; }
     .card .x { min-width: 40px; min-height: 40px; font-size: 20px; }
     .card h2 { padding-right: 44px; }
@@ -169,7 +178,9 @@
 <div class="bar" id="bar" hidden>
   <input type="checkbox" data-g="lines" checked hidden>
   <select id="ride" aria-label="Ride along a line"><option value="">Ride a line</option></select>
+  <button type="button" id="fly" aria-expanded="false" aria-controls="flypick">Fly round</button>
   <button type="button" id="more" aria-expanded="false" aria-controls="opts">Options</button>
+  <div class="flypick" id="flypick" role="group" aria-label="Fly round a line" hidden><p>Fly round which line?</p><div class="tiles"></div></div>
   <div class="opts" id="opts">
     <button type="button" data-go="all">Whole network</button>
     <button type="button" id="spin">Turn</button>
@@ -192,7 +203,7 @@
     <div class="track" aria-hidden="true"></div>
     <p class="now"></p>
     <p class="say"></p>
-    <p class="btns"><button type="button" id="pause" aria-pressed="false">Pause</button><button type="button" id="stopride">End<span class="wide"> ride</span></button></p>
+    <p class="btns"><button type="button" id="pause" aria-pressed="false">Pause</button><button type="button" id="stopride">End<span class="wide"> <span class="what">ride</span></span></button></p>
   </section>
   <section class="card" id="card" hidden aria-live="polite"><button type="button" class="x" aria-label="Close">&times;</button><div class="body"></div></section>
   <section class="hint" id="hint" hidden aria-label="How to move around">
@@ -241,7 +252,8 @@
   // Soft fence: only the centre is kept inside Zones 1 and 2, and only once a drag has finished, so fingers are never fought mid-swipe.
   const FENCE = L.latLngBounds([[51.47, -0.22], [51.55, 0.0]]);
   // A minZoom option stops the 3D engine drawing, so the zoom-out limit is applied after the move instead.
-  map.on('zoomend', () => { const least = FLATMODE ? 11 : 13; if (map.getZoom() < least) map.setZoom(least); });
+  const LEAST = FLATMODE ? 11 : 13; let least = LEAST, flying = false;   // a flight round a long line may stand further back
+  map.on('zoomend', () => { if (map.getZoom() < least) map.setZoom(least); });
   map.on('moveend', () => {
     const c = map.getCenter();
     if (FENCE.contains(c)) return;
@@ -428,8 +440,8 @@
     ugTimer = 0; ugLast = Date.now();
     const z = map.getZoom(), c = map.getCenter(), reach = 1500 * 2 ** (16 - z);
     box3.classList.toggle('ug-far', z < 13.5); box3.classList.toggle('ug-names', z >= 15.5);
-    document.documentElement.classList.toggle('no-ug', !ugOn.checked);
-    ug.forEach(m => { const want = ugOn.checked && (z < 13.5 || c.distanceTo(m.getLatLng()) < reach);
+    document.documentElement.classList.toggle('no-ug', flying || !ugOn.checked);   // a flight clears the roundels, so the one line stands out
+    ug.forEach(m => { const want = ugOn.checked && !flying && (z < 13.5 || c.distanceTo(m.getLatLng()) < reach);
       if (want !== map.hasLayer(m)) want ? m.addTo(map) : map.removeLayer(m); });
     markShow(z, c, reach);
   }
@@ -444,7 +456,7 @@
     map.on('zoomend', size); size();
     layers.lines.addLayer(L.layerGroup(pins));
     document.querySelector('[data-g=bld]').closest('label').hidden = true;
-    ['spin', 'tilt'].forEach(id => document.getElementById(id).hidden = true);
+    ['spin', 'tilt', 'fly'].forEach(id => document.getElementById(id).hidden = true);
   }
   document.querySelectorAll('[data-g]').forEach(box => {
     const k = box.dataset.g; if (box.checked) layers[k].addTo(map);
@@ -509,6 +521,7 @@
   // Ride a line: the camera travels along the beam by itself, tilted and facing the way of travel.
   // Any drag, pinch or scroll on the map hands control back to the visitor.
   const rideSel = document.getElementById('ride');
+  if (innerWidth < 370) rideSel.options[0].text = 'Ride';   // room for Fly round beside it on small phones and in the map page's frame
   // Each line can be ridden either way; the menu names the stations at each end.
   D.lines.forEach(l => { if (!B[l.id]) return; const a = l.stations[0].name, z = l.stations[l.stations.length - 1].name;
     rideSel.add(new Option(a + ' to ' + z, l.id)); rideSel.add(new Option(z + ' to ' + a, l.id + '-r')); });
@@ -517,16 +530,16 @@
   const head = (a, b) => (Math.atan2((b[1] - a[1]) * mLng(a[0]), (b[0] - a[0]) * M_LAT) * 180 / Math.PI + 360) % 360;
   // The journey panel: which line, where you are, the next stop, and the Board's note for each station
   // as the train calls there. Touching the map pauses the ride so you can look around; Resume carries on.
-  const hud = document.getElementById('hud'), hudBar = hud.querySelector('.track'), pauseBtn = document.getElementById('pause');
+  const hud = document.getElementById('hud'), hudWhat = hud.querySelector('.what'), hudBar = hud.querySelector('.track'), pauseBtn = document.getElementById('pause');
   let riding = 0, R = null;
-  function stopRide() { riding = 0; R = null; rideSel.value = ''; hud.hidden = true; }
+  function stopRide() { stopFly(); riding = 0; R = null; rideSel.value = ''; hud.hidden = true; }
   function setPaused(p) { if (!R) return; R.paused = p; R.last = 0; pauseBtn.textContent = p ? 'Resume' : 'Pause'; pauseBtn.setAttribute('aria-pressed', String(p)); hud.classList.toggle('paused', p);
     if (!p) { map.setPitch(60); map.setView(R.at(R.d), R.ZOOM, { animate: false }); requestAnimationFrame(R.step); } }
   function ride(id) {
     const back = /-r$/.test(id), base = id.replace(/-r$/, '');
     const P = B[base] && (back ? [...B[base]].reverse() : B[base]); if (!P || P.length < 2) return;
     const line = D.lines.find(l => l.id === base); const stops = back ? [...line.stations].reverse() : line.stations;
-    touring = false; const run = ++riding;
+    stopFly(); touring = false; const run = ++riding;
     const cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + rideM(P[i - 1], P[i]));
     const total = cum[cum.length - 1];
     const at = d => { d = Math.max(0, Math.min(total, d)); let i = 1; while (i < cum.length - 1 && cum[i] < d) i++;
@@ -536,7 +549,7 @@
     const SPEED = 70, AHEAD = 140, ZOOM = FLATMODE ? 17 : 17.6;   // metres per second of the camera, metres to look ahead
     // Fill the panel.
     hint.hidden = true; document.getElementById('card').hidden = true;
-    hud.hidden = false; hud.style.setProperty('--c', line.color); hud.classList.remove('paused');
+    hud.hidden = false; hud.style.setProperty('--c', line.color); hud.classList.remove('paused', 'flying'); hudWhat.textContent = 'ride';
     hud.querySelector('.chip').textContent = line.short; hud.querySelector('.nm').textContent = line.name;
     hud.querySelector('.ends').textContent = stops[0].name + ' to ' + stops[stops.length - 1].name;
     hudBar.innerHTML = '<i class="fill"></i>' + sd.map((v, i) => `<b style="left:${(v / total * 100).toFixed(2)}%" title="${stops[i].name}"></b>`).join('');
@@ -566,11 +579,182 @@
   }
   const BEAR_SIGN = -1;
   rideSel.addEventListener('change', () => rideSel.value ? ride(rideSel.value) : stopRide());
-  pauseBtn.addEventListener('click', () => { if (R && R.done) return ride(R.done); setPaused(!R.paused); });
+  pauseBtn.addEventListener('click', () => { if (F) return flyButton(); if (R && R.done) return ride(R.done); setPaused(!R.paused); });
   document.getElementById('stopride').addEventListener('click', stopRide);
-  ['pointerdown', 'wheel', 'touchstart'].forEach(ev => map.getContainer().addEventListener(ev, () => { if (riding && R && !R.paused) setPaused(true); }, { passive: true }));
+  ['pointerdown', 'wheel', 'touchstart'].forEach(ev => map.getContainer().addEventListener(ev, () => { if (F) pauseFly(true); else if (riding && R && !R.paused) setPaused(true); }, { passive: true }));
   if (Q.get('ride') && B[Q.get('ride').replace(/-r$/, '')]) { rideSel.value = Q.get('ride'); within(drawn, 10000).then(() => setTimeout(() => ride(Q.get('ride')), 600)); }
-  window._ride3d = ride;
+  window._ride3d = ride; window._fly3d = { start: id => fly(id), state: () => F };
+
+  // Fly round a line: one slow turn about the whole line, like a drone, with every station kept in the frame.
+  // The camera path is worked out from the line's own shape before it sets off: for each direction of view, where to look and
+  // how far back to stand. Both are then smoothed, so the camera drifts in when a line is end-on and out when it is side-on.
+  const FLY = { PITCH: 52, SECONDS: 54, STEPS: 120 };   // tilt, time for one full turn, and points worked out round the circle
+  let F = null;
+  const smooth = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t, turnTo = (a, b) => ((b - a + 540) % 360) - 180;
+  function flyPath(path) {
+    const N = FLY.STEPS, P = path.map(toM), { x: W, y: H } = map.getSize(), EYE = 1.5 * H;   // the engine stands its camera 1.5 screens back
+    const sin = Math.sin(FLY.PITCH * Math.PI / 180), cos = Math.cos(FLY.PITCH * Math.PI / 180);
+    // The clear part of the screen: below the haze, and clear of the panel (at the top on wide screens, at the foot on phones).
+    const box = hud.getBoundingClientRect(), stage = map.getContainer().getBoundingClientRect(), low = box.top - stage.top > H / 2;
+    const top = Math.max(H * 0.2, low ? 0 : box.bottom - stage.top + 12) - H / 2, foot = H / 2 - (low ? stage.bottom - box.top + 14 : 40), side = W / 2 - 24;
+    const ground = y => -y * EYE / (EYE * cos + y * sin);   // how far beyond the middle a height on the screen lies, in pixels of ground
+    const far = ground(top), near = ground(foot);
+    const views = Array.from({ length: N }, (_, i) => { const h = i / N * 2 * Math.PI, s = Math.sin(h), c = Math.cos(h); return { s, c, pts: P.map(([x, y]) => [x * c - y * s, x * s + y * c]) }; });
+    const largest = ok => { let lo = 0.001, hi = 1; for (let i = 0; i < 40; i++) { const m = Math.sqrt(lo * hi); ok(m) ? lo = m : hi = m; } return lo; };
+    // Best place to look at, one direction at a time.
+    const looks = views.map(({ s, c, pts }) => {
+      let f0 = Infinity, f1 = -Infinity, at = [0, 0]; pts.forEach(p => { f0 = Math.min(f0, p[1]); f1 = Math.max(f1, p[1]); });
+      largest(k => {
+        if ((f1 - f0) * k > far - near) return false;
+        const f = ((f0 - near / k) + (f1 - far / k)) / 2; let lo = -Infinity, hi = Infinity;
+        pts.forEach(p => { const w = side * (EYE + (p[1] - f) * k * sin) / EYE / k; lo = Math.max(lo, p[0] - w); hi = Math.min(hi, p[0] + w); });
+        if (lo > hi) return false;
+        at = [(lo + hi) / 2, f]; return true;
+      });
+      return [at[0] * c + at[1] * s, at[1] * c - at[0] * s];
+    });
+    const R0 = 12, round = (list, i) => { let sum = 0, all = 0; for (let j = -R0; j <= R0; j++) { const w = 1 + Math.cos(Math.PI * j / (R0 + 1)); sum += w * list[(i + j + N) % N]; all += w; } return sum / all; };
+    const xs = looks.map(l => l[0]), ys = looks.map(l => l[1]), mid = views.map((_, i) => [round(xs, i), round(ys, i)]);
+    // How close it can come from there with the whole line still in the frame. Each point takes the least of its neighbours
+    // before smoothing, so the smoothed path never comes closer than it should.
+    const close = views.map(({ s, c, pts }, i) => {
+      const [x, y] = mid[i], r = x * c - y * s, f = x * s + y * c;
+      const k = largest(k => pts.every(p => { const v = (p[1] - f) * k; return v <= far && v >= near && Math.abs(p[0] - r) * k <= side * (EYE + v * sin) / EYE; }));
+      return Math.log2(k * 40075016.7 * K / 256);
+    });
+    const base = Math.min(...close), room = close.map(z => Math.min(z, base + 1, 16.5));
+    const least = room.map((_, i) => { let m = Infinity; for (let j = -R0; j <= R0; j++) m = Math.min(m, room[(i + j + N) % N]); return m; });
+    const zoom = least.map((_, i) => round(least, i));
+    return heading => {
+      const at = ((heading % 360 + 360) % 360) / 360 * N, i = Math.floor(at) % N, j = (i + 1) % N, t = at - Math.floor(at);
+      const [lng, lat] = toLL([mix(mid[i][0], mid[j][0], t), mix(mid[i][1], mid[j][1], t)]);
+      return { lat, lng, zoom: mix(zoom[i], zoom[j], t), heading, pitch: FLY.PITCH };
+    };
+  }
+  const flyNow = () => { const c = map.getCenter(); return { lat: c.lat, lng: c.lng, zoom: map.getZoom(), heading: BEAR_SIGN * map.getBearing(), pitch: map.getPitch() }; };
+  function flyLook(v) {
+    map._move(L.latLng(v.lat, v.lng), v.zoom, { flyTo: true });   // as Leaflet's own flyTo moves, so the street tiles are not thrown away
+    map.setPitch(v.pitch); map.setBearing(BEAR_SIGN * v.heading);
+  }
+  // The chosen line, traced over the city with a dot for each station: from this far back the beam itself is finer than a pixel.
+  // It sits above the streets and under the landmark names, and follows the camera whoever is moving it.
+  if (!FLATMODE) Object.assign(map.createPane('flight').style, { zIndex: 590, pointerEvents: 'none' });
+  function flyDraw(line) {
+    const NS = 'http://www.w3.org/2000/svg', make = (tag, attrs, into) => { const el = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v)); into.appendChild(el); return el; };
+    const svg = make('svg', { 'aria-hidden': 'true', style: 'position:absolute;left:0;top:0;overflow:visible' }, map.getPane('flight'));
+    const wire = w => ({ fill: 'none', 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+    const edge = make('path', { ...wire(8), stroke: '#f6f2e8' }, svg), core = make('path', { ...wire(5), stroke: line.color }, svg);
+    const dots = line.stations.map(s => [s.ll, make('circle', { r: 5, fill: '#fff', stroke: '#1f2427', 'stroke-width': 2.5 }, svg)]);
+    F.svg = svg; F.draw = () => {
+      const o = L.DomUtil.getPosition(map.getPane('mapPane')) || L.point(0, 0), mid = map.project(map.getCenter()), H = map.getSize().y;
+      const h = BEAR_SIGN * map.getBearing() * Math.PI / 180, tilt = Math.sin(map.getPitch() * Math.PI / 180), s = Math.sin(h), c = Math.cos(h);
+      // Nothing for a point beside or behind the camera: it has no place on the screen, and would streak across it.
+      const at = ll => { const p = map.project(ll).subtract(mid); return 1.5 * H + (p.x * s - p.y * c) * tilt < 0.2 * H ? null : map.latLngToContainerPoint(ll).subtract(o); };
+      let d = '', pen = 'M'; B[line.id].forEach(ll => { const p = at(ll); if (!p) { pen = 'M'; return; } d += pen + p.x.toFixed(1) + ' ' + p.y.toFixed(1); pen = 'L'; });
+      edge.setAttribute('d', d); core.setAttribute('d', d);
+      dots.forEach(([ll, c]) => { const p = at(ll); c.style.display = p ? '' : 'none'; if (p) { c.setAttribute('cx', p.x.toFixed(1)); c.setAttribute('cy', p.y.toFixed(1)); } });
+    };
+    map.on('move zoom rotate pitch resize', F.draw); F.draw();
+  }
+  // The flight has a sheet of street tiles to itself, in one size for the whole way round and none thrown away, so there are fewer
+  // to fetch. The usual streets stay down until the sheet has arrived, and the sheet until they are back, so the ground is never bare.
+  function flySheet(level, first) {
+    if (!base) return;
+    const sheet = new base.constructor(base._url, { ...base.options, minNativeZoom: level, maxNativeZoom: level, keepBuffer: 8, zIndex: 2 });
+    const { x: W, y: H } = map.getSize(), sin = Math.sin(first.pitch * Math.PI / 180), cos = Math.cos(first.pitch * Math.PI / 180), h = first.heading * Math.PI / 180;
+    const corners = [-0.75 * H / (1.5 * cos + 0.5 * sin), 3 * H].flatMap(v => [-1, 1].map(side => { const u = side * W / 2 * (1.5 * H + v * sin) / (1.5 * H);
+      return map.project([first.lat, first.lng], level).add(L.point(u * Math.cos(h) + v * Math.sin(h), u * Math.sin(h) - v * Math.cos(h)).multiplyBy(2 ** (level - first.zoom))); }));
+    sheet._getTiledPixelBounds = () => L.bounds(corners);   // send for the streets of the first view, not of the one on the screen
+    F.sheet = sheet.addTo(map);
+  }
+  function flyLeave() { if (!F.sheet) return; delete F.sheet._getTiledPixelBounds; map.removeLayer(base); }
+  function flyLand() {
+    const sheet = F.sheet; F.sheet = null; if (!sheet) return;
+    const lift = () => map.removeLayer(sheet); delete sheet._getTiledPixelBounds;
+    if (map.hasLayer(base)) return lift();
+    base.once('load', lift); setTimeout(lift, 4000); base.addTo(map);
+  }
+  const flyWaiting = () => { if (!F.sheet) return 0; const t = Object.values(F.sheet._tiles).filter(t => t.current); return t.length ? t.filter(t => !t.loaded || (t._gpuOpacity ?? 1) < 1).length / t.length : 1; };
+  function fly(id) {
+    const line = D.lines.find(l => l.id === id); if (!line || !B[id] || FLATMODE) return;
+    stopRide(); touring = false; map._stop(); hint.hidden = true; document.getElementById('card').hidden = true;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    hud.hidden = false; hud.style.setProperty('--c', line.color); hud.classList.remove('paused'); hud.classList.add('flying');
+    hud.querySelector('.chip').textContent = line.short; hudWhat.textContent = 'flight';
+    hud.querySelector('.now').innerHTML = `<small>${calm ? 'Still views' : 'Flying round'}</small>${line.name}`;
+    hudBar.innerHTML = '<i class="fill"></i>';
+    F = { id, calm, turned: 0, speed: 0, held: 0, last: 0, paused: false, done: false, frame: 0 };
+    flying = true; ugShow(); flyDraw(line);
+    flyPlan(); F.start = F.from.heading;
+    if (calm) { flyLook(F.view(F.start)); map._moveEnd(true); }
+    flyLabel(); if (!calm) F.frame = requestAnimationFrame(flyStep);
+  }
+  // Work out the path for the screen as it is now, and an easy way in to it from wherever the visitor is looking.
+  function flyPlan() {
+    F.view = flyPath(B[F.id]); F.from = flyNow(); F.way = F.held = 0;
+    const levels = Array.from({ length: 36 }, (_, i) => F.view(i * 10).zoom);
+    least = Math.min(LEAST, Math.floor(Math.min(...levels) * 4) / 4);
+    flyLand(); map._moveStart(true, false);
+    if (!F.calm) flySheet(Math.round((Math.min(...levels) + Math.max(...levels)) / 2), F.view((F.start ?? F.from.heading) + F.turned));
+  }
+  function flyLabel() {
+    const text = F.calm ? 'Next' : F.done ? 'Fly again' : F.paused ? 'Resume' : 'Pause';
+    pauseBtn.textContent = text; hud.classList.toggle('paused', F.paused && !F.done); pauseBtn.setAttribute('aria-pressed', String(F.paused && !F.done));
+    hudBar.querySelector('.fill').style.width = (F.turned / 3.6).toFixed(2) + '%';
+  }
+  function flyStep(t) {
+    if (!F || F.paused) return;
+    const dt = F.last ? Math.min(0.1, (t - F.last) / 1000) : 0; F.last = t;
+    let waiting = flyWaiting();
+    if (F.way < 1) {
+      // Set off only once most of the streets below have arrived, waiting four seconds at the very most.
+      F.held += dt; if (waiting > 0.1 && F.way === 0 && F.held < 4) { F.frame = requestAnimationFrame(flyStep); return; }
+      if (F.way === 0 && dt) flyLeave();
+      F.way = Math.min(1, F.way + dt / 4); if (F.way === 1) F.held = 0;
+      const to = F.view(F.start + F.turned), e = smooth(F.way), a = F.from;
+      flyLook({ lat: mix(a.lat, to.lat, e), lng: mix(a.lng, to.lng, e), zoom: mix(a.zoom, to.zoom, e), pitch: mix(a.pitch, to.pitch, e), heading: a.heading + turnTo(a.heading, to.heading) * e });
+    } else {
+      // Gather speed gently, hold back while the streets ahead are still arriving, and slow to a stop as the circle closes.
+      // After eight seconds' wait it carries on regardless, so one lost tile can't strand it.
+      F.held = waiting > 0.1 ? F.held + dt : 0; if (F.held > 8) waiting = 0;
+      const full = 360 / FLY.SECONDS, left = 360 - F.turned;
+      const want = Math.min(full * (waiting > 0.3 ? 0 : waiting > 0.1 ? 0.5 : 1), Math.max(0.8, left / 1.8));
+      F.speed += (want - F.speed) * Math.min(1, dt * 1.2);
+      F.turned = Math.min(360, F.turned + Math.min(F.speed, Math.max(0.8, left / 1.8)) * dt);
+      flyLook(F.view(F.start + F.turned)); hudBar.querySelector('.fill').style.width = (F.turned / 3.6).toFixed(2) + '%';
+      if (F.turned >= 360) { F.done = F.paused = true; flyLand(); map._moveEnd(true); return flyLabel(); }
+    }
+    F.frame = requestAnimationFrame(flyStep);
+  }
+  function pauseFly(p) {
+    if (!F || F.calm || F.paused === p) return;
+    cancelAnimationFrame(F.frame); F.paused = p; F.last = F.speed = 0;
+    if (p) { flyLand(); map._moveEnd(true); } else { flyPlan(); F.frame = requestAnimationFrame(flyStep); }
+    flyLabel();
+  }
+  function flyButton() {
+    if (F.calm) { F.turned = F.turned >= 315 ? 0 : F.turned + 45; flyLook(F.view(F.start + F.turned)); map._moveEnd(false); return flyLabel(); }
+    if (F.done) { F.done = false; F.turned = 0; }
+    pauseFly(!F.paused);
+  }
+  function stopFly() {
+    if (!F) return;
+    const f = F; cancelAnimationFrame(f.frame); flyLand(); map.off('move zoom rotate pitch resize', f.draw); f.svg.remove(); F = null; flying = false; ugShow(); hud.hidden = true; hud.classList.remove('flying', 'paused');
+    least = LEAST; map._moveEnd(true);
+  }
+  const flyBtn = document.getElementById('fly'), flyPick = document.getElementById('flypick');
+  const showPick = on => { flyPick.hidden = !on; flyBtn.setAttribute('aria-expanded', String(on)); if (on) flyPick.style.left = innerWidth > 700 ? flyBtn.offsetLeft + 'px' : ''; };
+  D.lines.forEach(l => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l.id.slice(1); b.style.setProperty('--c', l.color);
+    b.setAttribute('aria-label', 'Fly round ' + l.short + ', ' + l.name); b.addEventListener('click', () => { showPick(false); flyBtn.focus({ preventScroll: true }); fly(l.id); }); flyPick.querySelector('.tiles').appendChild(b); });
+  flyBtn.addEventListener('click', () => showPick(flyPick.hidden));
+  document.addEventListener('pointerdown', e => { if (!flyPick.contains(e.target) && e.target !== flyBtn) showPick(false); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!flyPick.hidden) { showPick(false); flyBtn.focus(); } else pauseFly(true); });
+  // Anything else that moves the camera takes over from the flight.
+  document.querySelectorAll('[data-go], #spin, #tilt').forEach(b => b.addEventListener('click', stopFly, true));
+  document.getElementById('bg').addEventListener('change', () => pauseFly(true), true);
+  map.on('resize', () => { if (F && (F.calm || !F.paused)) { flyPlan(); if (F.calm) flyLook(F.view(F.start + F.turned)); } });
+  // Off the screen (scrolled past, or another tab), the flight waits rather than spend the phone's battery.
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) pauseFly(true); }).observe(box3);
 
 
   // Full screen: the real thing where the browser allows it (inside the homepage embed too).
