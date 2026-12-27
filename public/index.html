@@ -126,12 +126,12 @@
   /* 2. The experience: three ways in, one window */
   .three-frame { position: relative; height: min(70vh, 560px); min-height: 360px; border: 1px solid var(--ink); overflow: hidden; background: var(--band); }
   .three-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .three-frame video, .three-frame .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; cursor: pointer; display: block; }
+  .three-frame video, .three-frame .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; cursor: pointer; display: block; }
   .three-frame .over { position: absolute; left: 16px; bottom: 16px; right: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; pointer-events: none; }
   .three-frame .over > * { pointer-events: auto; }
   @media (max-width: 760px) { #explore { padding-top: 28px; } .three-frame { height: 96vw; max-height: 480px; min-height: 0; } }
-  /* Phones show the whole clip, ride strip and map credit included, with the button just above the strip. Wider screens crop to the part with the station names. */
-  @media (max-width: 560px) { .three-frame { height: auto; max-height: none; aspect-ratio: 776 / 1168; } .three-frame .over { bottom: calc(15.5% + 12px); } }
+  /* Phones show the whole clip, with the button just above the map credit. Wider screens crop to the towers. */
+  @media (max-width: 560px) { .three-frame { height: auto; max-height: none; aspect-ratio: 776 / 1168; } .three-frame .over { bottom: calc(5.5% + 12px); } }
   .tag { font: 500 12.5px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; background: var(--paper); border: 1px solid var(--ink); padding: 5px 10px; }
   .btn-red { display: inline-block; background: var(--red); color: #fff; font: 700 14px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; padding: 13px 16px; border: 0; border-radius: 0; cursor: pointer; }
   .btn-red:hover { filter: brightness(1.08); }
@@ -264,7 +264,7 @@
     <p class="lede">Every building is real. Only the monorail is imagined.</p>
     <div class="plate" id="plate-3d">
       <div class="three-frame" id="three">
-        <video id="rideclip" src="media/ride-line3-st-pauls-barbican.mp4" poster="media/ride-line3-st-pauls-barbican.jpg" width="776" height="1168" muted loop playsinline preload="none" aria-label="A short silent clip of the 3D map: a ride along Line 3 from St Paul's up Aldersgate Street, past the Barbican and on towards Old Street, with real Underground stations and landmarks labelled"></video>
+        <video id="rideclip" src="media/barbican-fly-round.mp4" poster="media/barbican-fly-round.jpg" width="776" height="1168" muted loop playsinline preload="none" aria-label="A short silent clip of the 3D map: one full circle in the air round the Barbican, its three towers and the streets about it, with Lines 1 and 3 of the monorail passing beneath"></video>
         <div class="over"><a class="btn-full" href="/map">Open the map</a></div>
       </div>
       <div class="plate-cap"><span>Plate 2. The network to scale, in three dimensions</span></div>
@@ -316,7 +316,7 @@
   <span>Write to <a href="mailto:info@londonmonorail.co.uk">info@londonmonorail.co.uk</a> &middot; Archive reference LMB-MR-1964</span>
 </footer>
 </div>
-<p class="fine">Fan fiction, written in 2026. The Board never existed. Not connected to, or endorsed by, Transport for London. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
+<p class="fine">Fan fiction, written in 2026. The Board never existed. Not connected to, or endorsed by, Transport for London. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Roof photographs in the clip: Esri, Vantor, Earthstar Geographics.</p>
 
 <script>
 (() => {
