@@ -32,7 +32,7 @@
 .gal-band { margin: 18px 28px 0; padding: 26px 0 30px; background: #e8dfcc; border-bottom: 0; text-align: center; }
 .gal-band + * { border-top: 1px solid var(--ink); margin-top: 18px; }
 .beam-strip { position: relative; margin: 8px 28px 0; }
-/* The phone copy of the 3D! badge: on the corner of the red button on the home and story pages. */
+/* The phone copy of the 3D! badge: on the corner of the red button on the home page. */
 html body .pow-phone { display: none; }
 .beam-strip .beam-train { display: block; width: 100%; height: auto; }
 .gal-band .band-text { padding: 16px 28px 0; }
