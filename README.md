@@ -17,6 +17,7 @@ Live at https://londonmonorail.co.uk
 - `public/gallery.html`: artists' impressions at Buckingham Palace, Westminster, the Tower and Tower Bridge, and London in 2026 as imagined in 1964 (pictures in `public/gallery/`, painted with Google Gemini)
 - `public/ages/`: the website through the ages, as working pages: Prestel viewdata (1979, drawn on a canvas in real teletext block graphics), a 1996 home page and a 2004 one
 - `public/masthead.css`: the shared top of every main page (masthead with issue stamps, double rule, main bar with the 3D! burst, and the monorail on its beam above the page title)
+- `functions/api/views.js`: the unique view counter in the footer of the main pages, a Cloudflare Pages Function called by `masthead.js`. It keeps one salted code per visitor (made from their internet address and browser name) in a D1 database, and never the address, the time or the page. `wrangler.toml` names the databases, one for the live site and one for previews; `tools/views.sql` sets one up
 - `public/underground.html` and `public/underground.js`: the real London Underground in 3D, every line and station at its depth. A hidden page: the only way in is five quick taps on Barbican's roundel on the Map & Lines map. It is not in the sitemap, marked noindex. The streets are OpenStreetMap tiles laid over the hills, finer where you look closer. Drawn with WebGL, so it reaches more phones than the 3D map; without WebGL (or with `?flat`) it draws the same network on a flat Leaflet map. Fly round makes one slow turn about each of six places on the monorail posters (Buckingham Palace, Westminster, the Barbican, Tower Bridge, St Paul's, St Pancras and King's Cross), at true depth, starting from roughly where the poster's artist stood; for visitors who ask for less motion it steps through eight still views
 - `public/underground-landmarks.js` and `public/data/landmarks3d.js`: those six places and the towers at Canary Wharf in detail, with their towers, domes and spires, for that page only. Rebuild with `tools/landmarks3d.py`, which also holds the few pieces added by hand and their sources
 - `public/underground-photo.js` and `public/underground-walls.js`: the Real look of the buildings on that page. The roofs (and the ground, if asked for under Buildings) are Esri's World Imagery, fetched by the visitor's own browser and never stored here. The walls are drawn: brick, stone, plaster, glass or concrete, with made-up windows. If the photograph cannot be had, the roofs are a plain grey
@@ -45,7 +46,7 @@ The site is styled as the report London never published: "Report No. 1" of the L
 
 <img src="docs/phone.png" width="300" alt="The site on a phone">
 
-Hosted on Cloudflare Pages, connected to this repo: every push to `main` publishes `public/` (no build step). The old londonmonorail.neocities.org address forwards visitors to the new domain.
+Hosted on Cloudflare Pages, connected to this repo: every push to `main` publishes `public/` and `functions/` (no build step). The Pages settings are in `wrangler.toml`. The old londonmonorail.neocities.org address forwards visitors to the new domain.
 
 ## Credits
 
