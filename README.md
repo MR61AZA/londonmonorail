@@ -6,8 +6,8 @@ Live at https://londonmonorail.co.uk
 
 ![London Monorail share image](docs/share-image.png)
 
-- `public/index.html`: the home page, in five parts: the hook (Buckingham Palace), a short taster of the map, a short taster of the story, the four archive collections, and the poster series
-- `public/story.html`: the story in full (1964, a city at a standstill) and the record, year by year, from 1960 to today (`/story#record` jumps to the timeline)
+- `public/index.html`: the home page, in five parts: the hook (Buckingham Palace), a short taster of the map, the story (1964, then the record year by year from 1960 to today; `/#record` jumps to the timeline), the four archive collections, and the poster series
+- `public/story.html`: the old address of the story, which sends visitors on to the same place on the home page
 - `public/3d.html`: the 3D view (WebGPU, via leaflet-city-mapper). Without WebGPU it draws the same lines on a flat Leaflet map, so rides and stations still work (`?flat` forces this). Takes `?ride=l6` (or `l6-r` the other way), `?line=l6`, `?station=bar` and `?tour`. Rides show a journey panel: next stop, progress, the Board's note at each station, pause and resume. Fly round circles one line like a drone, on a camera path worked out from the line's shape and the screen; for visitors who ask for less motion it steps through eight still views instead
 - `public/3d-buildings.js` and `public/3d-buildings-worker.js`: the buildings on that map, drawn by its WebGPU engine: those beside the lines, the landmarks, and the rest of zones 1 and 2, fetched as the visitor moves about. Real (photographed roofs and drawn walls), plain or off. They use the same data and look as the 3D Underground below, so a change to the walls or the photograph there needs making here too
 - `public/map.html`: Map & Lines. The map is `3d.html?embed` in a frame (it passes on `?ride`, `?line` and `?station`), with the nine lines below it, one card each, built in the browser from `data/lines.js` and `data/history.js`; the short "serves" lines are written by hand in the page
