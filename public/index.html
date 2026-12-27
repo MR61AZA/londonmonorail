@@ -101,8 +101,13 @@
   .slide { flex: 0 0 100%; margin: 0; display: flex; flex-direction: column; scroll-snap-align: start; scroll-snap-stop: always; }
   .slide picture { flex: 1; position: relative; display: block; min-height: 0; }
   .slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; border: 1px solid var(--rule); background: var(--card); }
-  .dots { display: flex; justify-content: center; min-height: 36px; }
-  .dots button { width: 32px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .swipe { display: flex; justify-content: center; align-items: center; min-height: 44px; }
+  .swipe .hand { flex: none; width: 48px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+  .hand svg { display: block; width: 36px; height: 24px; margin: auto; fill: var(--card); stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  .hand.back svg { transform: scaleX(-1); }
+  .hand[aria-disabled="true"] { opacity: .3; cursor: default; }
+  .dots { flex: 0 1 256px; min-width: 0; display: flex; }
+  .dots button { flex: 1 1 0; min-width: 0; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
   .dots button::before { content: ""; display: block; width: 9px; height: 9px; margin: auto; border: 1.5px solid var(--ink); border-radius: 50%; }
   .dots button[aria-current="true"]::before { background: var(--ink); }
   .plate-label { display: block; margin-top: 8px; width: fit-content; max-width: 100%; font: 400 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; background: var(--card); border: 1px solid var(--ink); padding: 5px 10px; }
@@ -251,7 +256,11 @@
           <figcaption class="plate-label"><a href="/gallery#carry-on">Carry On Overhead. The film that was never made</a></figcaption>
         </figure>
       </div>
-      <div class="dots"></div>
+      <div class="swipe">
+        <button type="button" class="hand back" aria-label="Previous poster"><svg viewBox="0 0 36 24" aria-hidden="true"><g id="hand"><path fill="currentColor" d="M1.5 6h5v14h-5z"/><path d="M6.5 7.5h3L14 3.6c1.3-1.1 3.2.4 2.4 2L15.2 8H32a2.3 2.3 0 0 1 0 4.6H21.5a2 2 0 0 1 0 3.7 1.9 1.9 0 0 1-1.3 3.2c.2 1.3-.8 2-2 2H12c-2 0-3-1.5-5.5-1.5z"/><path d="M21.5 12.6H17M21.5 16.3H17M20.2 19.5H16.5"/></g></svg></button>
+        <div class="dots"></div>
+        <button type="button" class="hand on" aria-label="Next poster"><svg viewBox="0 0 36 24" aria-hidden="true"><use href="#hand"/></svg></button>
+      </div>
     </div>
   </div>
 
@@ -345,18 +354,28 @@
 })();
 </script>
 <script>
-  // The poster set at the top: swipe it, or tap a dot. It never moves by itself.
+  // The poster set at the top: swipe it, tap a dot, or tap a pointing hand. It never moves by itself.
   (() => {
     const box = document.querySelector('.hero-fig .slides'), bar = document.querySelector('.hero-fig .dots');
     const slides = [...box.children];
     const step = () => slides[1].offsetLeft - slides[0].offsetLeft;
+    const [back, on] = document.querySelectorAll('.hero-fig .hand');
+    let now = 0;
+    const go = i => box.scrollTo({ left: i * step(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     const dots = slides.map((sl, i) => {
       const b = document.createElement('button'); b.type = 'button';
       b.setAttribute('aria-label', 'Poster ' + (i + 1) + ' of ' + slides.length);
-      b.onclick = () => box.scrollTo({ left: i * step(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      b.onclick = () => go(i);
       return bar.appendChild(b);
     });
-    const mark = () => { const n = Math.round(box.scrollLeft / step()); dots.forEach((d, i) => d.setAttribute('aria-current', String(i === n))); };
+    back.onclick = () => { if (now > 0) go(now - 1); };
+    on.onclick = () => { if (now < slides.length - 1) go(now + 1); };
+    const mark = () => {
+      now = Math.round(box.scrollLeft / step());
+      dots.forEach((d, i) => d.setAttribute('aria-current', String(i === now)));
+      back.setAttribute('aria-disabled', String(now === 0));
+      on.setAttribute('aria-disabled', String(now === slides.length - 1));
+    };
     box.addEventListener('scroll', mark, { passive: true }); mark();
   })();
 </script>
