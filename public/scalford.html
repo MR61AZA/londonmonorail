@@ -26,6 +26,7 @@
   @media (min-width: 1200px) { #map { border-width: 2px; } }
   .row { display: flex; gap: 6px; margin: 14px 0 12px; }
   .row button { flex: 1 1 auto; padding: 13px 6px; font-size: 16px; white-space: nowrap; }
+  @media (max-width: 360px) { .row { gap: 4px; } .row button { padding: 13px 2px; font-size: 14px; } }
   @media (min-width: 700px) { .row button { flex: 0 0 auto; padding: 13px 18px; } }
   button, .btn { font: 600 17px/1 var(--sans); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: 13px 15px; min-height: 46px; cursor: pointer; text-decoration: none; display: inline-block; }
   button[aria-pressed="true"] { background: var(--ink); color: #fff; }
@@ -51,7 +52,7 @@
 </header>
 <div id="map" role="region" aria-label="Map of the old railways around Scalford"></div>
 <main>
-<p style="margin-top:16px">Move the map and zoom in as close as you like. Tap a line or a station to read about it. The coloured lines run either side of each old route, so you can see the ground between them. Turn <b>Old lines</b> off to hunt for the tracks yourself: look for long curving bands of trees.</p>
+<p style="margin-top:16px">Move the map and zoom in as close as you like. Tap a line, a station or its name to read about it. The coloured lines run either side of each old route, so you can see the ground between them. Turn <b>Old lines</b> off to hunt for the tracks yourself: look for long curving bands of trees.</p>
 <ul class="key"><li><i style="background:#ffe23b"></i>Main line</li><li><i style="background:#ff6b6b"></i>Waltham branch</li><li><i style="background:#6fc3ff"></i>Holwell branch</li><li><i style="background:#dfa0ff"></i>Eaton branch</li><li><i style="background:#ffb76b"></i>Quarry tramways, narrow gauge</li><li><i style="background:#7fe08a"></i>Nottingham line</li><li><i class="tipkey"></i>Where ore was tipped into bigger wagons</li></ul>
 
 <h2>The maps, drawn</h2>
@@ -137,24 +138,49 @@
   const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' });
   sat.addTo(map);
   const old = L.layerGroup().addTo(map);
+  const ways = [], spots = []; // what a tap can find: [points, metres to the coloured edge, text] and [place, text, label]
   for (const r of D.r) {
     for (const p of r.p) { L.polyline(p, { color: '#1a1a1a', weight: 4.5, interactive: false }).addTo(old); }
     for (const p of r.p) { L.polyline(p, { color: r.c, weight: 2.5, interactive: false }).addTo(old); }
-    L.polyline(r.m, { color: '#000', opacity: 0, weight: 26 }).bindPopup(pop(r.n, NOTE[r.n.split(',')[0]])).addTo(old);
+    L.polyline(r.m, { color: '#000', opacity: 0, weight: 26 }).addTo(old);
+    ways.push([r.m.map(q => L.latLng(q)), 45, pop(r.n, NOTE[r.n.split(',')[0]])]);
   }
   L.polyline(D.t, { color: '#1a1a1a', weight: 6, dashArray: '10 8', lineCap: 'butt', interactive: false }).addTo(old);
   L.polyline(D.t, { color: '#ffe23b', weight: 3, dashArray: '10 8', lineCap: 'butt', interactive: false }).addTo(old);
-  L.polyline(D.t, { color: '#000', opacity: 0, weight: 26 }).bindPopup(pop('The tunnel', 'Hose Tunnel, 834 yards long and still there, under the fields. The last goods trains went through in September 1964. Both ends were reported bricked up late in 2020.'))
-    .bindTooltip('Tunnel', { permanent: true, direction: 'right', offset: [8, 0], className: 'tip' }).addTo(old);
+  const tunnel = L.polyline(D.t, { color: '#000', opacity: 0, weight: 26 }).bindTooltip('Tunnel', { permanent: true, direction: 'right', offset: [8, 0], className: 'tip' }).addTo(old);
+  ways.push([D.t.map(q => L.latLng(q)), 0, pop('The tunnel', 'Hose Tunnel, 834 yards long and still there, under the fields. The last goods trains went through in September 1964. Both ends were reported bricked up late in 2020.')]);
+  spots.push([tunnel.getCenter(), ways[ways.length - 1][2], tunnel, true]);
   for (const [n, a, b] of D.s) {
-    L.circleMarker([a, b], { radius: 8, color: '#2b2320', weight: 3, fillColor: '#fff', fillOpacity: 1 }).bindPopup(pop(n, STN[n]))
+    const dot = L.circleMarker([a, b], { radius: 8, color: '#2b2320', weight: 3, fillColor: '#fff', fillOpacity: 1 })
       .bindTooltip(n, { permanent: true, direction: /^(Scalford|Harby)/.test(n) ? 'left' : 'right', offset: [/^(Scalford|Harby)/.test(n) ? -8 : 8, 0], className: 'tip' }).addTo(old);
+    spots.push([L.latLng(a, b), pop(n, STN[n]), dot]);
   }
   for (const [n, a, b, s] of D.x) {
     L.marker([a, b], { icon: L.divIcon({ className: '', html: '<i class="tipbox"></i>', iconSize: [30, 30] }), title: n, alt: n + ': where ore was tipped' }).bindPopup(pop(n, s)).addTo(old);
   }
-  L.tooltip({ permanent: true, direction: 'top', offset: [0, -22], className: 'tip big' }).setLatLng([52.8089, -.8707]).setContent('Scalford').addTo(map);
+  const village = L.tooltip({ permanent: true, direction: 'top', offset: [0, -22], className: 'tip big' }).setLatLng([52.8089, -.8707]).setContent('Scalford').addTo(map);
   L.control.scale({ metric: false }).addTo(map);
+  // One handler for every tap, so labels, stations and the coloured edges of a line all answer, at any zoom and with a fingertip's leeway.
+  map.on('click', e => {
+    const at = e.containerPoint, show = (where, text) => map.openPopup(text, where);
+    const under = t => { const b = t.getElement() && t.getElement().getBoundingClientRect(), o = e.originalEvent; return b && o.clientX >= b.left - 4 && o.clientX <= b.right + 4 && o.clientY >= b.top - 4 && o.clientY <= b.bottom + 4; };
+    if (under(village)) return show([52.8089, -.8707], pop('Scalford', 'The village inside the triangle of lines. Its station was half a mile to the west, on Melton Road.'));
+    if (!map.hasLayer(old)) return;
+    const near = spots.filter(s => !s[3]).map(s => [map.latLngToContainerPoint(s[0]).distanceTo(at), s]).sort((a, b) => a[0] - b[0])[0];
+    if (near[0] <= 24) return show(near[1][0], near[1][1]);
+    const label = spots.find(s => under(s[2].getTooltip()));
+    if (label) return show(label[0], label[1]);
+    const px = 1 / (40075016.7 * Math.cos(e.latlng.lat * Math.PI / 180) / (256 * Math.pow(2, map.getZoom())));
+    let best = null;
+    for (const [pts, edge, text] of ways) {
+      const c = pts.map(q => map.latLngToContainerPoint(q));
+      for (let i = 1; i < c.length; i++) {
+        const mid = L.LineUtil.pointToSegmentDistance(at, c[i - 1], c[i]), gap = Math.max(0, mid - edge * px);
+        if (gap <= 20 && (!best || gap < best[0] || (gap === best[0] && mid < best[1]))) best = [gap, mid, text];
+      }
+    }
+    if (best) show(e.latlng, best[2]);
+  });
   const $ = id => document.getElementById(id), press = (id, on) => $(id).setAttribute('aria-pressed', on);
   const base = s => { map.removeLayer(s ? street : sat); map.addLayer(s ? sat : street); press('sat', s); press('street', !s); };
   $('sat').onclick = () => base(true);
